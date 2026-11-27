@@ -1,0 +1,37 @@
+/-
+Copyright 2026 Pavel Akhtyamov.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    https://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-/
+module
+
+public import C1aLowerBound
+
+/-!
+# Proved Solution (`Solution`)
+
+Proves `Constant1a.c1a_ge_13_div_10`, matching the statement in `Challenge.lean`, from
+`C1aLower.C1a_ge_13_div_10` in `C1aLowerBound/Proof.lean` using only Lean's standard
+axioms (`propext`, `Quot.sound`, `Classical.choice`).
+-/
+
+@[expose] public section
+
+namespace Constant1a
+
+/-- Unconditional lower bound $C_{1a} \ge 13/10 = 1.30$ for the Sidon autocorrelation
+constant `Constant1a.C1a`. -/
+theorem c1a_ge_13_div_10 : (13 / 10 : ℝ) ≤ C1a :=
+  C1aLower.C1a_ge_13_div_10
+
+end Constant1a
