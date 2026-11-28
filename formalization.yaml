@@ -2,23 +2,25 @@
 version: "v0.4"
 
 project:
-  name: "Unconditional lower bound C1a >= 13/10 for Tao's Sidon autocorrelation constant"
+  name: "Unconditional lower bound C1a >= 131/100 for Tao's Sidon autocorrelation constant"
   description: >-
-    Unconditional Lean 4 formalization proving the lower bound C1a >= 13/10 = 1.30
+    Unconditional Lean 4 formalization proving the lower bound C1a >= 131/100 = 1.31
     for Terence Tao's Optimization Constant 1a (the Sidon-set autocorrelation
-    constant C1a), improving on the previously known lower bounds 1.2748
-    (Matolcsi-Vinuesa 2010) and 1.292 (Piterbarg-Bajaj-Vincent 2026). The statement
-    surface in Challenge.lean uses only canonical Mathlib and reproduces verbatim
-    the L^2 definition of Constant1a.C1a from FormalConjectures
+    constant C1a), improving on 1.2748 (Matolcsi-Vinuesa 2010), 1.2802
+    (Boyer-Goh 2025), 1.292 (Piterbarg-Bajaj-Vincent 2026), and the author's
+    earlier Lean 4 bound 13/10 = 1.30. The statement surface in Challenge.lean
+    uses only canonical Mathlib and reproduces verbatim the L^2 definition of
+    Constant1a.C1a from FormalConjectures
     (FormalConjectures/OptimizationConstants/1a.lean, commit 9097e2f90e66).
     The proof reduces an arbitrary nonnegative square-integrable function to a
     normalized density supported on [-1/4, 1/4], pairs its autoconvolution and
-    autocorrelation against a 5-tent Bochner-admissible kernel mixture, applies
-    symmetrized smoothing, a 66-mode cosine Bessel lower bound, and weighted
-    Cauchy-Schwarz, and discharges the finite rational sinc^2 lower bounds, the
-    integer Fejer-Riesz sum-of-squares certificate, and the closing quadratic
-    inequalities inside Lean's kernel via decide +kernel using only standard axioms
-    (propext, Quot.sound, Classical.choice).
+    autocorrelation against a physical-space 9-tent + (-c * cosh(16 t)) kernel,
+    applies a 2-witness Bessel / Cauchy-Schwarz bound and Schur-complement
+    positivity elimination, lifts convexity and second-difference bounds across
+    dyadic/uniform knot grids, and discharges the O(m*P) sequential integer
+    second-difference, Taylor/squaring exp, and closing quadratic certificates
+    inside Lean's kernel via decide +kernel using only standard axioms (propext,
+    Quot.sound, Classical.choice).
   authors:
     - "Pavel Akhtyamov"
   license: "Apache-2.0"
@@ -37,19 +39,28 @@ classification:
     - "05B10"
 
 sources:
-  - title: "Lower bound C1a >= 13/10 for the Sidon autocorrelation constant via a 5-tent Bochner-admissible kernel and Fejer-Riesz certificate"
+  - title: "Lower bound C1a >= 131/100 for the Sidon autocorrelation constant via a 9-tent + cosh(16t) Schur-complement physical-space kernel"
     authors:
       - "Pavel Akhtyamov"
     type: "original-proof"
     relationship: "other"
     author_endorsement: "participated"
     note: >-
-      Original proof first presented in Lean 4 (initially merged in
-      GuillaumeBAUD-coder/open-math-agents PR #7260 at commit
-      8213c746fbf208233da35ae66e643dc06034c173, and packaged here as a standalone
-      Mathlib-only Palomar submission). Establishes C1a >= 13/10 = 1.30, improving
-      on the prior published lower bounds 1.2748 (Matolcsi-Vinuesa 2010) and 1.292
-      (Piterbarg-Bajaj-Vincent 2026) tracked in Tao's optimization problems catalogue.
+      Original proof formalized in Lean 4 establishing C1a >= 131/100 = 1.31
+      via a 9-tent + (-c * cosh(16 t)) physical-space kernel, 2-witness Bessel /
+      Schur-complement bound, and pure-Int decide +kernel certificates, improving
+      on 1.2748 (Matolcsi-Vinuesa 2010), 1.2802 (Boyer-Goh 2025), 1.292
+      (Piterbarg-Bajaj-Vincent 2026), and the author's prior 13/10 = 1.30 bound.
+  - title: "Lower bound C1a >= 13/10 for the Sidon autocorrelation constant via a 5-tent Bochner-admissible kernel and Fejer-Riesz certificate"
+    authors:
+      - "Pavel Akhtyamov"
+    type: "original-proof"
+    relationship: "background"
+    author_endorsement: "participated"
+    note: >-
+      Superseded prior Lean 4 formalization by the same author establishing
+      C1a >= 13/10 = 1.30 (initially merged in GuillaumeBAUD-coder/open-math-agents
+      PR #7260 at commit 8213c746fbf208233da35ae66e643dc06034c173).
   - title: "Optimization constant 1a (Autocorrelation constant related to Sidon sets)"
     contributors:
       - name: "Terence Tao"
@@ -92,11 +103,9 @@ related_formalizations:
   - id: "https://github.com/GuillaumeBAUD-coder/open-math-agents/blob/8213c746fbf208233da35ae66e643dc06034c173/proofs/Constant1a.mem_Ioc_c1a.lean"
     relationship: "adapts"
     note: >-
-      Original merged Lean 4 proof of C1a >= 13/10 by Pavel Akhtyamov (PR #7260,
-      commit 8213c746fbf208233da35ae66e643dc06034c173). This repository packages
-      the same mathematical proof as a standalone Mathlib-only Lean 4 module-system
-      project on v4.35.0-rc2, removing the open-math-agents wrapper (OMA.answer,
-      OMA.solution) and the FormalConjectures dependency.
+      Prior merged Lean 4 proof of C1a >= 13/10 by Pavel Akhtyamov (PR #7260,
+      commit 8213c746fbf208233da35ae66e643dc06034c173), now superseded by the
+      C1a >= 131/100 proof in this repository.
   - id: "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66/FormalConjectures/OptimizationConstants/1a.lean"
     relationship: "adapts"
     note: >-
@@ -106,8 +115,8 @@ related_formalizations:
 
 status:
   scope: >-
-    Complete unconditional proof of the lower bound Constant1a.c1a_ge_13_div_10
-    ((13 / 10 : ℝ) ≤ Constant1a.C1a) in C1aLowerBound/Proof.lean and exported
+    Complete unconditional proof of the lower bound Constant1a.c1a_ge_131_div_100
+    ((131 / 100 : ℝ) ≤ Constant1a.C1a) in C1aLowerBound/Proof.lean and exported
     by Solution.lean, with zero sorry outside Challenge.lean and only Lean's
     standard axioms (propext, Quot.sound, Classical.choice).
   sorry_count: 0
@@ -128,10 +137,11 @@ automation:
         Lean 4 + Mathlib formalization directed by Pavel Akhtyamov using
         Antigravity with Gemini 4 Neon.
       prompting_notes: >-
-        Human-directed iterative proof engineering: designing the 5-tent
-        Bochner-admissible kernel, computing rational sinc^2 lower bounds and an
-        integer Fejer-Riesz sum-of-squares certificate for 66 cosine modes, and
-        formalizing all analytic and decide +kernel steps in Lean 4.
+        Human-directed iterative proof engineering: designing the 9-tent +
+        (-c * cosh(16 t)) physical-space kernel, formulating the 2-witness Bessel /
+        Schur-complement reduction and knot-lifting lemmas, and discharging the
+        O(m*P) sequential discrete second-difference and Taylor/squaring exp
+        certificates via pure-Int decide +kernel checks in Lean 4.
   notes: >-
     Pavel Akhtyamov directed the mathematical strategy, certificate design, and
     Lean 4 formalization with AI assistance from Antigravity (Gemini 4 Neon), and
@@ -148,20 +158,24 @@ review:
   status: "self-assessed"
   reviewers: []
   notes: >-
-    The underlying Lean proof was merged and CI-verified in
-    GuillaumeBAUD-coder/open-math-agents PR #7260 (commit
-    8213c746fbf208233da35ae66e643dc06034c173) with zero sorry and only standard
-    axioms, and audited by Pavel Akhtyamov when packaging for Palomar. No
-    independent human referee report has been completed.
+    Verified locally with lake build on Lean v4.35.0-rc2 (and previously on
+    v4.33.1 against FormalConjectures), with zero sorry outside Challenge.lean
+    and only standard axioms, audited by Pavel Akhtyamov when updating the
+    Palomar submission. No independent human referee report has been completed.
 
 alignment:
   namespace: "Constant1a"
   statements:
-    - source: "Tao's Optimization constant 1a: unconditional lower bound C1a >= 13/10 = 1.30"
-      lean: "Constant1a.c1a_ge_13_div_10"
+    - source: "Tao's Optimization constant 1a: unconditional lower bound C1a >= 131/100 = 1.31"
+      lean: "Constant1a.c1a_ge_131_div_100"
       module: "Solution"
       status: "proved"
-      note: "Proves (13 / 10 : ℝ) ≤ Constant1a.C1a from C1aLower.C1a_ge_13_div_10 in C1aLowerBound/Proof.lean."
+      note: "Proves (131 / 100 : ℝ) ≤ Constant1a.C1a from C1aLower.C1a_ge_131_div_100 in C1aLowerBound/Proof.lean."
+    - source: "Internal physical-space lower bound theorem C1a >= 131/100"
+      lean: "C1aLower.C1a_ge_131_div_100"
+      module: "C1aLowerBound.Proof"
+      status: "proved"
+      note: "Main theorem in C1aLowerBound/Proof.lean proving (131 / 100 : ℝ) ≤ Constant1a.C1a."
 
 acknowledgements: >-
   Lean 4, Mathlib, FormalConjectures (google-deepmind/formal-conjectures),

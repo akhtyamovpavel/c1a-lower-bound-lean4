@@ -18,21 +18,17 @@ module
 public import C1aLowerBound.Defs
 
 /-!
-# Proof of $C_{1a} \ge 13/10$ via a 5-Tent Bochner-Admissible Kernel
+# Proof of $C_{1a} \ge 131/100$ via 9-Tent + $-c\cosh(16t)$ Schur-Complement Kernel
 
-Formal proof of `C1aLower.C1a_ge_13_div_10 : (13 / 10 : ℝ) ≤ Constant1a.C1a`,
-ported to Lean 4's module system from `GuillaumeBAUD-coder/open-math-agents`
-PR #7260 (commit `8213c746fbf208233da35ae66e643dc06034c173`).
+Formal proof of `C1aLower.C1a_ge_131_div_100 : (131 / 100 : ℝ) ≤ Constant1a.C1a`:
 
-- **Block A**: box and tent kernels, convolutions, inner products, and cosine orthogonality.
-- **Block B**: Cauchy-Schwarz bounds, autoconvolution/autocorrelation identities, Eq. (1) and Eq. (2).
-- **Block C**: symmetrized smoothing, Bessel lower bound Eq. (3), weighted Cauchy-Schwarz Eq. (4),
-  the master quadratic inequality, and reduction from arbitrary nonnegative $L^2$ functions to
-  normalized compactly supported densities on $[-1/4, 1/4]$.
-- **Block D**: 7th-order Taylor lower bound for $\sin$, rational `sinc^2` certificate (`checkKtildeLoop`),
-  integer Fejér-Riesz sum-of-squares certificate (`checkFejer`) over `N_modes = 66` cosine modes,
-  and the closing rational inequalities (`cert_ineq1`, `cert_ineq2`, `cert_ineq3`) verified by
-  `decide +kernel`.
+- **Blocks A–B**: box and tent kernels, convolutions, inner products, Cauchy-Schwarz bounds,
+  and autoconvolution/autocorrelation upper bounds (`eq1_bound`, `eq2_bound_psi`).
+- **Block C**: physical-space 2-witness Bessel / Cauchy-Schwarz bound against a 9-tent +
+  `-c * cosh(16 t)` kernel (`normalized_bound_131_div_100`, `C1a_ge_of_normalized_bound`).
+- **Block D**: `cosh`/`exp` Taylor + squaring lower/upper bounds, $O(m \cdot P)$ sequential
+  discrete second-difference certificate (`checkAllDiffs`), Schur-complement quadratic positivity
+  check (`checkSchur`), and pure-`Int` closing inequalities verified by `decide +kernel`.
 -/
 
 @[expose] public section
@@ -305,109 +301,6 @@ lemma tent_inner {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
   field_simp
   ring
 
-lemma box_cos_integral {b c : ℝ} (hb : 0 < b) (hc : c ≠ 0) :
-    (∫ x, box b x * Real.cos (c * x)) = Real.sin (c * b) / (c * b) := by
-  have hsplit : (∫ x, box b x * Real.cos (c * x)) =
-      (1 / (2 * b)) * ∫ x in (-b)..b, Real.cos (c * x) := by
-    have hsupp : (∫ x, box b x * Real.cos (c * x)) =
-        ∫ x in Set.Icc (-b) b, (1 / (2 * b)) * Real.cos (c * x) := by
-      rw [← integral_indicator measurableSet_Icc]
-      congr 1
-      ext x
-      unfold box
-      simp only [Set.indicator]
-      split_ifs <;> ring
-    rw [hsupp, integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le (by linarith),
-      intervalIntegral.integral_const_mul]
-  rw [hsplit]
-  have hcos : (∫ x in (-b)..b, Real.cos (c * x)) = (Real.sin (c * b) - Real.sin (c * (-b))) / c := by
-    have h := intervalIntegral.integral_comp_mul_left (fun t => Real.cos t) hc (a := -b) (b := b)
-    rw [smul_eq_mul] at h
-    rw [h, integral_cos]
-    ring
-  rw [hcos, mul_neg, Real.sin_neg]
-  field_simp
-  ring
-
-lemma box_sin_integral {b c : ℝ} (hb : 0 < b) :
-    (∫ x, box b x * Real.sin (c * x)) = 0 := by
-  have hsupp : (∫ x, box b x * Real.sin (c * x)) =
-      (1 / (2 * b)) * ∫ x in (-b)..b, Real.sin (c * x) := by
-    have h1 : (∫ x, box b x * Real.sin (c * x)) =
-        ∫ x in Set.Icc (-b) b, (1 / (2 * b)) * Real.sin (c * x) := by
-      rw [← integral_indicator measurableSet_Icc]
-      congr 1
-      ext x
-      unfold box
-      simp only [Set.indicator]
-      split_ifs <;> ring
-    rw [h1, integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le (by linarith),
-      intervalIntegral.integral_const_mul]
-  rw [hsupp]
-  have hodd : (∫ x in (-b)..b, Real.sin (c * x)) = 0 := by
-    have h := intervalIntegral.integral_comp_neg (f := fun x => Real.sin (c * x)) (a := -b) (b := b)
-    simp only [neg_neg] at h
-    have hneg : (∫ x in (-b)..b, Real.sin (c * (-x))) = - ∫ x in (-b)..b, Real.sin (c * x) := by
-      rw [← intervalIntegral.integral_neg]
-      congr 1
-      ext x
-      rw [mul_neg, Real.sin_neg]
-    rw [hneg] at h
-    linarith
-  rw [hodd, mul_zero]
-
-lemma cos_period_integral_eq_zero {u : ℝ} (hu : 0 < u) {k : ℤ} (hk : k ≠ 0) :
-    (∫ t in (-(u / 2))..(u / 2), Real.cos ((2 * Real.pi * (k : ℝ) / u) * t)) = 0 := by
-  have hc : 2 * Real.pi * (k : ℝ) / u ≠ 0 :=
-    div_ne_zero (mul_ne_zero (mul_ne_zero two_ne_zero Real.pi_ne_zero) (Int.cast_ne_zero.mpr hk)) hu.ne'
-  have h := intervalIntegral.integral_comp_mul_left (fun t => Real.cos t) hc (a := -(u / 2)) (b := u / 2)
-  rw [smul_eq_mul] at h
-  rw [h, integral_cos]
-  have h1 : 2 * Real.pi * (k : ℝ) / u * (u / 2) = (k : ℝ) * Real.pi := by field_simp
-  have h2 : 2 * Real.pi * (k : ℝ) / u * -(u / 2) = -((k : ℝ) * Real.pi) := by field_simp
-  rw [h1, h2, Real.sin_neg, Real.sin_int_mul_pi]
-  ring
-
-lemma cos_orthog {u : ℝ} (hu : 0 < u) {j k : ℕ} (hj : 1 ≤ j) (hk : 1 ≤ k) :
-    (∫ t in (-(u / 2))..(u / 2),
-      Real.cos (2 * Real.pi * (j : ℝ) * t / u) * Real.cos (2 * Real.pi * (k : ℝ) * t / u)) =
-      if j = k then u / 2 else 0 := by
-  let m : ℤ := (j : ℤ) + (k : ℤ)
-  let d : ℤ := (j : ℤ) - (k : ℤ)
-  have hm : m ≠ 0 := by omega
-  have hprod : ∀ t : ℝ,
-      Real.cos (2 * Real.pi * (j : ℝ) * t / u) * Real.cos (2 * Real.pi * (k : ℝ) * t / u) =
-      (Real.cos ((2 * Real.pi * (m : ℝ) / u) * t) +
-       Real.cos ((2 * Real.pi * (d : ℝ) / u) * t)) / 2 := by
-    intro t
-    have h := Real.two_mul_cos_mul_cos (2 * Real.pi * (j : ℝ) * t / u) (2 * Real.pi * (k : ℝ) * t / u)
-    have hadd : 2 * Real.pi * (j : ℝ) * t / u + 2 * Real.pi * (k : ℝ) * t / u =
-        (2 * Real.pi * (m : ℝ) / u) * t := by simp only [m, Int.cast_add, Int.cast_natCast]; ring
-    have hsub : 2 * Real.pi * (j : ℝ) * t / u - 2 * Real.pi * (k : ℝ) * t / u =
-        (2 * Real.pi * (d : ℝ) / u) * t := by simp only [d, Int.cast_sub, Int.cast_natCast]; ring
-    rw [hadd, hsub] at h
-    linarith
-  simp_rw [hprod, intervalIntegral.integral_div]
-  have hint1 : IntervalIntegrable
-      (fun t => Real.cos ((2 * Real.pi * (m : ℝ) / u) * t))
-      MeasureTheory.volume (-(u / 2)) (u / 2) :=
-    (Real.continuous_cos.comp (continuous_const.mul continuous_id)).intervalIntegrable _ _
-  have hint2 : IntervalIntegrable
-      (fun t => Real.cos ((2 * Real.pi * (d : ℝ) / u) * t))
-      MeasureTheory.volume (-(u / 2)) (u / 2) :=
-    (Real.continuous_cos.comp (continuous_const.mul continuous_id)).intervalIntegrable _ _
-  rw [intervalIntegral.integral_add hint1 hint2]
-  rw [cos_period_integral_eq_zero hu hm, zero_add]
-  split_ifs with hjk
-  · have hd : d = 0 := by omega
-    rw [hd]
-    simp only [Int.cast_zero, mul_zero, zero_div, zero_mul, Real.cos_zero,
-      intervalIntegral.integral_const, smul_eq_mul, mul_one]
-    ring
-  · have hd : d ≠ 0 := by omega
-    rw [cos_period_integral_eq_zero hu hd, zero_div]
-
-/- ### Block B: Cauchy-Schwarz, Convolution/Correlation Identities, Eq (1) and Eq (2) -/
 
 lemma integral_mul_sq_le {μ : Measure ℝ} {u v : ℝ → ℝ}
     (hu : Integrable (fun x => u x ^ 2) μ)
@@ -997,7 +890,6 @@ lemma eq2_bound {h K : ℝ → ℝ} (hh_meas : Measurable h) (hh0 : ∀ x, 0 ≤
   rw [huv_val, hu_sq_val, hv_sq_val] at hcs
   linarith
 
-/- ### Block C: Symmetrized Smoothing, Bessel Eq (3), Weighted Cauchy-Schwarz Eq (4), Master Inequality, and Reduction to C1a -/
 
 lemma integrable_comp_neg' {f : ℝ → ℝ} (hf : Integrable f) :
     Integrable (fun x => f (-x)) :=
@@ -1445,136 +1337,7 @@ lemma integral_symmSmooth_sq {h : ℝ → ℝ} (hh_meas : Measurable h) (hh0 : �
     ENNReal.toReal_ofReal (mul_nonneg (by norm_num) (integral_nonneg (fun s =>
       mul_nonneg (add_nonneg (conv_nonneg hh0 s) (corr_nonneg hh0 s)) (tent_nonneg hb0 s))))] at h1
 
-lemma symmSmooth_prod_integrable {h : ℝ → ℝ} (hh_meas : Measurable h) (hh0 : ∀ x, 0 ≤ h x)
-    (hh_int : Integrable h) {b : ℝ} (hb0 : 0 < b) :
-    Integrable (Function.uncurry fun t x => (h x + h (-x)) * box b (t - x))
-      (volume.prod volume) := by
-  have hm : Measurable (Function.uncurry fun t x => (h x + h (-x)) * box b (t - x)) :=
-    ((hh_meas.comp measurable_snd).add (hh_meas.comp measurable_snd.neg)).mul
-      ((box_measurable b).comp (measurable_fst.sub measurable_snd))
-  have hm_swap : Measurable (Function.uncurry fun x t => (h x + h (-x)) * box b (t - x)) :=
-    ((hh_meas.comp measurable_fst).add (hh_meas.comp measurable_fst.neg)).mul
-      ((box_measurable b).comp (measurable_snd.sub measurable_fst))
-  have hswap_int : Integrable (Function.uncurry fun x t => (h x + h (-x)) * box b (t - x))
-      (volume.prod volume) := by
-    rw [integrable_prod_iff hm_swap.aestronglyMeasurable]
-    refine ⟨ae_of_all _ (fun x => ?_), ?_⟩
-    · exact (((memLp_one_iff_integrable.mp ((memLp_one_iff_integrable.mpr (box_integrable b)).comp_measurePreserving
-        (measurePreserving_sub_right volume x)))).const_mul (h x + h (-x)))
-    · have hnorm : (fun x => ∫ t, ‖(h x + h (-x)) * box b (t - x)‖) = fun x => h x + h (-x) := by
-        ext x
-        simp_rw [show ∀ t, ‖(h x + h (-x)) * box b (t - x)‖ = (h x + h (-x)) * box b (t - x) from
-          fun t => Real.norm_of_nonneg (mul_nonneg (add_nonneg (hh0 x) (hh0 (-x))) (box_nonneg hb0 (t - x)))]
-        rw [integral_const_mul, integral_sub_right_eq_self (box b) x, integral_box hb0, mul_one]
-      simp only [Function.uncurry_apply_pair]
-      rw [hnorm]
-      exact integrable_h_add_neg hh_int
-  exact (memLp_one_iff_integrable.mp
-    ((memLp_one_iff_integrable.mpr hswap_int).comp_measurePreserving Measure.measurePreserving_swap))
 
-lemma symmSmooth_cos_integral {h : ℝ → ℝ} (hh_meas : Measurable h) (hh0 : ∀ x, 0 ≤ h x)
-    (hh_supp : ∀ x, 1 / 4 < |x| → h x = 0) (hh_int : Integrable h)
-    {b : ℝ} (hb0 : 0 < b) (hb8 : b ≤ 1 / 8) {ω : ℝ} (hω : ω ≠ 0) :
-    (∫ t in (-3 / 8 : ℝ)..(3 / 8), symmSmooth h b t * Real.cos (ω * t)) =
-      2 * (Real.sin (ω * b) / (ω * b)) * (∫ x, h x * Real.cos (ω * x)) := by
-  rw [symmSmooth_interval_eq_integral hh_supp hb0 hb8]
-  have hprod : Integrable (Function.uncurry fun t x =>
-      (h x + h (-x)) * box b (t - x) * Real.cos (ω * t)) (volume.prod volume) := by
-    have hm : Measurable (Function.uncurry fun t x =>
-        (h x + h (-x)) * box b (t - x) * Real.cos (ω * t)) :=
-      (((hh_meas.comp measurable_snd).add (hh_meas.comp measurable_snd.neg)).mul
-        ((box_measurable b).comp (measurable_fst.sub measurable_snd))).mul
-        (Real.continuous_cos.measurable.comp (measurable_const.mul measurable_fst))
-    refine (symmSmooth_prod_integrable hh_meas hh0 hh_int hb0).mono hm.aestronglyMeasurable ?_
-    filter_upwards with ⟨t, x⟩
-    simp only [Function.uncurry_apply_pair, norm_mul, Real.norm_eq_abs]
-    rw [abs_of_nonneg (add_nonneg (hh0 x) (hh0 (-x))), abs_of_nonneg (box_nonneg hb0 (t - x))]
-    exact mul_le_of_le_one_right (mul_nonneg (add_nonneg (hh0 x) (hh0 (-x))) (box_nonneg hb0 (t - x)))
-      (Real.abs_cos_le_one _)
-  have h1 : (∫ t, symmSmooth h b t * Real.cos (ω * t)) =
-      ∫ t, ∫ x, (h x + h (-x)) * box b (t - x) * Real.cos (ω * t) := by
-    congr 1; ext t
-    unfold symmSmooth
-    rw [← integral_mul_const]
-  rw [h1, integral_integral_swap hprod]
-  have hinner : ∀ x, (∫ t, (h x + h (-x)) * box b (t - x) * Real.cos (ω * t)) =
-      (h x + h (-x)) * ((Real.sin (ω * b) / (ω * b)) * Real.cos (ω * x)) := by
-    intro x
-    simp_rw [show ∀ t, (h x + h (-x)) * box b (t - x) * Real.cos (ω * t) =
-      (h x + h (-x)) * (box b (t - x) * Real.cos (ω * t)) by intro t; ring]
-    rw [integral_const_mul]
-    have hshift : (∫ t, box b (t - x) * Real.cos (ω * t)) =
-        ∫ s, box b s * Real.cos (ω * (x + s)) := by
-      rw [← integral_add_right_eq_self (μ := volume) (fun t => box b (t - x) * Real.cos (ω * t)) x]
-      congr 1; ext s
-      have h1 : s + x - x = s := by ring
-      have h2 : ω * (s + x) = ω * (x + s) := by ring
-      rw [h1, h2]
-    rw [hshift]
-    have hexp : (fun s => box b s * Real.cos (ω * (x + s))) =
-        fun s => Real.cos (ω * x) * (box b s * Real.cos (ω * s)) -
-          Real.sin (ω * x) * (box b s * Real.sin (ω * s)) := by
-      ext s; rw [mul_add, Real.cos_add]; ring
-    have hint1 : Integrable (fun s => Real.cos (ω * x) * (box b s * Real.cos (ω * s))) :=
-      ((box_integrable b).mul_bdd
-        (Real.continuous_cos.measurable.comp (measurable_const_mul ω)).aestronglyMeasurable
-        (ae_of_all _ (fun s => by rw [Real.norm_eq_abs]; exact Real.abs_cos_le_one _))).const_mul _
-    have hint2 : Integrable (fun s => Real.sin (ω * x) * (box b s * Real.sin (ω * s))) :=
-      ((box_integrable b).mul_bdd
-        (Real.continuous_sin.measurable.comp (measurable_const_mul ω)).aestronglyMeasurable
-        (ae_of_all _ (fun s => by rw [Real.norm_eq_abs]; exact Real.abs_sin_le_one _))).const_mul _
-    rw [hexp, integral_sub hint1 hint2, integral_const_mul, integral_const_mul,
-      box_cos_integral hb0 hω, box_sin_integral hb0, mul_zero, sub_zero]
-    ring
-  simp_rw [hinner]
-  rw [show (fun x => (h x + h (-x)) * ((Real.sin (ω * b) / (ω * b)) * Real.cos (ω * x))) =
-    fun x => (Real.sin (ω * b) / (ω * b)) * (h x * Real.cos (ω * x) + h (-x) * Real.cos (ω * x))
-    by ext x; ring, integral_const_mul]
-  have hc1 : Integrable (fun x => h x * Real.cos (ω * x)) :=
-    hh_int.mul_bdd (Real.continuous_cos.measurable.comp (measurable_const_mul ω)).aestronglyMeasurable
-      (ae_of_all _ (fun x => by rw [Real.norm_eq_abs]; exact Real.abs_cos_le_one _))
-  have hc2 : Integrable (fun x => h (-x) * Real.cos (ω * x)) :=
-    (integrable_comp_neg' hh_int).mul_bdd
-      (Real.continuous_cos.measurable.comp (measurable_const_mul ω)).aestronglyMeasurable
-      (ae_of_all _ (fun x => by rw [Real.norm_eq_abs]; exact Real.abs_cos_le_one _))
-  rw [integral_add hc1 hc2]
-  have hneg : (∫ x, h (-x) * Real.cos (ω * x)) = ∫ x, h x * Real.cos (ω * x) := by
-    rw [← integral_neg_eq_self (fun x => h (-x) * Real.cos (ω * x)) volume]
-    congr 1; ext x
-    rw [neg_neg, mul_neg, Real.cos_neg]
-  rw [hneg]
-  ring
-
-noncomputable def modeFreq (j : ℕ) : ℝ := 8 * Real.pi * (j : ℝ) / 3
-
-lemma modeFreq_ne_zero {j : ℕ} (hj : 1 ≤ j) : modeFreq j ≠ 0 := by
-  unfold modeFreq
-  have hj0 : (j : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  exact div_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) Real.pi_ne_zero) hj0) (by norm_num)
-
-lemma cos_modeFreq_orthog {j k : ℕ} (hj : 1 ≤ j) (hk : 1 ≤ k) :
-    (∫ t in (-3 / 8 : ℝ)..(3 / 8),
-      Real.cos (modeFreq j * t) * Real.cos (modeFreq k * t)) =
-      if j = k then 3 / 8 else 0 := by
-  have h := cos_orthog (u := 3 / 4) (by norm_num) hj hk
-  have hpt : (fun t => Real.cos (modeFreq j * t) * Real.cos (modeFreq k * t)) =
-      fun t => Real.cos (2 * Real.pi * (j : ℝ) * t / (3 / 4)) *
-        Real.cos (2 * Real.pi * (k : ℝ) * t / (3 / 4)) := by
-    ext t; unfold modeFreq; ring_nf
-  have ha : (-3 / 8 : ℝ) = -((3 / 4 : ℝ) / 2) := by norm_num
-  have hb : (3 / 8 : ℝ) = (3 / 4 : ℝ) / 2 := by norm_num
-  rw [hpt, ha, hb, h]
-
-lemma cos_modeFreq_integral_eq_zero {j : ℕ} (hj : 1 ≤ j) :
-    (∫ t in (-3 / 8 : ℝ)..(3 / 8), Real.cos (modeFreq j * t)) = 0 := by
-  have hk : (j : ℤ) ≠ 0 := by omega
-  have h := cos_period_integral_eq_zero (u := 3 / 4) (by norm_num) hk
-  have hpt : (fun t => Real.cos (modeFreq j * t)) =
-      fun t => Real.cos ((2 * Real.pi * ((j : ℤ) : ℝ) / (3 / 4)) * t) := by
-    ext t; unfold modeFreq; simp only [Int.cast_natCast]; ring
-  have ha : (-3 / 8 : ℝ) = -((3 / 4 : ℝ) / 2) := by norm_num
-  have hb : (3 / 8 : ℝ) = (3 / 4 : ℝ) / 2 := by norm_num
-  rw [hpt, ha, hb, h]
 
 noncomputable def tentMix (m : ℕ) (bs lam : ℕ → ℝ) (t : ℝ) : ℝ :=
   ∑ i ∈ Finset.range m, lam i * tent (bs i) t
@@ -1664,215 +1427,6 @@ lemma one_le_integral_tentMix_sq {m : ℕ} {bs lam : ℕ → ℝ}
   rw [hvol, mul_one] at hcs
   exact hcs
 
-lemma bessel_interval_cosine {F : ℝ → ℝ}
-    (hF_ii : IntervalIntegrable F volume (-3 / 8) (3 / 8))
-    (hF2_ii : IntervalIntegrable (fun t => F t ^ 2) volume (-3 / 8) (3 / 8))
-    (hF_cos_ii : ∀ j : ℕ, IntervalIntegrable (fun t => F t * Real.cos (modeFreq j * t)) volume (-3 / 8) (3 / 8))
-    (hF_int : (∫ t in (-3 / 8 : ℝ)..(3 / 8), F t) = 2)
-    (N : ℕ) :
-    16 / 3 + (8 / 3) * ∑ j ∈ Finset.Icc 1 N,
-        (∫ t in (-3 / 8 : ℝ)..(3 / 8), F t * Real.cos (modeFreq j * t)) ^ 2 ≤
-      ∫ t in (-3 / 8 : ℝ)..(3 / 8), F t ^ 2 := by
-  let S := Finset.Icc 1 N
-  let α : ℕ → ℝ := fun j => ∫ t in (-3 / 8 : ℝ)..(3 / 8), F t * Real.cos (modeFreq j * t)
-  let g : ℝ → ℝ := fun t => ∑ j ∈ S, (8 / 3) * α j * Real.cos (modeFreq j * t)
-  have hg_cont : Continuous g :=
-    continuous_finsetSum S (fun j _ =>
-      continuous_const.mul (Real.continuous_cos.comp (continuous_const.mul continuous_id)))
-  have hg_ii : IntervalIntegrable g volume (-3 / 8) (3 / 8) := hg_cont.intervalIntegrable _ _
-  have hg2_ii : IntervalIntegrable (fun t => g t ^ 2) volume (-3 / 8) (3 / 8) :=
-    (hg_cont.pow 2).intervalIntegrable _ _
-  have hFg_ii : IntervalIntegrable (fun t => F t * g t) volume (-3 / 8) (3 / 8) := by
-    have hpt : (fun t => F t * g t) =
-        fun t => ∑ j ∈ S, (8 / 3) * α j * (F t * Real.cos (modeFreq j * t)) := by
-      ext t; simp only [g, Finset.mul_sum]; refine Finset.sum_congr rfl (fun j _ => by ring)
-    have hpt' : (fun t => ∑ j ∈ S, (8 / 3) * α j * (F t * Real.cos (modeFreq j * t))) =
-        ∑ j ∈ S, fun t => (8 / 3) * α j * (F t * Real.cos (modeFreq j * t)) := by
-      ext t; simp only [Finset.sum_apply]
-    rw [hpt, hpt']
-    exact IntervalIntegrable.sum S (fun j _ => (hF_cos_ii j).const_mul _)
-  have hnonneg : 0 ≤ ∫ t in (-3 / 8 : ℝ)..(3 / 8), (F t - 8 / 3 - g t) ^ 2 :=
-    intervalIntegral.integral_nonneg (by norm_num) (fun _ _ => sq_nonneg _)
-  have hexp : (fun t => (F t - 8 / 3 - g t) ^ 2) =
-      fun t => ((F t ^ 2 - (16 / 3) * F t + (64 / 9)) + (16 / 3) * g t) - 2 * (F t * g t) + g t ^ 2 := by
-    ext t; ring
-  have hg_val : (∫ t in (-3 / 8 : ℝ)..(3 / 8), g t) = 0 := by
-    rw [intervalIntegral.integral_finsetSum (f := fun j t => (8 / 3) * α j * Real.cos (modeFreq j * t))
-      (fun j _ => (continuous_const.mul (Real.continuous_cos.comp (continuous_const.mul continuous_id))).intervalIntegrable _ _)]
-    refine Finset.sum_eq_zero (fun j hj => ?_)
-    rw [intervalIntegral.integral_const_mul,
-      cos_modeFreq_integral_eq_zero (Finset.mem_Icc.mp hj).1, mul_zero]
-  have hFg_val : (∫ t in (-3 / 8 : ℝ)..(3 / 8), F t * g t) = ∑ j ∈ S, (8 / 3) * α j ^ 2 := by
-    have hpt : (fun t => F t * g t) =
-        fun t => ∑ j ∈ S, (8 / 3) * α j * (F t * Real.cos (modeFreq j * t)) := by
-      ext t; simp only [g, Finset.mul_sum]; refine Finset.sum_congr rfl (fun j _ => by ring)
-    rw [hpt, intervalIntegral.integral_finsetSum (fun j _ => (hF_cos_ii j).const_mul _)]
-    refine Finset.sum_congr rfl (fun j _ => ?_)
-    rw [intervalIntegral.integral_const_mul]
-    change (8 / 3) * α j * α j = (8 / 3) * α j ^ 2
-    ring
-  have hg2_val : (∫ t in (-3 / 8 : ℝ)..(3 / 8), g t ^ 2) = ∑ j ∈ S, (8 / 3) * α j ^ 2 := by
-    have hpt : (fun t => g t ^ 2) = fun t => ∑ j ∈ S, ∑ k ∈ S,
-        ((8 / 3) * α j) * ((8 / 3) * α k) * (Real.cos (modeFreq j * t) * Real.cos (modeFreq k * t)) := by
-      ext t; rw [sq]; simp only [g, Finset.sum_mul, Finset.mul_sum]
-      refine Finset.sum_congr rfl (fun j _ => Finset.sum_congr rfl (fun k _ => by ring))
-    rw [hpt, intervalIntegral.integral_finsetSum
-      (f := fun j t => ∑ k ∈ S, ((8 / 3) * α j) * ((8 / 3) * α k) * (Real.cos (modeFreq j * t) * Real.cos (modeFreq k * t)))
-      (fun j _ => (continuous_finsetSum S (fun k _ => continuous_const.mul
-        ((Real.continuous_cos.comp (continuous_const.mul continuous_id)).mul
-          (Real.continuous_cos.comp (continuous_const.mul continuous_id))))).intervalIntegrable _ _)]
-    refine Finset.sum_congr rfl (fun j hj => ?_)
-    rw [intervalIntegral.integral_finsetSum
-      (f := fun k t => ((8 / 3) * α j) * ((8 / 3) * α k) * (Real.cos (modeFreq j * t) * Real.cos (modeFreq k * t)))
-      (fun k _ => (continuous_const.mul
-        ((Real.continuous_cos.comp (continuous_const.mul continuous_id)).mul
-          (Real.continuous_cos.comp (continuous_const.mul continuous_id)))).intervalIntegrable _ _)]
-    have hinner : ∀ k ∈ S, (∫ t in (-3 / 8 : ℝ)..(3 / 8),
-        ((8 / 3) * α j) * ((8 / 3) * α k) * (Real.cos (modeFreq j * t) * Real.cos (modeFreq k * t))) =
-        if k = j then (8 / 3) * α j ^ 2 else 0 := by
-      intro k hk
-      rw [intervalIntegral.integral_const_mul,
-        cos_modeFreq_orthog (Finset.mem_Icc.mp hj).1 (Finset.mem_Icc.mp hk).1]
-      by_cases hkj : k = j
-      · subst hkj; simp only [ite_true]; ring
-      · have hjk : j ≠ k := fun h => hkj h.symm
-        simp only [if_neg hjk, if_neg hkj, mul_zero]
-    rw [Finset.sum_congr rfl hinner, Finset.sum_ite_eq' S j, if_pos hj]
-  have hc64 : IntervalIntegrable (fun _ : ℝ => (64 / 9 : ℝ)) volume (-3 / 8) (3 / 8) :=
-    intervalIntegrable_const
-  have h1 : IntervalIntegrable (fun t => F t ^ 2 - (16 / 3) * F t) volume (-3 / 8) (3 / 8) :=
-    hF2_ii.sub (hF_ii.const_mul _)
-  have h2 : IntervalIntegrable (fun t => F t ^ 2 - (16 / 3) * F t + (64 / 9)) volume (-3 / 8) (3 / 8) :=
-    h1.add hc64
-  have h3 : IntervalIntegrable (fun t => (F t ^ 2 - (16 / 3) * F t + (64 / 9)) + (16 / 3) * g t)
-      volume (-3 / 8) (3 / 8) := h2.add (hg_ii.const_mul _)
-  have h4 : IntervalIntegrable (fun t => ((F t ^ 2 - (16 / 3) * F t + (64 / 9)) + (16 / 3) * g t) - 2 * (F t * g t))
-      volume (-3 / 8) (3 / 8) := h3.sub (hFg_ii.const_mul _)
-  rw [hexp, intervalIntegral.integral_add h4 hg2_ii, intervalIntegral.integral_sub h3 (hFg_ii.const_mul _),
-    intervalIntegral.integral_add h2 (hg_ii.const_mul _), intervalIntegral.integral_add h1 hc64,
-    intervalIntegral.integral_sub hF2_ii (hF_ii.const_mul _),
-    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
-    intervalIntegral.integral_const_mul, intervalIntegral.integral_const, smul_eq_mul,
-    hF_int, hg_val, hFg_val, hg2_val] at hnonneg
-  rw [← Finset.mul_sum] at hnonneg
-  norm_num at hnonneg
-  dsimp only [S, α] at hnonneg
-  simp only [show (-3 / 8 : ℝ) = -(3 / 8) by norm_num] at hnonneg ⊢
-  linarith
-
-lemma bessel_symmSmooth {h : ℝ → ℝ} (hh_meas : Measurable h) (hh0 : ∀ x, 0 ≤ h x)
-    (hh_supp : ∀ x, 1 / 4 < |x| → h x = 0) (hh_l2 : MemLp h 2) (hh_int : Integrable h)
-    (hh_one : ∫ x, h x = 1) {b : ℝ} (hb0 : 0 < b) (hb8 : b ≤ 1 / 8) (N : ℕ) :
-    8 / 3 + (16 / 3) * ∑ j ∈ Finset.Icc 1 N,
-        (Real.sin (modeFreq j * b) / (modeFreq j * b)) ^ 2 *
-          (∫ x, h x * Real.cos (modeFreq j * x)) ^ 2 ≤
-      ∫ s, (conv h s + corr h s) * tent b s := by
-  let F := symmSmooth h b
-  have hF_ii : IntervalIntegrable F volume (-3 / 8) (3 / 8) :=
-    (symmSmooth_integrable hh_meas hh0 hh_supp hh_int hh_one hb0 hb8).intervalIntegrable
-  have hF2_ii : IntervalIntegrable (fun t => F t ^ 2) volume (-3 / 8) (3 / 8) :=
-    (symmSmooth_sq_integrable hh_meas hh0 hh_supp hh_int hh_one hb0 hb8).intervalIntegrable
-  have hF_cos_ii : ∀ j : ℕ, IntervalIntegrable (fun t => F t * Real.cos (modeFreq j * t)) volume (-3 / 8) (3 / 8) := by
-    intro j
-    have hm : Measurable (fun t => Real.cos (modeFreq j * t)) :=
-      Real.continuous_cos.measurable.comp (measurable_const_mul (modeFreq j))
-    exact ((symmSmooth_integrable hh_meas hh0 hh_supp hh_int hh_one hb0 hb8).mul_bdd
-      hm.aestronglyMeasurable
-      (ae_of_all _ (fun t => by rw [Real.norm_eq_abs]; exact Real.abs_cos_le_one _))).intervalIntegrable
-  have hF_int : (∫ t in (-3 / 8 : ℝ)..(3 / 8), F t) = 2 := by
-    have h1 := symmSmooth_interval_eq_integral hh_supp hb0 hb8 (fun _ => (1 : ℝ))
-    simp only [mul_one] at h1
-    rw [h1, integral_symmSmooth hh_meas hh0 hh_supp hh_int hh_one hb0 hb8]
-  have hbes := bessel_interval_cosine hF_ii hF2_ii hF_cos_ii hF_int N
-  have hF2_val : (∫ t in (-3 / 8 : ℝ)..(3 / 8), F t ^ 2) =
-      2 * ∫ s, (conv h s + corr h s) * tent b s := by
-    have hpt : (fun t => F t ^ 2) = fun t => symmSmooth h b t * F t := by ext t; ring
-    rw [hpt, symmSmooth_interval_eq_integral hh_supp hb0 hb8 F]
-    have hpt2 : (fun t => symmSmooth h b t * F t) = fun t => symmSmooth h b t ^ 2 := by ext t; ring
-    rw [hpt2, integral_symmSmooth_sq hh_meas hh0 hh_supp hh_l2 hh_int hh_one hb0 hb8]
-  have hcos_val : (∑ j ∈ Finset.Icc 1 N,
-      (∫ t in (-3 / 8 : ℝ)..(3 / 8), F t * Real.cos (modeFreq j * t)) ^ 2) =
-      4 * ∑ j ∈ Finset.Icc 1 N,
-        (Real.sin (modeFreq j * b) / (modeFreq j * b)) ^ 2 *
-          (∫ x, h x * Real.cos (modeFreq j * x)) ^ 2 := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl (fun j hj => ?_)
-    rw [symmSmooth_cos_integral hh_meas hh0 hh_supp hh_int hb0 hb8
-      (modeFreq_ne_zero (Finset.mem_Icc.mp hj).1)]
-    ring
-  rw [hF2_val, hcos_val] at hbes
-  linarith
-
-lemma eq4_weighted_cs {h : ℝ → ℝ} (hh0 : ∀ x, 0 ≤ h x)
-    (hh_supp : ∀ x, 1 / 4 < |x| → h x = 0) (hh_int : Integrable h) (hh_one : ∫ x, h x = 1)
-    {N : ℕ} {a ell : ℕ → ℝ} (hell : ∀ j ∈ Finset.Icc 1 N, 0 < ell j)
-    {mG S1_up : ℝ} (hmG0 : 0 ≤ mG)
-    (hG_lo : ∀ x ∈ Set.Icc (0 : ℝ) (1 / 4),
-      mG ≤ ∑ j ∈ Finset.Icc 1 N, a j * Real.cos (modeFreq j * x))
-    (hS1 : (∑ j ∈ Finset.Icc 1 N, a j ^ 2 / ell j) ≤ S1_up) (hS1_pos : 0 < S1_up) :
-    mG ^ 2 / S1_up ≤ ∑ j ∈ Finset.Icc 1 N, ell j * (∫ x, h x * Real.cos (modeFreq j * x)) ^ 2 := by
-  let S := Finset.Icc 1 N
-  let G : ℝ → ℝ := fun x => ∑ j ∈ S, a j * Real.cos (modeFreq j * x)
-  have hG_even : ∀ x, G (-x) = G x := fun x => by
-    dsimp [G]; refine Finset.sum_congr rfl (fun j _ => ?_); rw [mul_neg, Real.cos_neg]
-  have hG_all : ∀ x, |x| ≤ 1 / 4 → mG ≤ G x := by
-    intro x hx
-    rcases le_total 0 x with hx0 | hx0
-    · exact hG_lo x ⟨hx0, by rwa [abs_of_nonneg hx0] at hx⟩
-    · rw [← hG_even x]
-      exact hG_lo (-x) ⟨by linarith, by rwa [abs_of_nonpos hx0] at hx⟩
-  have hle : ∀ x, mG * h x ≤ h x * G x := by
-    intro x
-    by_cases hx : 1 / 4 < |x|
-    · simp [hh_supp x hx]
-    · push Not at hx
-      rw [mul_comm mG (h x)]
-      exact mul_le_mul_of_nonneg_left (hG_all x hx) (hh0 x)
-  have hcos_int : ∀ j ∈ S, Integrable (fun x => a j * (h x * Real.cos (modeFreq j * x))) := by
-    intro j _
-    have hm : Measurable (fun x => Real.cos (modeFreq j * x)) :=
-      Real.continuous_cos.measurable.comp (measurable_const_mul (modeFreq j))
-    exact (hh_int.mul_bdd hm.aestronglyMeasurable
-      (ae_of_all _ (fun x => by rw [Real.norm_eq_abs]; exact Real.abs_cos_le_one _))).const_mul _
-  have hintG : Integrable (fun x => h x * G x) := by
-    have hpt : (fun x => h x * G x) = fun x => ∑ j ∈ S, a j * (h x * Real.cos (modeFreq j * x)) := by
-      ext x; simp only [G, Finset.mul_sum]; refine Finset.sum_congr rfl (fun j _ => by ring)
-    rw [hpt]
-    exact integrable_finsetSum S hcos_int
-  have hmG_le : mG ≤ ∑ j ∈ S, a j * (∫ x, h x * Real.cos (modeFreq j * x)) := by
-    calc mG = ∫ x, mG * h x := by rw [integral_const_mul, hh_one, mul_one]
-      _ ≤ ∫ x, h x * G x := integral_mono (hh_int.const_mul _) hintG hle
-      _ = ∫ x, ∑ j ∈ S, a j * (h x * Real.cos (modeFreq j * x)) := by
-          congr 1; ext x; simp only [G, Finset.mul_sum]; refine Finset.sum_congr rfl (fun j _ => by ring)
-      _ = ∑ j ∈ S, a j * (∫ x, h x * Real.cos (modeFreq j * x)) := by
-          rw [integral_finsetSum S hcos_int]
-          refine Finset.sum_congr rfl (fun j _ => integral_const_mul _ _)
-  have hcs := Finset.sum_mul_sq_le_sq_mul_sq S
-    (fun j => a j / Real.sqrt (ell j))
-    (fun j => Real.sqrt (ell j) * (∫ x, h x * Real.cos (modeFreq j * x)))
-  have hprod_eq : (∑ j ∈ S, (a j / Real.sqrt (ell j)) *
-      (Real.sqrt (ell j) * (∫ x, h x * Real.cos (modeFreq j * x)))) =
-      ∑ j ∈ S, a j * (∫ x, h x * Real.cos (modeFreq j * x)) := by
-    refine Finset.sum_congr rfl (fun j hj => ?_)
-    have hsq0 : Real.sqrt (ell j) ≠ 0 := (Real.sqrt_pos.mpr (hell j hj)).ne'
-    field_simp
-  have hL_eq : (∑ j ∈ S, (a j / Real.sqrt (ell j)) ^ 2) = ∑ j ∈ S, a j ^ 2 / ell j := by
-    refine Finset.sum_congr rfl (fun j hj => ?_)
-    rw [div_pow, Real.sq_sqrt (hell j hj).le]
-  have hR_eq : (∑ j ∈ S, (Real.sqrt (ell j) * (∫ x, h x * Real.cos (modeFreq j * x))) ^ 2) =
-      ∑ j ∈ S, ell j * (∫ x, h x * Real.cos (modeFreq j * x)) ^ 2 := by
-    refine Finset.sum_congr rfl (fun j hj => ?_)
-    rw [mul_pow, Real.sq_sqrt (hell j hj).le]
-  rw [hprod_eq, hL_eq, hR_eq] at hcs
-  have hsq : mG ^ 2 ≤ S1_up * ∑ j ∈ S, ell j * (∫ x, h x * Real.cos (modeFreq j * x)) ^ 2 := by
-    calc mG ^ 2 ≤ (∑ j ∈ S, a j * (∫ x, h x * Real.cos (modeFreq j * x))) ^ 2 :=
-          pow_le_pow_left₀ hmG0 hmG_le 2
-      _ ≤ (∑ j ∈ S, a j ^ 2 / ell j) * ∑ j ∈ S, ell j * (∫ x, h x * Real.cos (modeFreq j * x)) ^ 2 := hcs
-      _ ≤ S1_up * ∑ j ∈ S, ell j * (∫ x, h x * Real.cos (modeFreq j * x)) ^ 2 :=
-          mul_le_mul_of_nonneg_right hS1 (Finset.sum_nonneg (fun j hj =>
-            mul_nonneg (hell j hj).le (sq_nonneg _)))
-  exact (div_le_iff₀ hS1_pos).mpr (by linarith)
-
 lemma integral_conv_sq_le_M_sup {h : ℝ → ℝ} (hh_meas : Measurable h) (hh0 : ∀ x, 0 ≤ h x)
     (hh_supp : ∀ x, 1 / 4 < |x| → h x = 0) (hh_l2 : MemLp h 2)
     (hh_int : Integrable h) (hh_one : ∫ x, h x = 1)
@@ -1896,116 +1450,6 @@ lemma integral_conv_sq_le_M_sup {h : ℝ → ℝ} (hh_meas : Measurable h) (hh0 
           ((conv_integrable hh_meas hh0 hh_supp hh_l2).const_mul _) hle
     _ = M_sup * ∫ t, conv h t := integral_const_mul _ _
     _ = M_sup := by rw [integral_conv hh_meas hh0 hh_supp hh_l2 hh_int hh_one, mul_one]
-
-lemma master_inequality {h : ℝ → ℝ} (hh_meas : Measurable h) (hh0 : ∀ x, 0 ≤ h x)
-    (hh_supp : ∀ x, 1 / 4 < |x| → h x = 0) (hh_l2 : MemLp h 2)
-    (hh_int : Integrable h) (hh_one : ∫ x, h x = 1)
-    {m : ℕ} {bs lam : ℕ → ℝ} (hbs0 : ∀ i < m, 0 < bs i) (hbs8 : ∀ i < m, bs i ≤ 1 / 8)
-    (hlam0 : ∀ i < m, 0 ≤ lam i) (hlam1 : ∑ i ∈ Finset.range m, lam i = 1)
-    {N : ℕ} {a ell : ℕ → ℝ} (hell : ∀ j ∈ Finset.Icc 1 N, 0 < ell j)
-    (hell_le : ∀ j ∈ Finset.Icc 1 N,
-      ell j ≤ ∑ i ∈ Finset.range m, lam i * (Real.sin (modeFreq j * bs i) / (modeFreq j * bs i)) ^ 2)
-    {mG S1_up C0 M_sup : ℝ} (hmG0 : 0 ≤ mG)
-    (hG_lo : ∀ x ∈ Set.Icc (0 : ℝ) (1 / 4),
-      mG ≤ ∑ j ∈ Finset.Icc 1 N, a j * Real.cos (modeFreq j * x))
-    (hS1 : (∑ j ∈ Finset.Icc 1 N, a j ^ 2 / ell j) ≤ S1_up) (hS1_pos : 0 < S1_up)
-    (hM_bdd : ∀ t ∈ Set.Icc (-1 / 2 : ℝ) (1 / 2), conv h t ≤ M_sup)
-    (hlt : C0 + 1 < 8 / 3 + (16 / 3) * (mG ^ 2 / S1_up))
-    (hsq : (C0 - 1) * ((∫ t, tentMix m bs lam t ^ 2) - 1) <
-      ((8 / 3 + (16 / 3) * (mG ^ 2 / S1_up)) - (C0 + 1)) ^ 2) :
-    C0 ≤ M_sup := by
-  let K := tentMix m bs lam
-  let c : ℕ → ℝ := fun j => ∫ x, h x * Real.cos (modeFreq j * x)
-  have h1M : 1 ≤ ∫ t, conv h t ^ 2 := one_le_integral_conv_sq hh_meas hh0 hh_supp hh_l2 hh_int hh_one
-  have hMM : (∫ t, conv h t ^ 2) ≤ M_sup :=
-    integral_conv_sq_le_M_sup hh_meas hh0 hh_supp hh_l2 hh_int hh_one hM_bdd
-  have h1K : 1 ≤ ∫ t, K t ^ 2 := one_le_integral_tentMix_sq hbs0 hbs8 hlam1
-  have hcs_eq4 := eq4_weighted_cs hh0 hh_supp hh_int hh_one hell hmG0 hG_lo hS1 hS1_pos
-  have hbes_mix : 8 / 3 + (16 / 3) * (mG ^ 2 / S1_up) ≤ ∫ s, (conv h s + corr h s) * K s := by
-    have hlow : ∀ i ∈ Finset.range m,
-        lam i * (8 / 3 + (16 / 3) * ∑ j ∈ Finset.Icc 1 N,
-          (Real.sin (modeFreq j * bs i) / (modeFreq j * bs i)) ^ 2 * c j ^ 2) ≤
-        lam i * ∫ s, (conv h s + corr h s) * tent (bs i) s := by
-      intro i hi
-      have hi' := Finset.mem_range.mp hi
-      exact mul_le_mul_of_nonneg_left
-        (bessel_symmSmooth hh_meas hh0 hh_supp hh_l2 hh_int hh_one (hbs0 i hi') (hbs8 i hi') N)
-        (hlam0 i hi')
-    have hsum_low := Finset.sum_le_sum hlow
-    have hL : (∑ i ∈ Finset.range m, lam i * (8 / 3 + (16 / 3) * ∑ j ∈ Finset.Icc 1 N,
-        (Real.sin (modeFreq j * bs i) / (modeFreq j * bs i)) ^ 2 * c j ^ 2)) =
-        8 / 3 + (16 / 3) * ∑ j ∈ Finset.Icc 1 N,
-          (∑ i ∈ Finset.range m, lam i * (Real.sin (modeFreq j * bs i) / (modeFreq j * bs i)) ^ 2) * c j ^ 2 := by
-      simp_rw [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, hlam1, one_mul, Finset.mul_sum]
-      congr 1
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl (fun j _ => ?_)
-      rw [Finset.sum_mul, Finset.mul_sum]
-      refine Finset.sum_congr rfl (fun x _ => by ring)
-    have hR : (∑ i ∈ Finset.range m, lam i * ∫ s, (conv h s + corr h s) * tent (bs i) s) =
-        ∫ s, (conv h s + corr h s) * K s := by
-      have hint_i : ∀ i ∈ Finset.range m,
-          Integrable (fun s => lam i * ((conv h s + corr h s) * tent (bs i) s)) := by
-        intro i hi
-        have hi' := Finset.mem_range.mp hi
-        have hsum : Integrable (fun s => conv h s * tent (bs i) s + corr h s * tent (bs i) s) :=
-          (conv_tent_integrable hh_meas hh0 hh_supp hh_l2 (hbs0 i hi')).add
-            (corr_tent_integrable hh_meas hh0 hh_supp hh_l2 (hbs0 i hi'))
-        have hsum2 : Integrable (fun s => (conv h s + corr h s) * tent (bs i) s) := by
-          have hpt : (fun s => (conv h s + corr h s) * tent (bs i) s) =
-              fun s => conv h s * tent (bs i) s + corr h s * tent (bs i) s := by ext s; ring
-          rw [hpt]; exact hsum
-        exact hsum2.const_mul _
-      simp_rw [← integral_const_mul]
-      rw [← integral_finsetSum _ hint_i]
-      congr 1; ext s
-      simp only [K, tentMix, Finset.mul_sum]
-      refine Finset.sum_congr rfl (fun i _ => by ring)
-    rw [hL, hR] at hsum_low
-    have hmid : 8 / 3 + (16 / 3) * (mG ^ 2 / S1_up) ≤
-        8 / 3 + (16 / 3) * ∑ j ∈ Finset.Icc 1 N,
-          (∑ i ∈ Finset.range m, lam i * (Real.sin (modeFreq j * bs i) / (modeFreq j * bs i)) ^ 2) * c j ^ 2 := by
-      have hs : ∑ j ∈ Finset.Icc 1 N, ell j * c j ^ 2 ≤
-          ∑ j ∈ Finset.Icc 1 N,
-            (∑ i ∈ Finset.range m, lam i * (Real.sin (modeFreq j * bs i) / (modeFreq j * bs i)) ^ 2) * c j ^ 2 :=
-        Finset.sum_le_sum (fun j hj => mul_le_mul_of_nonneg_right (hell_le j hj) (sq_nonneg _))
-      linarith [hcs_eq4, hs]
-    exact hmid.trans hsum_low
-  have hconv_K : Integrable (fun s => conv h s * K s) := by
-    have hpt : (fun s => conv h s * K s) = fun s => ∑ i ∈ Finset.range m, lam i * (conv h s * tent (bs i) s) := by
-      ext s; simp only [K, tentMix, Finset.mul_sum]; refine Finset.sum_congr rfl (fun i _ => by ring)
-    rw [hpt]
-    exact integrable_finsetSum _ (fun i hi =>
-      (conv_tent_integrable hh_meas hh0 hh_supp hh_l2 (hbs0 i (Finset.mem_range.mp hi))).const_mul _)
-  have hcorr_K : Integrable (fun s => corr h s * K s) := by
-    have hpt : (fun s => corr h s * K s) = fun s => ∑ i ∈ Finset.range m, lam i * (corr h s * tent (bs i) s) := by
-      ext s; simp only [K, tentMix, Finset.mul_sum]; refine Finset.sum_congr rfl (fun i _ => by ring)
-    rw [hpt]
-    exact integrable_finsetSum _ (fun i hi =>
-      (corr_tent_integrable hh_meas hh0 hh_supp hh_l2 (hbs0 i (Finset.mem_range.mp hi))).const_mul _)
-  have hup_eq1 := eq1_bound hh0 hh_supp (tentMix_nonneg hbs0 hlam0)
-    (tentMix_integrable hbs0) (integral_tentMix hbs0 hlam1) hM_bdd hconv_K
-  have hup_eq2 := eq2_bound hh_meas hh0 hh_supp hh_l2 hh_int hh_one
-    (tentMix_integrable hbs0) (tentMix_sq_integrable hbs0 hbs8)
-    (integral_tentMix hbs0 hlam1) (fun t ht => tentMix_supp hbs0 hbs8 ht) hcorr_K
-  have hsplit_K : (∫ s, (conv h s + corr h s) * K s) =
-      (∫ s, conv h s * K s) + (∫ s, corr h s * K s) := by
-    have hpt : (fun s => (conv h s + corr h s) * K s) = fun s => conv h s * K s + corr h s * K s := by
-      ext s; ring
-    rw [hpt, integral_add hconv_K hcorr_K]
-  rw [hsplit_K] at hbes_mix
-  by_contra hlt_M
-  push Not at hlt_M
-  have hprod_lt : ((∫ t, conv h t ^ 2) - 1) * ((∫ t, K t ^ 2) - 1) <
-      ((8 / 3 + (16 / 3) * (mG ^ 2 / S1_up)) - (C0 + 1)) ^ 2 := by
-    have h1 : (∫ t, conv h t ^ 2) - 1 ≤ C0 - 1 := by linarith
-    have h2 : ((∫ t, conv h t ^ 2) - 1) * ((∫ t, K t ^ 2) - 1) ≤ (C0 - 1) * ((∫ t, K t ^ 2) - 1) :=
-      mul_le_mul_of_nonneg_right h1 (by linarith)
-    exact lt_of_le_of_lt h2 hsq
-  have hsqrt_lt : Real.sqrt (((∫ t, conv h t ^ 2) - 1) * ((∫ t, K t ^ 2) - 1)) <
-      (8 / 3 + (16 / 3) * (mG ^ 2 / S1_up)) - (C0 + 1) :=
-    (Real.sqrt_lt' (by linarith)).mpr hprod_lt
-  linarith
 
 lemma C1a_set_bddAbove : BddAbove
     {C : ℝ | ∀ ⦃f : ℝ → ℝ⦄, 0 ≤ f → MemLp f 2 →
@@ -2159,699 +1603,6 @@ lemma C1a_ge_of_normalized_bound {C0 : ℝ} (_hC0_nonneg : 0 ≤ C0)
     have hC0_le := hbound h hh_meas hh0 hh_supp hh_l2 hh_int hh_one (sSup S_f / I ^ 2) hM_bdd
     exact (le_div_iff₀ (sq_pos_of_pos hIpos)).mp hC0_le
 
-/- ### Block D: Taylor Sin Lower Bound, Rational / Fejer-Riesz Certificate, and Closing Inequality -/
-
-lemma nonneg_of_hasDerivAt_nonneg {f f' : ℝ → ℝ} (hf_cont : Continuous f)
-    (hderiv : ∀ x, HasDerivAt f (f' x) x) (hf0 : f 0 = 0) (hf'0 : ∀ x, 0 ≤ x → 0 ≤ f' x)
-    {x : ℝ} (hx : 0 ≤ x) : 0 ≤ f x := by
-  have hmono : MonotoneOn f (Set.Ici 0) := by
-    refine monotoneOn_of_deriv_nonneg (convex_Ici 0) hf_cont.continuousOn
-      (fun y _ => (hderiv y).differentiableAt.differentiableWithinAt) (fun y hy => ?_)
-    rw [(hderiv y).deriv]
-    exact hf'0 y (interior_subset hy)
-  have h := hmono (le_refl (0 : ℝ)) hx hx
-  simpa [hf0] using h
-
-lemma pow_div_fac_hasDerivAt (n : ℕ) (c : ℝ) (x : ℝ) :
-    HasDerivAt (fun t : ℝ => t ^ (n + 1) / c) (((n + 1 : ℕ) : ℝ) * x ^ n / c) x := by
-  have h := (hasDerivAt_pow (n + 1) x).div_const c
-  simpa only [Nat.add_sub_cancel] using h
-
-lemma one_sub_cos_hasDerivAt (y : ℝ) :
-    HasDerivAt (fun s : ℝ => 1 - Real.cos s) (Real.sin y) y := by
-  have hc := (hasDerivAt_const y (1 : ℝ)).sub (Real.hasDerivAt_cos y)
-  rwa [zero_sub, neg_neg] at hc
-
-lemma pow_fac_hasDerivAt (n : ℕ) (c d : ℝ) (hd0 : d ≠ 0)
-    (hcd : c = ((n + 1 : ℕ) : ℝ) * d) (y : ℝ) :
-    HasDerivAt (fun s : ℝ => s ^ (n + 1) / c) (y ^ n / d) y := by
-  have h := pow_div_fac_hasDerivAt n c y
-  rwa [show (((n + 1 : ℕ) : ℝ) * y ^ n / c) = y ^ n / d by rw [hcd]; field_simp] at h
-
-lemma sin_taylor_lower {x : ℝ} (hx : 0 ≤ x) :
-    x * (1 - x ^ 2 * (1 / 6 - x ^ 2 * (1 / 120 - x ^ 2 * (1 / 5040)))) ≤ Real.sin x := by
-  have hd0 : ∀ t, 0 ≤ t → 0 ≤ 1 - Real.cos t := fun t _ => sub_nonneg.mpr (Real.cos_le_one t)
-  have hd1 : ∀ t, 0 ≤ t → 0 ≤ t - Real.sin t := fun t ht =>
-    nonneg_of_hasDerivAt_nonneg (continuous_id.sub Real.continuous_sin)
-      (fun y => (hasDerivAt_id y).sub (Real.hasDerivAt_sin y)) (by norm_num) hd0 ht
-  have d2h : ∀ y, HasDerivAt (fun s : ℝ => s ^ 2 / 2 - (1 - Real.cos s)) (y - Real.sin y) y := fun y =>
-    (show HasDerivAt (fun s : ℝ => s ^ 2 / 2) y y by
-      simpa using pow_fac_hasDerivAt 1 2 1 (by norm_num) (by norm_num) y).sub
-      (one_sub_cos_hasDerivAt y)
-  have hd2 : ∀ t, 0 ≤ t → 0 ≤ t ^ 2 / 2 - (1 - Real.cos t) := fun t ht =>
-    nonneg_of_hasDerivAt_nonneg
-      (((continuous_pow 2).div_const 2).sub (continuous_const.sub Real.continuous_cos))
-      d2h (by norm_num) hd1 ht
-  have d3h : ∀ y, HasDerivAt (fun s : ℝ => s ^ 3 / 6 - (s - Real.sin s))
-      (y ^ 2 / 2 - (1 - Real.cos y)) y := fun y =>
-    (pow_fac_hasDerivAt 2 6 2 (by norm_num) (by norm_num) y).sub
-      ((hasDerivAt_id y).sub (Real.hasDerivAt_sin y))
-  have hd3 : ∀ t, 0 ≤ t → 0 ≤ t ^ 3 / 6 - (t - Real.sin t) := fun t ht =>
-    nonneg_of_hasDerivAt_nonneg
-      (((continuous_pow 3).div_const 6).sub (continuous_id.sub Real.continuous_sin))
-      d3h (by norm_num) hd2 ht
-  have d4h : ∀ y, HasDerivAt (fun s : ℝ => s ^ 4 / 24 - (s ^ 2 / 2 - (1 - Real.cos s)))
-      (y ^ 3 / 6 - (y - Real.sin y)) y := fun y =>
-    (pow_fac_hasDerivAt 3 24 6 (by norm_num) (by norm_num) y).sub (d2h y)
-  have hd4 : ∀ t, 0 ≤ t → 0 ≤ t ^ 4 / 24 - (t ^ 2 / 2 - (1 - Real.cos t)) := fun t ht =>
-    nonneg_of_hasDerivAt_nonneg
-      (((continuous_pow 4).div_const 24).sub
-        (((continuous_pow 2).div_const 2).sub (continuous_const.sub Real.continuous_cos)))
-      d4h (by norm_num) hd3 ht
-  have d5h : ∀ y, HasDerivAt (fun s : ℝ => s ^ 5 / 120 - (s ^ 3 / 6 - (s - Real.sin s)))
-      (y ^ 4 / 24 - (y ^ 2 / 2 - (1 - Real.cos y))) y := fun y =>
-    (pow_fac_hasDerivAt 4 120 24 (by norm_num) (by norm_num) y).sub (d3h y)
-  have hd5 : ∀ t, 0 ≤ t → 0 ≤ t ^ 5 / 120 - (t ^ 3 / 6 - (t - Real.sin t)) := fun t ht =>
-    nonneg_of_hasDerivAt_nonneg
-      (((continuous_pow 5).div_const 120).sub
-        (((continuous_pow 3).div_const 6).sub (continuous_id.sub Real.continuous_sin)))
-      d5h (by norm_num) hd4 ht
-  have d6h : ∀ y, HasDerivAt
-      (fun s : ℝ => s ^ 6 / 720 - (s ^ 4 / 24 - (s ^ 2 / 2 - (1 - Real.cos s))))
-      (y ^ 5 / 120 - (y ^ 3 / 6 - (y - Real.sin y))) y := fun y =>
-    (pow_fac_hasDerivAt 5 720 120 (by norm_num) (by norm_num) y).sub (d4h y)
-  have hd6 : ∀ t, 0 ≤ t → 0 ≤ t ^ 6 / 720 - (t ^ 4 / 24 - (t ^ 2 / 2 - (1 - Real.cos t))) := fun t ht =>
-    nonneg_of_hasDerivAt_nonneg
-      (((continuous_pow 6).div_const 720).sub
-        (((continuous_pow 4).div_const 24).sub
-          (((continuous_pow 2).div_const 2).sub (continuous_const.sub Real.continuous_cos))))
-      d6h (by norm_num) hd5 ht
-  have hd7 := nonneg_of_hasDerivAt_nonneg
-    (((continuous_pow 7).div_const 5040).sub
-      (((continuous_pow 5).div_const 120).sub
-        (((continuous_pow 3).div_const 6).sub (continuous_id.sub Real.continuous_sin))))
-    (fun y => (pow_fac_hasDerivAt 6 5040 720 (by norm_num) (by norm_num) y).sub (d5h y))
-    (by norm_num) hd6 hx
-  simp only [Pi.sub_apply, id_eq] at hd7
-  have hpoly : x * (1 - x ^ 2 * (1 / 6 - x ^ 2 * (1 / 120 - x ^ 2 * (1 / 5040)))) =
-      x - x ^ 3 / 6 + x ^ 5 / 120 - x ^ 7 / 5040 := by ring
-  linarith
-
-def N_modes : ℕ := 66
-def D_a : ℤ := 100000
-def D_p : ℤ := 100000
-def D_ell : ℚ := 100000000
-
-def E_list : List ℕ := [
-  76091979, 35921028, 19140762, 17919210, 13681447, 9824868, 9717953, 8633700, 6975560, 6563202, 5781653, 5024789, 5251788, 5253985, 4973638, 5000009, 4732687, 4315870, 4230082, 3995432, 3617585, 3436061, 3168699, 2891712, 2867872, 2805873, 2673880, 2648032, 2537045, 2376721, 2339569, 2252066, 2108439, 2043542, 1942137, 1833428, 1835840, 1820753, 1770358, 1767676, 1719524, 1640946, 1619795, 1567533, 1479625, 1428594, 1352653, 1267771, 1241861, 1203758, 1143330, 1109674, 1048710, 969367, 925486, 864153, 782582, 726215, 657024, 585168, 554583, 520041, 474733, 450671, 412141, 364497
-]
-
-def A_list : List ℤ := [
-  174609, -110944, 39067, 11264, -26831, 15320, 3666, -13277, 9163, 1322, -7848, 5870, 1075, -5976, 4877, 322, -4466, 4095, -189, -3321, 3402, -461, -2462, 2735, -437, -2035, 2392, -520, -1645, 2089, -570, -1330, 1828, -595, -1070, 1582, -560, -922, 1450, -600, -743, 1306, -631, -568, 1154, -644, -404, 989, -618, -288, 861, -613, -156, 709, -581, -40, 552, -524, 53, 397, -451, 127, 252, -395, 278, -91
-]
-
-def P_list : List ℤ := [
-  3274, -2811, 2722, -2420, 2059, -1684, 1216, -779, 330, 96, -485, 854, -1191, 1481, -1722, 1894, -1980, 1979, -1845, 1633, -1331, 941, -509, 58, 339, -645, 803, -774, 602, -306, -56, 365, -507, 485, -272, -25, 293, -400, 277, -4, -247, 306, -129, -119, 258, -139, -125, 206, -37, -156, 109, 97, -113, -80, 78, 84, -19, -79, -68, -34, -12, -3, -1, 0, 0, 0, 0
-]
-
-def piLo : ℚ := 3141592 / 1000000
-def piHi : ℚ := 3141593 / 1000000
-
-def sinPolyQ (x : ℚ) : ℚ :=
-  let x2 := x * x
-  x * (1 - x2 * (1 / 6 - x2 * (1 / 120 - x2 * (1 / 5040))))
-
-def absQ (r : ℚ) : ℚ := if r < 0 then -r else r
-
-def nearestIntQ (q : ℚ) : ℤ :=
-  (2 * q.num + (q.den : ℤ)) / (2 * (q.den : ℤ))
-
-def sincSqLoQ (q : ℚ) : ℚ :=
-  let k := nearestIntQ q
-  let r := absQ (q - k)
-  let s := sinPolyQ (r * piLo)
-  let d := q * piHi
-  let s' := if 0 < s then s else 0
-  (s' / d) * (s' / d)
-
-def tentPairs : List (ℚ × ℚ) :=
-  [(1/8, 7136/10000), (1/16, 1277/10000), (1/32, 956/10000), (1/90, 313/10000), (1/240, 318/10000)]
-
-def checkKtildeLoop (j : ℕ) : List ℕ → Bool
-  | [] => true
-  | e :: es =>
-    let pairsOk := tentPairs.all (fun ⟨b, _⟩ =>
-      let q : ℚ := ((8 * j : ℚ) / 3) * b
-      absQ (q - nearestIntQ q) ≤ 1 / 2)
-    let sumQ : ℚ := tentPairs.foldl (fun acc ⟨b, lam⟩ =>
-      let q : ℚ := ((8 * j : ℚ) / 3) * b
-      acc + lam * sincSqLoQ q) 0
-    (pairsOk && 0 < e && (e : ℚ) / D_ell ≤ sumQ) && checkKtildeLoop (j + 1) es
-
-theorem checkKtilde_ok : checkKtildeLoop 1 E_list = true := by decide +kernel
-
-lemma absQ_cast (r : ℚ) : ((absQ r : ℚ) : ℝ) = |(r : ℝ)| := by
-  unfold absQ
-  split_ifs with h
-  · rw [Rat.cast_neg, abs_of_neg (by exact_mod_cast h)]
-  · rw [abs_of_nonneg (by exact_mod_cast (not_lt.mp h))]
-
-lemma sincSqLoQ_le {q : ℚ} (hq : 0 < q) (hr : absQ (q - nearestIntQ q) ≤ 1 / 2) :
-    ((sincSqLoQ q : ℚ) : ℝ) ≤ (Real.sin ((q : ℝ) * Real.pi) / ((q : ℝ) * Real.pi)) ^ 2 := by
-  dsimp only [sincSqLoQ]
-  set k := nearestIntQ q
-  set r := absQ (q - k)
-  set s := sinPolyQ (r * piLo)
-  set d := q * piHi
-  set s' := if 0 < s then s else 0
-  have hpi_lo : (piLo : ℝ) < Real.pi := by
-    have : (piLo : ℝ) = 3.141592 := by unfold piLo; norm_num
-    rw [this]; exact Real.pi_gt_d6
-  have hpi_hi : Real.pi < (piHi : ℝ) := by
-    have : (piHi : ℝ) = 3.141593 := by unfold piHi; norm_num
-    rw [this]; exact Real.pi_lt_d6
-  have hpi_lo_pos : (0 : ℝ) < (piLo : ℝ) := by unfold piLo; norm_num
-  have hqR : (0 : ℝ) < (q : ℝ) := by exact_mod_cast hq
-  have hd_pos : (0 : ℝ) < (d : ℝ) := by
-    dsimp only [d]; push_cast; exact mul_pos hqR (lt_trans Real.pi_pos hpi_hi)
-  have hqpi_pos : 0 < (q : ℝ) * Real.pi := mul_pos hqR Real.pi_pos
-  have hqpi_le_d : (q : ℝ) * Real.pi ≤ (d : ℝ) := by
-    have : (d : ℝ) = (q : ℝ) * (piHi : ℝ) := by push_cast [d]; rfl
-    rw [this]; exact mul_le_mul_of_nonneg_left hpi_hi.le hqR.le
-  rw [Rat.cast_mul, Rat.cast_div]
-  rcases le_or_gt s 0 with hs0 | hs0
-  · have hs'_zero : s' = 0 := if_neg (not_lt.mpr hs0)
-    rw [hs'_zero, Rat.cast_zero, zero_div, mul_zero]
-    exact sq_nonneg _
-  · have hs'_eq : s' = s := if_pos hs0
-    rw [hs'_eq, ← sq]
-    have hr_cast : (r : ℝ) = |(q : ℝ) - (k : ℝ)| := by
-      have := absQ_cast (q - k)
-      push_cast at this
-      exact this
-    have hr0 : 0 ≤ (r : ℝ) := hr_cast ▸ abs_nonneg _
-    have hr_half : (r : ℝ) ≤ 1 / 2 := by simpa using Rat.cast_le (K := ℝ).mpr hr
-    have hr_piLo_nonneg : 0 ≤ (r : ℝ) * (piLo : ℝ) := mul_nonneg hr0 hpi_lo_pos.le
-    have hs_taylor : (s : ℝ) ≤ Real.sin ((r : ℝ) * (piLo : ℝ)) := by
-      have hcast : (s : ℝ) = ((r : ℝ) * (piLo : ℝ)) *
-          (1 - ((r : ℝ) * (piLo : ℝ)) ^ 2 *
-            (1 / 6 - ((r : ℝ) * (piLo : ℝ)) ^ 2 * (1 / 120 - ((r : ℝ) * (piLo : ℝ)) ^ 2 * (1 / 5040)))) := by
-        dsimp only [s, sinPolyQ]; push_cast; ring
-      rw [hcast]
-      exact sin_taylor_lower hr_piLo_nonneg
-    have hsin_mono : Real.sin ((r : ℝ) * (piLo : ℝ)) ≤ Real.sin ((r : ℝ) * Real.pi) := by
-      refine Real.sin_le_sin_of_le_of_le_pi_div_two ?_ ?_ (mul_le_mul_of_nonneg_left hpi_lo.le hr0)
-      · linarith
-      · calc (r : ℝ) * Real.pi ≤ (1 / 2) * Real.pi := mul_le_mul_of_nonneg_right hr_half Real.pi_pos.le
-          _ = Real.pi / 2 := by ring
-    have hsin_abs : Real.sin ((r : ℝ) * Real.pi) = |Real.sin ((q : ℝ) * Real.pi)| := by
-      have hshift : |Real.sin (((q : ℝ) - (k : ℝ)) * Real.pi)| = |Real.sin ((q : ℝ) * Real.pi)| := by
-        rw [sub_mul, Real.sin_sub_int_mul_pi, abs_mul, abs_zpow, abs_neg, abs_one, one_zpow, one_mul]
-      rw [← hshift, hr_cast]
-      rcases le_total 0 ((q : ℝ) - (k : ℝ)) with hqk | hqk
-      · rw [abs_of_nonneg hqk]
-        have hsin0 : 0 ≤ Real.sin (((q : ℝ) - (k : ℝ)) * Real.pi) :=
-          Real.sin_nonneg_of_nonneg_of_le_pi (mul_nonneg hqk Real.pi_pos.le) (by
-            have hle : (q : ℝ) - (k : ℝ) ≤ 1 / 2 := by rwa [← abs_of_nonneg hqk, ← hr_cast]
-            nlinarith [Real.pi_pos])
-        exact (abs_of_nonneg hsin0).symm
-      · rw [abs_of_nonpos hqk, neg_mul, Real.sin_neg]
-        have hsin0 : Real.sin (((q : ℝ) - (k : ℝ)) * Real.pi) ≤ 0 :=
-          Real.sin_nonpos_of_nonpos_of_neg_pi_le (mul_nonpos_of_nonpos_of_nonneg hqk Real.pi_pos.le) (by
-            have hle : -((q : ℝ) - (k : ℝ)) ≤ 1 / 2 := by rwa [← abs_of_nonpos hqk, ← hr_cast]
-            nlinarith [Real.pi_pos])
-        exact (abs_of_nonpos hsin0).symm
-    have hs_pos : (0 : ℝ) < (s : ℝ) := by exact_mod_cast hs0
-    have hfrac : (s : ℝ) / (d : ℝ) ≤ |Real.sin ((q : ℝ) * Real.pi)| / ((q : ℝ) * Real.pi) := by
-      calc (s : ℝ) / (d : ℝ) ≤ |Real.sin ((q : ℝ) * Real.pi)| / (d : ℝ) := by
-            apply div_le_div_of_nonneg_right _ hd_pos.le
-            exact hsin_abs ▸ hs_taylor.trans hsin_mono
-        _ ≤ |Real.sin ((q : ℝ) * Real.pi)| / ((q : ℝ) * Real.pi) :=
-            div_le_div_of_nonneg_left (abs_nonneg _) hqpi_pos hqpi_le_d
-    calc ((s : ℝ) / (d : ℝ)) ^ 2
-        ≤ (|Real.sin ((q : ℝ) * Real.pi)| / ((q : ℝ) * Real.pi)) ^ 2 :=
-          pow_le_pow_left₀ (div_nonneg hs_pos.le hd_pos.le) hfrac 2
-      _ = (Real.sin ((q : ℝ) * Real.pi) / ((q : ℝ) * Real.pi)) ^ 2 := by
-          rw [div_pow, sq_abs, ← div_pow]
-
-noncomputable def bs5 (i : ℕ) : ℝ := (((tentPairs.getD i (0, 0)).1 : ℚ) : ℝ)
-noncomputable def lam5 (i : ℕ) : ℝ := (((tentPairs.getD i (0, 0)).2 : ℚ) : ℝ)
-noncomputable def ell5 (j : ℕ) : ℝ := ((E_list.getD (j - 1) 0 : ℕ) : ℝ) / (D_ell : ℝ)
-
-lemma foldl_tentPairs_le (j : ℕ) (hj : 1 ≤ j) (ps : List (ℚ × ℚ)) (acc : ℚ)
-    (hbs : ∀ p ∈ ps, 0 < p.1) (hlam : ∀ p ∈ ps, 0 ≤ p.2)
-    (hpairs : ps.all (fun p => absQ (((8 * j : ℚ) / 3) * p.1 - nearestIntQ (((8 * j : ℚ) / 3) * p.1)) ≤ 1 / 2) = true) :
-    ((ps.foldl (fun a p => a + p.2 * sincSqLoQ (((8 * j : ℚ) / 3) * p.1)) acc : ℚ) : ℝ) ≤
-      (acc : ℝ) + (ps.map (fun p => (p.2 : ℝ) * (Real.sin (modeFreq j * (p.1 : ℝ)) / (modeFreq j * (p.1 : ℝ))) ^ 2)).sum := by
-  induction ps generalizing acc with
-  | nil => simp
-  | cons p ps ih =>
-    simp only [List.foldl_cons, List.map_cons, List.sum_cons, List.all_cons, Bool.and_eq_true, decide_eq_true_eq] at hpairs ⊢
-    have hp_b : 0 < p.1 := hbs p (by simp)
-    have hp_lam : 0 ≤ p.2 := hlam p (by simp)
-    have hq_pos : 0 < ((8 * j : ℚ) / 3) * p.1 :=
-      mul_pos (div_pos (mul_pos (by norm_num) (by exact_mod_cast (by omega : 0 < j))) (by norm_num)) hp_b
-    have hsinc := sincSqLoQ_le hq_pos hpairs.1
-    have hfreq : (((((8 * j : ℚ) / 3) * p.1 : ℚ) : ℝ) * Real.pi) = modeFreq j * (p.1 : ℝ) := by
-      unfold modeFreq; push_cast; ring
-    rw [hfreq] at hsinc
-    have hstep : ((acc + p.2 * sincSqLoQ (((8 * j : ℚ) / 3) * p.1) : ℚ) : ℝ) ≤
-        (acc : ℝ) + (p.2 : ℝ) * (Real.sin (modeFreq j * (p.1 : ℝ)) / (modeFreq j * (p.1 : ℝ))) ^ 2 := by
-      push_cast
-      linarith [mul_le_mul_of_nonneg_left hsinc (Rat.cast_nonneg.mpr hp_lam)]
-    have hrec := ih (acc + p.2 * sincSqLoQ (((8 * j : ℚ) / 3) * p.1))
-      (fun x hx => hbs x (by simp [hx])) (fun x hx => hlam x (by simp [hx])) hpairs.2
-    linarith
-
-lemma checkKtildeLoop_sound : ∀ (j : ℕ) (es : List ℕ), 1 ≤ j → checkKtildeLoop j es = true →
-    ∀ idx < es.length,
-      0 < (((es.getD idx 0 : ℕ) : ℝ) / (D_ell : ℝ)) ∧
-      (((es.getD idx 0 : ℕ) : ℝ) / (D_ell : ℝ)) ≤
-        ∑ i ∈ Finset.range 5, lam5 i * (Real.sin (modeFreq (j + idx) * bs5 i) / (modeFreq (j + idx) * bs5 i)) ^ 2 := by
-  intro j es
-  induction es generalizing j with
-  | nil => intro _ _ idx hidx; simp at hidx
-  | cons e es ih =>
-    intro hj hloop idx hidx
-    simp only [checkKtildeLoop, Bool.and_eq_true, decide_eq_true_eq] at hloop
-    rcases hloop with ⟨⟨⟨hpairs, he0⟩, he_le⟩, htail⟩
-    cases idx with
-    | zero =>
-      simp only [List.getD_cons_zero, Nat.add_zero]
-      have hDell : (0 : ℝ) < (D_ell : ℝ) := by unfold D_ell; norm_num
-      have he_pos : 0 < ((e : ℝ) / (D_ell : ℝ)) := div_pos (Nat.cast_pos.mpr he0) hDell
-      have hbs_pos : ∀ p ∈ tentPairs, 0 < p.1 := by decide +kernel
-      have hlam_nn : ∀ p ∈ tentPairs, 0 ≤ p.2 := by decide +kernel
-      have hfold := foldl_tentPairs_le j hj tentPairs 0 hbs_pos hlam_nn hpairs
-      rw [Rat.cast_zero, zero_add] at hfold
-      have hmap_eq : (tentPairs.map (fun p => (p.2 : ℝ) *
-          (Real.sin (modeFreq j * (p.1 : ℝ)) / (modeFreq j * (p.1 : ℝ))) ^ 2)).sum =
-          ∑ i ∈ Finset.range 5, lam5 i * (Real.sin (modeFreq j * bs5 i) / (modeFreq j * bs5 i)) ^ 2 := by
-        simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add]
-        simp only [tentPairs, bs5, lam5, List.getD_cons_zero, List.getD_cons_succ, List.map_cons,
-          List.map_nil, List.sum_cons, List.sum_nil, add_zero]
-        norm_num
-        ring
-      have he_leR : ((e : ℝ) / (D_ell : ℝ)) ≤
-          ((tentPairs.foldl (fun acc ⟨b, lam⟩ => acc + lam * sincSqLoQ (((8 * j : ℚ) / 3) * b)) 0 : ℚ) : ℝ) := by
-        have : (((e : ℚ) / D_ell : ℚ) : ℝ) ≤ _ := Rat.cast_le.mpr he_le
-        push_cast at this
-        exact this
-      exact ⟨he_pos, he_leR.trans (hfold.trans_eq hmap_eq)⟩
-    | succ k =>
-      simp only [List.getD_cons_succ, List.length_cons, Nat.add_lt_add_iff_right] at hidx ⊢
-      have := ih (j + 1) (by omega) htail k hidx
-      rwa [show j + 1 + k = j + (k + 1) by omega] at this
-
-lemma ell5_ok : ∀ j ∈ Finset.Icc 1 N_modes,
-    0 < ell5 j ∧ ell5 j ≤ ∑ i ∈ Finset.range 5, lam5 i * (Real.sin (modeFreq j * bs5 i) / (modeFreq j * bs5 i)) ^ 2 := by
-  intro j hj
-  rcases Finset.mem_Icc.mp hj with ⟨hj1, hjN⟩
-  have hlen : E_list.length = N_modes := by decide
-  have h := checkKtildeLoop_sound 1 E_list (le_refl 1) checkKtilde_ok (j - 1) (by omega)
-  rwa [show 1 + (j - 1) = j by omega] at h
-
-def addPoly : List ℤ → List ℤ → List ℤ
-  | [], ys => ys
-  | xs, [] => xs
-  | x :: xs, y :: ys => (x + y) :: addPoly xs ys
-
-def scalePoly (c : ℤ) : List ℤ → List ℤ := List.map (c * ·)
-
-def subPoly : List ℤ → List ℤ → List ℤ
-  | [], ys => scalePoly (-1) ys
-  | xs, [] => xs
-  | x :: xs, y :: ys => (x - y) :: subPoly xs ys
-
-def mul6CosPlus2 (u : List ℤ) : List ℤ :=
-  let twoU := scalePoly 2 u
-  let up := match u with
-    | [] => []
-    | u0 :: rest => 0 :: (2 * u0) :: rest
-  let down := match u with
-    | [] => []
-    | _ :: rest => rest
-  addPoly twoU (addPoly (scalePoly 3 up) (scalePoly 3 down))
-
-def dotOverlap : List ℤ → List ℤ → ℤ
-  | x :: xs, y :: ys => x * y + dotOverlap xs ys
-  | _, _ => 0
-
-def fejerGo : ℕ → List ℤ → List ℤ → List ℤ
-  | _, _, [] => []
-  | d, p, cur@(_ :: rest) =>
-    (if d = 0 then dotOverlap p p else 2 * dotOverlap p cur) :: fejerGo (d + 1) p rest
-
-def fejerAll (p : List ℤ) : List ℤ := fejerGo 0 p p
-
-def absPolySum : List ℤ → ℤ
-  | [] => 0
-  | x :: xs => (if x < 0 then -x else x) + absPolySum xs
-
-def gScaledGo (uPrev uCurr acc : List ℤ) : List ℤ → List ℤ
-  | [] => acc
-  | aj :: rest =>
-    let acc' := addPoly (scalePoly 4 acc) (scalePoly aj uCurr)
-    let uNext := addPoly (mul6CosPlus2 uCurr) (scalePoly (-16) uPrev)
-    gScaledGo uCurr uNext acc' rest
-
-def gScaledPoly : List ℤ := gScaledGo [1] [1, 3] [] A_list
-
-def checkFejer : Bool :=
-  let pow4N : ℤ := (4 : ℤ) ^ N_modes
-  let scaleG : ℤ := D_p * D_p
-  let scaleF : ℤ := D_a * pow4N
-  let scaleMCert : ℤ := (D_a / 10000) * pow4N * D_p * D_p
-  let target := subPoly (scalePoly scaleG gScaledPoly) [9997 * scaleMCert]
-  let fScaled := scalePoly scaleF (fejerAll P_list)
-  let residScaled := absPolySum (subPoly target fScaled)
-  1000000 * residScaled ≤ 25 * D_a * pow4N * D_p * D_p
-
-theorem checkFejer_ok : checkFejer = true := by decide +kernel
-
-noncomputable def evalCosShift : ℕ → List ℤ → ℝ → ℝ
-  | _, [], _ => 0
-  | m, c :: cs, φ => (c : ℝ) * Real.cos ((m : ℝ) * φ) + evalCosShift (m + 1) cs φ
-
-noncomputable def evalSinShift : ℕ → List ℤ → ℝ → ℝ
-  | _, [], _ => 0
-  | m, c :: cs, φ => (c : ℝ) * Real.sin ((m : ℝ) * φ) + evalSinShift (m + 1) cs φ
-
-lemma evalCosShift_addPoly : ∀ (m : ℕ) (xs ys : List ℤ) (φ : ℝ),
-    evalCosShift m (addPoly xs ys) φ = evalCosShift m xs φ + evalCosShift m ys φ
-  | _, [], ys, _ => by simp [addPoly, evalCosShift]
-  | _, x :: xs, [], _ => by simp [addPoly, evalCosShift]
-  | m, x :: xs, y :: ys, φ => by
-    simp only [addPoly, evalCosShift, Int.cast_add]
-    rw [evalCosShift_addPoly (m + 1) xs ys φ]
-    ring
-
-lemma evalCosShift_scalePoly : ∀ (m : ℕ) (c : ℤ) (xs : List ℤ) (φ : ℝ),
-    evalCosShift m (scalePoly c xs) φ = (c : ℝ) * evalCosShift m xs φ
-  | _, _, [], _ => by simp [scalePoly, evalCosShift]
-  | m, c, x :: xs, φ => by
-    have hrec := evalCosShift_scalePoly (m + 1) c xs φ
-    unfold scalePoly at hrec ⊢
-    simp only [List.map_cons, evalCosShift, Int.cast_mul]
-    rw [hrec]
-    ring
-
-lemma evalCosShift_subPoly : ∀ (m : ℕ) (xs ys : List ℤ) (φ : ℝ),
-    evalCosShift m (subPoly xs ys) φ = evalCosShift m xs φ - evalCosShift m ys φ
-  | _, [], ys, φ => by
-    simp only [subPoly, evalCosShift_scalePoly, evalCosShift, Int.cast_neg, Int.cast_one]
-    ring
-  | _, x :: xs, [], _ => by simp [subPoly, evalCosShift]
-  | m, x :: xs, y :: ys, φ => by
-    simp only [subPoly, evalCosShift, Int.cast_sub]
-    rw [evalCosShift_subPoly (m + 1) xs ys φ]
-    ring
-
-lemma abs_evalCosShift_le : ∀ (m : ℕ) (cs : List ℤ) (φ : ℝ),
-    |evalCosShift m cs φ| ≤ (absPolySum cs : ℝ)
-  | _, [], _ => by simp [evalCosShift, absPolySum]
-  | m, c :: cs, φ => by
-    simp only [evalCosShift, absPolySum, Int.cast_add]
-    have hrec := abs_evalCosShift_le (m + 1) cs φ
-    have hterm : |(c : ℝ) * Real.cos ((m : ℝ) * φ)| ≤ ((if c < 0 then -c else c : ℤ) : ℝ) := by
-      rw [abs_mul]
-      have h1 := mul_le_of_le_one_right (abs_nonneg (c : ℝ)) (Real.abs_cos_le_one ((m : ℝ) * φ))
-      have habs : |(c : ℝ)| = ((if c < 0 then -c else c : ℤ) : ℝ) := by
-        split_ifs with hc
-        · rw [Int.cast_neg, abs_of_neg (Int.cast_lt_zero.mpr hc)]
-        · rw [abs_of_nonneg (Int.cast_nonneg (not_lt.mp hc))]
-      rw [← habs]
-      exact h1
-    exact (abs_add_le _ _).trans (add_le_add hterm hrec)
-
-lemma two_cos_mul_evalCosShift : ∀ (m : ℕ) (_hm : 1 ≤ m) (cs : List ℤ) (φ : ℝ),
-    2 * Real.cos φ * evalCosShift m cs φ = evalCosShift (m + 1) cs φ + evalCosShift (m - 1) cs φ
-  | _, _, [], _ => by simp [evalCosShift]
-  | m, hm, c :: cs, φ => by
-    simp only [evalCosShift]
-    have hrec := two_cos_mul_evalCosShift (m + 1) (by omega) cs φ
-    rw [show m + 1 - 1 = m by omega] at hrec
-    rw [show m - 1 + 1 = m by omega]
-    have htrig : 2 * Real.cos φ * Real.cos ((m : ℝ) * φ) =
-        Real.cos (((m + 1 : ℕ) : ℝ) * φ) + Real.cos (((m - 1 : ℕ) : ℝ) * φ) := by
-      have hm1 : ((m + 1 : ℕ) : ℝ) * φ = (m : ℝ) * φ + φ := by push_cast; ring
-      have hm2 : ((m - 1 : ℕ) : ℝ) * φ = (m : ℝ) * φ - φ := by
-        have hnat : (m : ℝ) = ((m - 1 : ℕ) : ℝ) + 1 := by exact_mod_cast (by omega : m = m - 1 + 1)
-        rw [hnat]; ring
-      rw [hm1, hm2, Real.cos_add, Real.cos_sub]
-      ring
-    linear_combination (c : ℝ) * htrig + hrec
-
-lemma evalCosShift_mul6CosPlus2 (u : List ℤ) (φ : ℝ) :
-    evalCosShift 0 (mul6CosPlus2 u) φ = (2 + 6 * Real.cos φ) * evalCosShift 0 u φ := by
-  cases u with
-  | nil => simp [mul6CosPlus2, addPoly, scalePoly, evalCosShift]
-  | cons u0 rest =>
-    simp only [mul6CosPlus2, evalCosShift_addPoly, evalCosShift_scalePoly]
-    have hup : evalCosShift 0 (0 :: (2 * u0) :: rest) φ =
-        2 * (u0 : ℝ) * Real.cos φ + evalCosShift 2 rest φ := by
-      simp [evalCosShift]
-    have h2 : 2 * Real.cos φ * evalCosShift 1 rest φ =
-        evalCosShift 2 rest φ + evalCosShift 0 rest φ := by
-      simpa using two_cos_mul_evalCosShift 1 (le_refl 1) rest φ
-    rw [hup]
-    simp only [evalCosShift, Nat.cast_zero, zero_mul, Real.cos_zero, mul_one, zero_add]
-    push_cast
-    linear_combination -3 * h2
-
-lemma fejerGo_pos : ∀ (d : ℕ), 1 ≤ d → ∀ (p cur : List ℤ),
-    fejerGo d p cur = fejerGo 1 p cur
-  | _, _, _, [] => rfl
-  | d, hd, p, q :: qs => by
-    simp only [fejerGo, if_neg (by omega : d ≠ 0), if_neg (by omega : (1 : ℕ) ≠ 0)]
-    congr 1
-    rw [fejerGo_pos (d + 1) (by omega) p qs, fejerGo_pos (1 + 1) (by omega) p qs]
-
-lemma fejerGo_one_cons : ∀ (p0 : ℤ) (ps cur : List ℤ),
-    fejerGo 1 (p0 :: ps) cur = addPoly (scalePoly (2 * p0) cur) (fejerGo 1 ps (cur.drop 1))
-  | _, _, [] => by simp [fejerGo, scalePoly, addPoly]
-  | p0, ps, q :: qs => by
-    simp only [fejerGo, if_neg (by omega : (1 : ℕ) ≠ 0), dotOverlap, scalePoly, List.map_cons,
-      List.drop_succ_cons, List.drop_zero]
-    rw [fejerGo_pos 2 (by omega), fejerGo_one_cons p0 ps qs]
-    cases qs with
-    | nil =>
-      have hdot : dotOverlap ps [] = 0 := by cases ps <;> rfl
-      simp [fejerGo, addPoly, scalePoly, hdot]
-      ring
-    | cons q' qs' =>
-      simp only [fejerGo, if_neg (by omega : (1 : ℕ) ≠ 0), addPoly, List.drop_succ_cons,
-        List.drop_zero, List.cons.injEq]
-      refine ⟨by ring, ?_⟩
-      change addPoly (scalePoly (2 * p0) (q' :: qs')) (fejerGo 1 ps qs') =
-        addPoly (scalePoly (2 * p0) (q' :: qs')) (fejerGo (1 + 1) ps qs')
-      rw [fejerGo_pos (1 + 1) (by omega)]
-
-lemma fejerAll_cons (p0 : ℤ) (ps : List ℤ) :
-    fejerAll (p0 :: ps) = addPoly (p0 * p0 :: scalePoly (2 * p0) ps) (fejerAll ps) := by
-  cases ps with
-  | nil => simp [fejerAll, fejerGo, dotOverlap, scalePoly, addPoly]
-  | cons q qs =>
-    change dotOverlap (p0 :: q :: qs) (p0 :: q :: qs) :: fejerGo 1 (p0 :: q :: qs) (q :: qs) =
-      addPoly (p0 * p0 :: scalePoly (2 * p0) (q :: qs))
-        (dotOverlap (q :: qs) (q :: qs) :: fejerGo 1 (q :: qs) qs)
-    simp only [dotOverlap, addPoly, List.cons.injEq]
-    exact ⟨trivial, fejerGo_one_cons p0 (q :: qs) (q :: qs)⟩
-
-lemma evalCosShift_succ : ∀ (m : ℕ) (cs : List ℤ) (φ : ℝ),
-    evalCosShift (m + 1) cs φ = Real.cos φ * evalCosShift m cs φ - Real.sin φ * evalSinShift m cs φ
-  | _, [], _ => by simp [evalCosShift, evalSinShift]
-  | m, c :: cs, φ => by
-    simp only [evalCosShift, evalSinShift]
-    have hrec := evalCosShift_succ (m + 1) cs φ
-    have htrig : Real.cos (((m + 1 : ℕ) : ℝ) * φ) =
-        Real.cos φ * Real.cos ((m : ℝ) * φ) - Real.sin φ * Real.sin ((m : ℝ) * φ) := by
-      have hm : ((m + 1 : ℕ) : ℝ) * φ = (m : ℝ) * φ + φ := by push_cast; ring
-      rw [hm, Real.cos_add]; ring
-    linear_combination (c : ℝ) * htrig + hrec
-
-lemma evalSinShift_succ : ∀ (m : ℕ) (cs : List ℤ) (φ : ℝ),
-    evalSinShift (m + 1) cs φ = Real.sin φ * evalCosShift m cs φ + Real.cos φ * evalSinShift m cs φ
-  | _, [], _ => by simp [evalCosShift, evalSinShift]
-  | m, c :: cs, φ => by
-    simp only [evalCosShift, evalSinShift]
-    have hrec := evalSinShift_succ (m + 1) cs φ
-    have htrig : Real.sin (((m + 1 : ℕ) : ℝ) * φ) =
-        Real.sin φ * Real.cos ((m : ℝ) * φ) + Real.cos φ * Real.sin ((m : ℝ) * φ) := by
-      have hm : ((m + 1 : ℕ) : ℝ) * φ = (m : ℝ) * φ + φ := by push_cast; ring
-      rw [hm, Real.sin_add]; ring
-    linear_combination (c : ℝ) * htrig + hrec
-
-lemma evalCosShift_sq_add_sin_sq (ps : List ℤ) (φ : ℝ) :
-    evalCosShift 1 ps φ ^ 2 + evalSinShift 1 ps φ ^ 2 =
-      evalCosShift 0 ps φ ^ 2 + evalSinShift 0 ps φ ^ 2 := by
-  rw [evalCosShift_succ 0 ps φ, evalSinShift_succ 0 ps φ]
-  have h1 := Real.cos_sq_add_sin_sq φ
-  linear_combination (evalCosShift 0 ps φ ^ 2 + evalSinShift 0 ps φ ^ 2) * h1
-
-lemma evalCosShift_fejerAll : ∀ (p : List ℤ) (φ : ℝ),
-    evalCosShift 0 (fejerAll p) φ = evalCosShift 0 p φ ^ 2 + evalSinShift 0 p φ ^ 2
-  | [], _ => by simp [fejerAll, fejerGo, evalCosShift, evalSinShift]
-  | p0 :: ps, φ => by
-    rw [fejerAll_cons, evalCosShift_addPoly, evalCosShift_fejerAll ps φ]
-    simp only [evalCosShift, evalSinShift, Int.cast_mul, Nat.cast_zero, zero_mul,
-      Real.cos_zero, Real.sin_zero, mul_one, mul_zero, zero_add]
-    rw [evalCosShift_scalePoly]
-    have hsq := evalCosShift_sq_add_sin_sq ps φ
-    push_cast
-    linarith
-
-noncomputable def evalCosModes : ℕ → List ℤ → ℝ → ℝ
-  | _, [], _ => 0
-  | j, a :: as, θ => (a : ℝ) * Real.cos ((j : ℝ) * θ) + evalCosModes (j + 1) as θ
-
-lemma evalCosShift_gScaledGo (θ φ : ℝ) (hcos : Real.cos θ = (1 + 3 * Real.cos φ) / 4) :
-    ∀ (rest : List ℤ) (j : ℕ), 1 ≤ j → ∀ (uPrev uCurr acc : List ℤ),
-      evalCosShift 0 uPrev φ = (4 : ℝ) ^ (j - 1) * Real.cos (((j - 1 : ℕ) : ℝ) * θ) →
-      evalCosShift 0 uCurr φ = (4 : ℝ) ^ j * Real.cos ((j : ℝ) * θ) →
-      evalCosShift 0 (gScaledGo uPrev uCurr acc rest) φ =
-        (4 : ℝ) ^ rest.length * evalCosShift 0 acc φ +
-          (4 : ℝ) ^ (j + rest.length - 1) * evalCosModes j rest θ
-  | [], j, _, _, _, _, _, _ => by simp [gScaledGo, evalCosModes]
-  | aj :: rest, j, hj, uPrev, uCurr, acc, hu0, hu1 => by
-    simp only [gScaledGo, List.length_cons]
-    have huNext : evalCosShift 0 (addPoly (mul6CosPlus2 uCurr) (scalePoly (-16) uPrev)) φ =
-        (4 : ℝ) ^ (j + 1) * Real.cos (((j + 1 : ℕ) : ℝ) * θ) := by
-      rw [evalCosShift_addPoly, evalCosShift_mul6CosPlus2, evalCosShift_scalePoly, hu0, hu1]
-      have hcos_eq : 2 + 6 * Real.cos φ = 8 * Real.cos θ := by linarith
-      have htrig : 2 * Real.cos θ * Real.cos ((j : ℝ) * θ) - Real.cos (((j - 1 : ℕ) : ℝ) * θ) =
-          Real.cos (((j + 1 : ℕ) : ℝ) * θ) := by
-        have hp1 : ((j + 1 : ℕ) : ℝ) * θ = (j : ℝ) * θ + θ := by push_cast; ring
-        have hm1 : ((j - 1 : ℕ) : ℝ) * θ = (j : ℝ) * θ - θ := by
-          have hj_eq : (j : ℝ) = ((j - 1 : ℕ) : ℝ) + 1 := by exact_mod_cast (by omega : j = j - 1 + 1)
-          rw [hj_eq]; ring
-        rw [hp1, hm1, Real.cos_add, Real.cos_sub]; ring
-      have hj_pow : (4 : ℝ) ^ j = 4 * (4 : ℝ) ^ (j - 1) := by
-        conv_lhs => rw [show j = j - 1 + 1 by omega, pow_succ']
-      rw [hcos_eq, ← htrig]
-      push_cast
-      rw [pow_succ', hj_pow]
-      ring
-    have hrec := evalCosShift_gScaledGo θ φ hcos rest (j + 1) (by omega) uCurr
-      (addPoly (mul6CosPlus2 uCurr) (scalePoly (-16) uPrev))
-      (addPoly (scalePoly 4 acc) (scalePoly aj uCurr))
-      (by simpa using hu1) huNext
-    rw [hrec, evalCosShift_addPoly, evalCosShift_scalePoly, evalCosShift_scalePoly, hu1]
-    simp only [evalCosModes]
-    push_cast
-    have hpow1 : (4 : ℝ) ^ (j + rest.length) = (4 : ℝ) ^ rest.length * (4 : ℝ) ^ j := by
-      rw [← pow_add, add_comm]
-    have hpow2 : j + 1 + rest.length - 1 = j + rest.length := by omega
-    have hpow3 : j + (rest.length + 1) - 1 = j + rest.length := by omega
-    rw [hpow2, hpow3, hpow1, pow_succ']
-    ring
-
-lemma evalCosModes_eq_sum : ∀ (j : ℕ) (xs : List ℤ) (θ : ℝ),
-    evalCosModes j xs θ = ∑ k ∈ Finset.range xs.length,
-      ((xs.getD k 0 : ℤ) : ℝ) * Real.cos (((j + k : ℕ) : ℝ) * θ)
-  | _, [], _ => by simp [evalCosModes]
-  | j, x :: xs, θ => by
-    simp only [evalCosModes, List.length_cons, Finset.sum_range_succ',
-      List.getD_cons_zero, List.getD_cons_succ, Nat.add_zero]
-    rw [evalCosModes_eq_sum (j + 1) xs θ]
-    have hshift : (∑ k ∈ Finset.range xs.length, ((xs.getD k 0 : ℤ) : ℝ) *
-        Real.cos (((j + 1 + k : ℕ) : ℝ) * θ)) =
-        ∑ k ∈ Finset.range xs.length, ((xs.getD k 0 : ℤ) : ℝ) *
-          Real.cos (((j + (k + 1) : ℕ) : ℝ) * θ) := by
-      refine Finset.sum_congr rfl (fun k _ => ?_)
-      rw [show j + 1 + k = j + (k + 1) by omega]
-    rw [hshift]
-    ring
-
-noncomputable def a5 (j : ℕ) : ℝ := ((A_list.getD (j - 1) 0 : ℤ) : ℝ) / (D_a : ℝ)
-
-lemma G_lower_bound : ∀ x ∈ Set.Icc (0 : ℝ) (1 / 4),
-    (999675 / 1000000 : ℝ) ≤ ∑ j ∈ Finset.Icc 1 N_modes, a5 j * Real.cos (modeFreq j * x) := by
-  intro x hx
-  let θ : ℝ := 8 * Real.pi * x / 3
-  have hθ0 : 0 ≤ θ := by dsimp [θ]; nlinarith [hx.1, Real.pi_pos]
-  have hθpi : θ ≤ 2 * Real.pi / 3 := by dsimp [θ]; nlinarith [hx.2, Real.pi_pos]
-  have hcos23 : Real.cos (2 * Real.pi / 3) = -1 / 2 := by
-    rw [show 2 * Real.pi / 3 = Real.pi - Real.pi / 3 by ring, Real.cos_pi_sub, Real.cos_pi_div_three]
-    ring
-  have hcos_lo : -1 / 2 ≤ Real.cos θ := by
-    rw [← hcos23]
-    exact Real.cos_le_cos_of_nonneg_of_le_pi hθ0 (by linarith [Real.pi_pos]) hθpi
-  have hcos_hi : Real.cos θ ≤ 1 := Real.cos_le_one θ
-  let y : ℝ := (4 * Real.cos θ - 1) / 3
-  have hy_lo : -1 ≤ y := by dsimp [y]; linarith
-  have hy_hi : y ≤ 1 := by dsimp [y]; linarith
-  let φ : ℝ := Real.arccos y
-  have hφ : Real.cos φ = y := Real.cos_arccos hy_lo hy_hi
-  have hcos : Real.cos θ = (1 + 3 * Real.cos φ) / 4 := by dsimp [y] at hφ; linarith
-  have hg := evalCosShift_gScaledGo θ φ hcos A_list 1 (le_refl 1) [1] [1, 3] []
-    (by simp [evalCosShift]) (by simp [evalCosShift]; linarith)
-  have hlenA : A_list.length = N_modes := by decide
-  have hg_val : evalCosShift 0 gScaledPoly φ =
-      (4 : ℝ) ^ N_modes * (D_a : ℝ) * ∑ j ∈ Finset.Icc 1 N_modes, a5 j * Real.cos (modeFreq j * x) := by
-    change evalCosShift 0 (gScaledGo [1] [1, 3] [] A_list) φ = _
-    rw [hg, hlenA, evalCosShift, mul_zero, zero_add, evalCosModes_eq_sum, hlenA]
-    have hsum_eq : (∑ k ∈ Finset.range N_modes,
-        ((A_list.getD k 0 : ℤ) : ℝ) * Real.cos (((1 + k : ℕ) : ℝ) * θ)) =
-        (D_a : ℝ) * ∑ j ∈ Finset.Icc 1 N_modes, a5 j * Real.cos (modeFreq j * x) := by
-      rw [Finset.mul_sum]
-      refine Finset.sum_bij (fun k _ => k + 1) ?_ ?_ ?_ ?_
-      · intro k hk; rw [Finset.mem_Icc]; rw [Finset.mem_range] at hk; omega
-      · intro k1 _ k2 _ h; omega
-      · intro j hj; rw [Finset.mem_Icc] at hj
-        exact ⟨j - 1, Finset.mem_range.mpr (by omega), by omega⟩
-      · intro k _
-        have hfreq : (((1 + k : ℕ) : ℝ) * θ) = modeFreq (k + 1) * x := by
-          dsimp [θ, modeFreq]; push_cast; ring
-        have hDa : (D_a : ℝ) ≠ 0 := by unfold D_a; norm_num
-        simp only [a5, Nat.add_sub_cancel, hfreq]
-        field_simp
-    rw [hsum_eq, show 1 + N_modes - 1 = N_modes by omega]
-    ring
-  have hchk := checkFejer_ok
-  unfold checkFejer at hchk
-  simp only [decide_eq_true_eq] at hchk
-  let pow4N : ℤ := (4 : ℤ) ^ N_modes
-  let scaleG : ℤ := D_p * D_p
-  let scaleF : ℤ := D_a * pow4N
-  let scaleMCert : ℤ := (D_a / 10000) * pow4N * D_p * D_p
-  let target := subPoly (scalePoly scaleG gScaledPoly) [9997 * scaleMCert]
-  let fScaled := scalePoly scaleF (fejerAll P_list)
-  let resid := subPoly target fScaled
-  have hchkR : (1000000 : ℝ) * (absPolySum resid : ℝ) ≤ (25 * D_a * pow4N * D_p * D_p : ℝ) := by
-    have h1 : ((1000000 * absPolySum resid : ℤ) : ℝ) ≤ ((25 * D_a * pow4N * D_p * D_p : ℤ) : ℝ) :=
-      Int.cast_le.mpr hchk
-    push_cast at h1
-    exact h1
-  have hres_le : -(absPolySum resid : ℝ) ≤ evalCosShift 0 resid φ :=
-    (abs_le.mp (abs_evalCosShift_le 0 resid φ)).1
-  have hres_eq : evalCosShift 0 resid φ =
-      (scaleG : ℝ) * evalCosShift 0 gScaledPoly φ - (9997 * scaleMCert : ℝ) -
-        (scaleF : ℝ) * evalCosShift 0 (fejerAll P_list) φ := by
-    simp only [resid, target, fScaled, evalCosShift_subPoly, evalCosShift_scalePoly]
-    simp only [evalCosShift, Nat.cast_zero, zero_mul, Real.cos_zero, mul_one, add_zero]
-    push_cast
-    ring
-  have hfejer_nn : 0 ≤ evalCosShift 0 (fejerAll P_list) φ := by
-    rw [evalCosShift_fejerAll]
-    exact add_nonneg (sq_nonneg _) (sq_nonneg _)
-  have hscaleF_nn : 0 ≤ (scaleF : ℝ) := by
-    dsimp only [scaleF, pow4N]; push_cast; unfold D_a; positivity
-  have hcomb : (9997 * scaleMCert : ℝ) - (absPolySum resid : ℝ) ≤
-      (scaleG : ℝ) * evalCosShift 0 gScaledPoly φ := by
-    have hmul_nn := mul_nonneg hscaleF_nn hfejer_nn
-    linarith [hres_le, hres_eq, hmul_nn]
-  rw [hg_val] at hcomb
-  have hden : (0 : ℝ) < (D_p : ℝ) ^ 2 * (4 : ℝ) ^ N_modes * (D_a : ℝ) := by
-    unfold D_p D_a; positivity
-  have hDa_div : ((D_a / 10000 : ℤ) : ℝ) = (D_a : ℝ) / 10000 := by unfold D_a; norm_num
-  have hnum_check : ((D_p : ℝ) ^ 2 * (4 : ℝ) ^ N_modes * (D_a : ℝ)) * (999675 / 1000000 : ℝ) =
-      (9997 * scaleMCert : ℝ) - (25 * D_a * pow4N * D_p * D_p : ℝ) / 1000000 := by
-    dsimp only [scaleMCert, pow4N]
-    push_cast
-    rw [hDa_div]
-    ring
-  have hsg : (scaleG : ℝ) * ((4 : ℝ) ^ N_modes * (D_a : ℝ) *
-      ∑ j ∈ Finset.Icc 1 N_modes, a5 j * Real.cos (modeFreq j * x)) =
-      ((D_p : ℝ) ^ 2 * (4 : ℝ) ^ N_modes * (D_a : ℝ)) *
-        ∑ j ∈ Finset.Icc 1 N_modes, a5 j * Real.cos (modeFreq j * x) := by
-    dsimp [scaleG]; push_cast; ring
-  rw [hsg] at hcomb
-  have hfinal : ((D_p : ℝ) ^ 2 * (4 : ℝ) ^ N_modes * (D_a : ℝ)) * (999675 / 1000000 : ℝ) ≤
-      ((D_p : ℝ) ^ 2 * (4 : ℝ) ^ N_modes * (D_a : ℝ)) *
-        ∑ j ∈ Finset.Icc 1 N_modes, a5 j * Real.cos (modeFreq j * x) := by
-    linarith [hcomb, hchkR, hnum_check]
-  exact le_of_mul_le_mul_left hfinal hden
 
 lemma tent_inner_symm {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     (∫ t, tent a t * tent b t) =
@@ -2862,110 +1613,3252 @@ lemma tent_inner_symm {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     rw [show (fun t => tent a t * tent b t) = fun t => tent b t * tent a t by ext t; ring]
     exact tent_inner hb hba
 
-lemma integral_tentMix5_sq : ∫ t, tentMix 5 bs5 lam5 t ^ 2 = 731120377 / 200000000 := by
-  have hbs0 : ∀ i < 5, 0 < bs5 i := by
-    intro i hi; interval_cases i <;> norm_num [tentPairs, bs5]
-  have hint : ∀ i < 5, ∀ j < 5, Integrable (fun t => tent (bs5 i) t * tent (bs5 j) t) := by
-    intro i hi j hj
-    have hj0 : 0 < bs5 j := hbs0 j hj
-    refine (tent_integrable (hbs0 i hi)).mul_bdd
-      (tent_continuous (bs5 j)).measurable.aestronglyMeasurable
-      (ae_of_all _ (fun t => by
-        rw [Real.norm_of_nonneg (tent_nonneg hj0 t)]
-        unfold tent
-        have h1 : max 0 (1 - |t| / (2 * bs5 j)) ≤ 1 := max_le zero_le_one (by
-          have : 0 ≤ |t| / (2 * bs5 j) := by positivity
-          linarith)
-        calc (1 / (2 * bs5 j)) * max 0 (1 - |t| / (2 * bs5 j))
-            ≤ (1 / (2 * bs5 j)) * 1 := mul_le_mul_of_nonneg_left h1 (by positivity)
-          _ = 1 / (2 * bs5 j) := mul_one _))
-  have hpt : (fun t => tentMix 5 bs5 lam5 t ^ 2) = fun t =>
-      ∑ i ∈ Finset.range 5, ∑ j ∈ Finset.range 5,
-        (lam5 i * lam5 j) * (tent (bs5 i) t * tent (bs5 j) t) := by
-    ext t; rw [sq]; simp only [tentMix, Finset.sum_mul, Finset.mul_sum]
-    refine Finset.sum_congr rfl (fun i _ => Finset.sum_congr rfl (fun j _ => by ring))
-  rw [hpt, integral_finsetSum _ (fun i hi =>
-    integrable_finsetSum _ (fun j hj =>
-      (hint i (Finset.mem_range.mp hi) j (Finset.mem_range.mp hj)).const_mul _))]
-  have hsum_in : ∀ i ∈ Finset.range 5,
-      (∫ t, ∑ j ∈ Finset.range 5, (lam5 i * lam5 j) * (tent (bs5 i) t * tent (bs5 j) t)) =
-      ∑ j ∈ Finset.range 5, (lam5 i * lam5 j) * ∫ t, tent (bs5 i) t * tent (bs5 j) t := by
-    intro i hi
-    rw [integral_finsetSum _ (fun j hj =>
-      (hint i (Finset.mem_range.mp hi) j (Finset.mem_range.mp hj)).const_mul _)]
-    refine Finset.sum_congr rfl (fun j _ => integral_const_mul _ _)
-  rw [Finset.sum_congr rfl hsum_in]
-  have hval : ∀ i ∈ Finset.range 5, ∀ j ∈ Finset.range 5,
-      ∫ t, tent (bs5 i) t * tent (bs5 j) t =
-        if bs5 i ≤ bs5 j then (1 / (2 * bs5 j)) * (1 - bs5 i / (3 * bs5 j))
-        else (1 / (2 * bs5 i)) * (1 - bs5 j / (3 * bs5 i)) := fun i hi j hj =>
-    tent_inner_symm (hbs0 i (Finset.mem_range.mp hi)) (hbs0 j (Finset.mem_range.mp hj))
-  simp_rw [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add]
-  repeat rw [tent_inner_symm (by norm_num [tentPairs, bs5]) (by norm_num [tentPairs, bs5])]
-  norm_num [tentPairs, bs5, lam5]
 
-def S1_up_Q : ℚ :=
-  ((A_list.zip E_list).map (fun p => ((p.1 : ℚ) / D_a) ^ 2 / ((p.2 : ℚ) / D_ell))).sum
 
-def K2_Q : ℚ := 731120377 / 200000000
-def mG_lo_Q : ℚ := 999675 / 1000000
-def tau_Q : ℚ := 8 / 3 + (16 / 3) * (mG_lo_Q ^ 2 / S1_up_Q)
+/- ### Block D: Fast Pure-Int Sequential Certificate & Kernel-Checked Bounds -/
 
-theorem cert_ineq1 : (0 : ℚ) < S1_up_Q := by decide +kernel
-theorem cert_ineq2 : (13 / 10 : ℚ) + 1 < tau_Q := by decide +kernel
-theorem cert_ineq3 : ((13 / 10 : ℚ) - 1) * (K2_Q - 1) < (tau_Q - ((13 / 10 : ℚ) + 1)) ^ 2 := by
+def ksTentList : List Nat := [128, 96, 64, 40, 24, 14, 8, 4, 1]
+def lamsIntList : List Nat := [4979, 2152, 818, 816, 496, 307, 199, 133, 100]
+def cIntList : List Int := [54893475, 42179200, 36073800, 92123136, 155545600, 282931200, 561657600, 1501516800, 18063360000]
+def cCoshNum : Int := 748
+def cCoshDen : Int := 1000000
+def D_w : Int := 1000000
+def denK : Int := 7056000000
+def m1_num : Int := 3999873
+def m1_den : Int := 4000000
+def D15_nat : Nat := 1000000000000000
+def r_lo_num : Nat := 1015747708586685
+def r_hi_num : Nat := 1015747708586686
+def rn_lo_num : Nat := 984496437005408
+def rn_hi_num : Nat := 984496437005409
+def D12_nat : Nat := 1000000000000
+def D12 : Int := 1000000000000
+def E_lo_num : Int := 3197300623571
+def mu_lo_num : Int := 860640229745
+def mu_hi_num : Int := 860640229876
+def K1_sq_num : Int := 107496364672577
+def K1_sq_den : Int := 26460000000000
+def N_hi_num : Int := 4136688439317
+def w1List : List Int := [
+  1040, 0, 2055, 0, 2033, 0, 2017, 0, 2006, 0, 1996, 0,
+  1987, 0, 1979, 0, 1973, 0, 1965, 0, 1959, 0, 1953, 0,
+  1948, 0, 1943, 0, 1940, 0, 1936, 0, 1932, 0, 1928, 0,
+  1925, 0, 1922, 0, 1919, 0, 1917, 0, 1915, 0, 1914, 0,
+  1913, 0, 1911, 0, 1910, 0, 1909, 0, 1908, 0, 1908, 0,
+  1908, 0, 1908, 0, 1903, 0, 1878, 0, 1862, 0, 1852, 0,
+  1844, 0, 1838, 0, 1833, 0, 1829, 0, 1825, 0, 1822, 0,
+  1819, 0, 1817, 0, 1815, 0, 1814, 0, 1814, 0, 1813, 0,
+  1814, 0, 1814, 0, 1815, 0, 1817, 0, 1819, 0, 1821, 0,
+  1825, 0, 1828, 0, 1832, 0, 1837, 0, 1841, 0, 1847, 0,
+  1853, 0, 1859, 0, 1867, 0, 1874, 0, 1877, 0, 1862, 0,
+  1856, 0, 1854, 0, 1856, 0, 1859, 0, 1864, 0, 1870, 0,
+  1877, 0, 1884, 0, 1893, 0, 1902, 0, 1912, 0, 1923, 0,
+  1936, 0, 1950, 0, 1964, 0, 1977, 0, 1993, 0, 2011, 0,
+  2030, 0, 2049, 0, 2072, 0, 2096, 0, 2106, 0, 2075, 0,
+  2065, 0, 2066, 0, 2075, 0, 2088, 0, 2107, 0, 2129, 0,
+  2154, 0, 2180, 0, 2211, 0, 2247, 0, 2286, 0, 2325, 0,
+  2373, 0, 2424, 0, 2457, 0, 2423, 0, 2427, 0, 2454, 0,
+  2499, 0, 2558, 0, 2629, 0, 2709, 0, 2808, 0, 2916, 0,
+  3004, 0, 2982, 0, 3042, 0, 3158, 0, 3342, 0, 3569, 0,
+  3774, 0, 3795, 0, 4074, 0, 4555, 0, 5112, 0, 5440, 0,
+  6910, 0, 9935, 0, 15378
+]
+def w2List : List Int := [
+  28193, -45406, 55115, -45430, 54026, -45462, 53232, -45498, 52660, -45537, 52105, -45577,
+  51609, -45618, 51195, -45660, 50834, -45703, 50447, -45745, 50073, -45788, 49737, -45830,
+  49448, -45871, 49196, -45912, 48969, -45952, 48735, -45990, 48510, -46028, 48299, -46064,
+  48101, -46099, 47910, -46133, 47747, -46165, 47615, -46196, 47514, -46225, 47431, -46253,
+  47342, -46280, 47224, -46305, 47132, -46330, 47071, -46352, 47018, -46373, 46954, -46391,
+  46961, -46408, 46965, -46421, 46678, -46438, 45423, -46472, 44622, -46516, 44075, -46569,
+  43651, -46626, 43273, -46689, 42956, -46757, 42688, -46828, 42442, -46903, 42192, -46982,
+  41967, -47065, 41776, -47150, 41618, -47237, 41485, -47326, 41371, -47417, 41272, -47510,
+  41191, -47605, 41125, -47700, 41076, -47797, 41042, -47896, 41038, -47995, 41069, -48094,
+  41134, -48193, 41224, -48291, 41323, -48390, 41425, -48487, 41570, -48584, 41757, -48679,
+  41962, -48772, 42167, -48863, 42443, -48951, 42721, -49037, 42745, -49123, 41931, -49224,
+  41519, -49333, 41349, -49446, 41311, -49562, 41342, -49678, 41453, -49795, 41634, -49910,
+  41867, -50024, 42130, -50135, 42427, -50244, 42753, -50349, 43145, -50449, 43611, -50544,
+  44147, -50632, 44732, -50713, 45335, -50786, 45942, -50850, 46661, -50904, 47493, -50947,
+  48384, -50976, 49298, -50992, 50410, -50991, 51555, -50973, 52108, -50946, 50591, -50943,
+  50092, -50948, 50164, -50953, 50595, -50951, 51245, -50940, 52162, -50915, 53300, -50872,
+  54570, -50810, 55918, -50725, 57536, -50615, 59419, -50473, 61457, -50297, 63576, -50086,
+  66144, -49831, 68912, -49529, 70871, -49192, 69524, -48870, 70051, -48536, 71706, -48170,
+  74313, -47758, 77629, -47287, 81603, -46746, 86111, -46127, 91627, -45411, 97680, -44589,
+  102836, -43673, 102679, -42745, 106602, -41741, 113359, -40615, 123558, -39311, 136086, -37790,
+  147735, -36062, 150497, -34263, 166093, -32191, 191920, -29681, 221943, -26659, 241208, -23287,
+  317134, -18668, 470989, -11557, 746639
+]
+def V1Cert : List Int := [
+  7056021678836640, 7056035579057310, 7056049479277980, 7056041371716301, 7056033264154622, 7056023190284939, 7056013116415256, 7056013358297879,
+  7056013600180502, 7056027553876417, 7056041507572332, 7056050073170336, 7056058638768340, 7056054505032716, 7056050371297092, 7056062618795931,
+  7056074866294770, 7056057291275165, 7056039716255560, 7056055848849992, 7056071981444424, 7056074042337736, 7056076103231048, 7056078079631244,
+  7056080056031440, 7056067254596202, 7056054453160964, 7056070292328310, 7056086131495656, 7056084337301582, 7056082543107508, 7056076369815046,
+  7056070196522584, 7056058670144538, 7056047143766492, 7056049471588541, 7056051799410590, 7056050894892280, 7056049990373970, 7056037974684930,
+  7056025958995890, 7056020837103049, 7056015715210208, 7055998564189259, 7055981413168310, 7055979855150968, 7055978297133626, 7055981646040373,
+  7055984994947120, 7055981843897480, 7055978692847840, 7055986858866086, 7055995024884332, 7055990725750989, 7055986426617646, 7055979622999072,
+  7055972819380498, 7055991156046542, 7056009492712586, 7056000034245411, 7055990575778236, 7055983560585838, 7055976545393440, 7055988759058526,
+  7056000972723612, 7056003224610582, 7056005476497552, 7055996719613049, 7055987962728546, 7055991818760784, 7055995674793022, 7055987748279444,
+  7055979821765866, 7055990700080393, 7056001578394920, 7056006478120601, 7056011377846282, 7056014231249696, 7056017084653110, 7056009103006791,
+  7056001121360472, 7056011961027537, 7056022800694602, 7056020804713735, 7056018808732868, 7056020102073319, 7056021395413770, 7056007257601730,
+  7055993119789690, 7055986928670866, 7055980737552042, 7055984987269455, 7055989236986868, 7055967872441472, 7055946507896076, 7055957561007869,
+  7055968614119662, 7055954481269791, 7055940348419920, 7055939346870231, 7055938345320542, 7055952537152987, 7055966728985432, 7055965835997312,
+  7055964943009192, 7055948251039382, 7055931559069572, 7055939253779766, 7055946948489960, 7055924399818171, 7055901851146382, 7055896079914317,
+  7055890308682252, 7055905084649554, 7055919860616856, 7055897425467482, 7055874990318108, 7055877115319528, 7055879240320948, 7055875685477543,
+  7055872130634138, 7055871046198847, 7055869961763556, 7055882695289929, 7055895428816302, 7055890498350169, 7055885567884036, 7055903417848293,
+  7055921267812550, 7055917811681608, 7055914355550666, 7055919688601334, 7055925021652002, 7055909974699095, 7055894927746188, 7055903820350686,
+  7055912712955184, 7055914523731977, 7055916334508770, 7055922896785566, 7055929459062362, 7055927131311857, 7055924803561352, 7055920128833194,
+  7055915454105036, 7055899694879680, 7055883935654324, 7055894652037204, 7055905368420084, 7055905791275169, 7055906214130254, 7055899876954694,
+  7055893539779134, 7055879626931831, 7055865714084528, 7055863294216650, 7055860874348772, 7055862130608227, 7055863386867682, 7055859597201615,
+  7055855807535548, 7055833621432387, 7055811435329226, 7055806547555658, 7055801659782090, 7055796663340974, 7055791666899858, 7055790486804342,
+  7055789306708826, 7055786368763047, 7055783430817268, 7055786184325630, 7055788937833992, 7055805751165259, 7055822564496526, 7055805852892059,
+  7055789141287592, 7055794579850180, 7055800018412768, 7055801730265585, 7055803442118402, 7055790327528104, 7055777212937806, 7055779589006618,
+  7055781965075430, 7055778976000476, 7055775986925522, 7055789125513388, 7055802264101254, 7055792810177216, 7055783356253178, 7055787701521760,
+  7055792046790342, 7055794148196213, 7055796249602084, 7055798993125127, 7055801736648170, 7055810331261847, 7055818925875524, 7055837910440659,
+  7055856895005794, 7055856196999545, 7055855498993296, 7055866681263496, 7055877863533696, 7055884575000052, 7055891286466408, 7055884905536825,
+  7055878524607242, 7055887773975752, 7055897023344262, 7055899174751848, 7055901326159434, 7055911308457667, 7055921290755900, 7055918115127664,
+  7055914939499428, 7055922013805355, 7055929088111282, 7055932141986907, 7055935195862532, 7055930002847198, 7055924809831864, 7055923747960452,
+  7055922686089040, 7055923492193824, 7055924298298608, 7055931510144264, 7055938721989920, 7055938966599236, 7055939211208552, 7055928139203061,
+  7055917067197570, 7055908501619087, 7055899936040604, 7055906775934448, 7055913615828292, 7055911220357633, 7055908824886974, 7055913684132172,
+  7055918543377370, 7055932349123219, 7055946154869068, 7055941849768924, 7055937544668780, 7055934462457681, 7055931380246582, 7055925435014469,
+  7055919489782356, 7055906461219709, 7055893432657062, 7055886957440874, 7055880482224686, 7055884611131945, 7055888740039204, 7055886168222874,
+  7055883596406544, 6607398347387714, 6158913098368884, 6000176872792779, 5841440647216674, 5697053605026284, 5552666562835894, 5427476689295155,
+  5302286815754416, 5204838728975727, 5107390642197038, 5014852146907817, 4922313651618596, 4835580654895752, 4748847658172908, 4669639194746833,
+  4590430731320758, 4521900297844802, 4453369864368846, 4387035261134945, 4320700657901044, 4256735890183364, 4192771122465684, 4131268797072471,
+  4069766471679258, 4011155424925041, 3952544378170824, 3897702193192732, 3842860008214640, 3793360026114176, 3743860044013712, 3695391599208512,
+  3646923154403312, 3599521501443364, 3552119848483416, 3505785371025196, 3459450893566976, 3414227812005003, 3369004730443030, 3324970918541951,
+  3280937106640872, 3238183953921182, 3195430801201492, 3154015421858665, 3112600042515838, 3072758517951780, 3032916993387722, 2995128156308638,
+  2957339319229554, 2922459399088033, 2887579478946512, 2853225427625692, 2818871376304872, 2785051053726046, 2751230731147220, 2717942344856921,
+  2684653958566622, 2651903558798935, 2619153159031248, 2586952154104549, 2554751149177850, 2523117512584963, 2491483875992076, 2460439608562873,
+  2429395341133670, 2398960082026256, 2368524822918842, 2338699439612998, 2308874056307154, 2279684238074824, 2250494419842494, 2221985143275744,
+  2193475866708994, 2165699496483376, 2137923126257758, 2110911082816830, 2083899039375902, 2057788411700609, 2031677784025316, 2006749117867158,
+  1981820451709000, 1958576439413125, 1935332427117250, 1912355303163025, 1889378179208800, 1866668302823800, 1843958426438800, 1821517041441475,
+  1799075656444150, 1776904698160550, 1754733739876950, 1732835745739000, 1710937751601050, 1689315831178150, 1667693910755250, 1646351485566725,
+  1625009060378200, 1603950347132525, 1582891633886850, 1562121076884025, 1541350519881200, 1520872023376300, 1500393526871400, 1480207166253375,
+  1460020805635350, 1440129656523950, 1420238507412550, 1400647665560325, 1381056823708100, 1361774116389750, 1342491409071400, 1323526202020750,
+  1304560994970100, 1285921324682050, 1267281654394000, 1248967245330525, 1230652836267050, 1212673550800250, 1194694265333450, 1177067826501175,
+  1159441387668900, 1142188597551400, 1124935807433900, 1108069375928025, 1091202944422150, 1074777140566500, 1058351336710850, 1042476595947150,
+  1026601855183450, 1011475746365525, 996349637547600, 981417691036125, 966485744524650, 951748938513975, 937012132503300, 922471875657675,
+  907931618812050, 893589665907225, 879247713002400, 865105873707600, 850964034412800, 837024607797000, 823085181181200, 809350647744450,
+  795616114307700, 782088250217925, 768560386128150, 755238141546875, 741915896965600, 728799934650900, 715683972336200, 702775925167750,
+  689867877999300, 677170192975850, 664472507952400, 651988277474975, 639504046997550, 627236979404525, 614969911811500, 602924149947525,
+  590878388083550, 579058876198075, 567239364312600, 555651371374400, 544063378436200, 532711494510475, 521359610584750, 510243895811650,
+  499128181038550, 488252209146100, 477376237253650, 466745944005075, 456115650756500, 445740059674525, 435364468592550, 425254471798975,
+  415144475005400, 405309268170975, 395474061336550, 385912828526750, 376351595716950, 367075555993825, 357799516270700, 348829012722925,
+  339858509175150, 331217529658400, 322576550141650, 314279643048700, 305982735955750, 298092947686625, 290203159417500, 282849289708650,
+  275495419999800, 268908422573700, 262321425147600, 255854095497000, 249386765846400, 243040805669025, 236694845491650, 230472230952600,
+  224249616413550, 218152488358350, 212055360303150, 206085859577325, 200116358851500, 194277120341850, 188437881832200, 182731705105950,
+  177025528379700, 171454224921525, 165882921463350, 160444624895100, 155006328326850, 149701258222425, 144396188118000, 139225826601225,
+  134055465084450, 129022282361700, 123989099638950, 119096334425250, 114203569211550, 109455118943625, 104706668675700, 100106924831550,
+  95507180987400, 91061578021050, 86615975054700, 82330441461450, 78044907868200, 73924274273850, 69803640679500, 65846699427600,
+  61889758175700, 58099802874750, 54309847573800, 50693245866900, 47076644160000, 43643496446550, 40210348733100, 36973115831925,
+  33735882930750, 30705818004225, 27675753077700, 24854008888800, 22032264699900, 19434156528150, 16836048356400, 14487979963275,
+  12139911570150, 10072458621225, 8005005672300, 6236173227375, 4467340782450, 3077822249775, 1688303717100, 844151858550,
+  0, 0
+]
+def V2Cert : List Int := [
+  7059720123961332, 7060580504350323, 7063155831656055, 7067448472404912, 7073481421326225, 7081241915232144, 7090724220566158, 7101945897090932,
+  7114896337927101, 7129582395469659, 7146022187488340, 7164184193116271, 7184088184769859, 7205775561369072, 7229209512592052, 7254388266380737,
+  7281332138042364, 7310041944890752, 7340563201736620, 7372884720259744, 7406980624893245, 7442892126127022, 7480626908446242, 7520193491908429,
+  7561600850108917, 7604833736964515, 7649907200243208, 7696868674330354, 7745716488889625, 7796439012059854, 7849086149942524, 7903657964068152,
+  7960133152927679, 8018553729634051, 8078941422348066, 8141310229030844, 8205657865975248, 8271986081416479, 8340327558041883, 8410720284939834,
+  8483179842350077, 8557696814758985, 8634293563042293, 8712990473971093, 8793823510177373, 8876813001031354, 8961958551870195, 9049289926518374,
+  9138826952573279, 9230602244627065, 9324650304020168, 9420976149829519, 9519572629654519, 9620481864781783, 9723760192506137, 9829427553826849,
+  9937477128210918, 10047947460809490, 10160896259966481, 10276316813985253, 10394214761559726, 10514658863356993, 10637701092822621, 10763346740767885,
+  10891587131934893, 11022469129749671, 11156055616339461, 11292370740543245, 11431463085032980, 11573341279524277, 11718009386529770, 11865544580812476,
+  12016008892445679, 12169406258008065, 12325757492071356, 12485105109957189, 12647489270104664, 12812968099032135, 12981592854967303, 13153385611696452,
+  13328382810497083, 13506627066350946, 13688160406695588, 13873026565494183, 14061264380869577, 14252939538923079, 14448110156971835, 14646822020861069,
+  14849117995889083, 15055029485511485, 15264616939192108, 15477915675087044, 15694989687250968, 15915912625863689, 16140713387613610, 16369437249276397,
+  16602146270290966, 16838907758389970, 17079806098042345, 17324884535242238, 17574175993397963, 17827764945399681, 18085686985737837, 18348004696433430,
+  18614817103974972, 18886180931438201, 19162161356857353, 19442815156239838, 19728215177862819, 20018444509848893, 20313572548463176, 20613651851581441,
+  20918732856544476, 21228930064927310, 21544338077911506, 21865000001672614, 22190978656534307, 22522373634651467, 22859274319376121, 23201769750531115,
+  23549933096549081, 23903823561713152, 24263553108348325, 24629206190365375, 25000874311745884, 25378651187113460, 25762605191251742, 26152848053350835,
+  26549496605108165, 26952636365228548, 27362337537409870, 27778704192274113, 28201850916851759, 28631891529788900, 29068925929387066, 29513036483387751,
+  29964337064460156, 30422974630233285, 30889064449784237, 31362682243854528, 31843938489890727, 32332966254421214, 32829905269508722, 33334868180353093,
+  33847951284861706, 34369282497855950, 34899015259783233, 35437266653574264, 35984151713160894, 36539833985115268, 37104449943674856, 37678115600372197,
+  38260991369695487, 38853226865672445, 39454933844625969, 40066242999275753, 40687335965115586, 41318391345239389, 41959520296171948, 42610874892559642,
+  43272631387582399, 43944957762846383, 44628030650726569, 45321999515983935, 46027033729311606, 46743299000480920, 47470957768431256, 48210203028615777,
+  48961236281909141, 49724234260906903, 50499359589493031, 51286796597243251, 52086756203634452, 52899437443247638, 53725022314915016, 54563727678565280,
+  55415763399583113, 56281328419108600, 57160633906002319, 58053894197749436, 58961335797569724, 59883165939085624, 60819607861333113, 61770901943225781,
+  62737294941894609, 63718989913613540, 64716227841552398, 65729277095779275, 66758373682213148, 67803778246698931, 68865742072306996, 69944518103021650,
+  71040349613026662, 72153506913733712, 73284305560184167, 74433003143256001, 75599845565907953, 76785143941535108, 77989207657748844, 79212308466725464,
+  80454748014925171, 81716815060375406, 82998813500002383, 84301092454025125, 85623962688663241, 86967734162557537, 88332730511510504, 89719297973534263,
+  91127763109866228, 92558495986437201, 94011848139773695, 95488127628066602, 96987698004748310, 98510946222762630, 100058264295505954, 101630013003786335,
+  103226564089402025, 104848306617845350, 106495658216157744, 108169014283003862, 109868784103508461, 111595382527833577, 113349200092925385, 115130687025756000,
+  116940294557083949, 118778474433134266, 120645647233523311, 122542249416572201, 124468773385377889, 126425694603129532, 128413488371801997, 130432616569887032,
+  132483587275176668, 134566926999391180, 136683123503464880, 138832677204791853, 141016127965351872, 143234006396098282, 145486847928591907, 147775203933845317,
+  150099638861754414, 152460717843580651, 154859028291275256, 157295142603977864, 159769649855506308, 162283177560078877, 164836312660419429, 167429677296830064,
+  170063928414009014, 172739695630434542, 175457628779297882, 178218400094419774, 181022687891918818, 183871159386609224, 186764528696785500, 189703482961959323,
+  192688750537863622, 173603746232829301, 154218775620700274, 148818299520469448, 143332995428552124, 138469178093224262, 133528960036875622, 129457853572180286,
+  125322800194607992, 122490894334640518, 119614516402418433, 116935090259423143, 114213581529698338, 111735630891038640, 109218757981012752, 107033416983201489,
+  104813747449731534, 103085796539391449, 101330701849733679, 99656320976840482, 97955632529016810, 96345084083161909, 94709225900440268, 93169092696085286,
+  91604751548165126, 90158406777644518, 88689323776622993, 87383011130722904, 86056157328820119, 84971888915415593, 83870566296208251, 82802789351738666,
+  81718213676915487, 80669182081702214, 79603642858065529, 78573960771567933, 77528072254918817, 76520528314852412, 75497123043605886, 74516250183598426,
+  73519932535642271, 72571080434892109, 71607284581256284, 70694283374199128, 69766899849397240, 68902524335214710, 68024529075452649, 67233929130165609,
+  66430867527031322, 65758604773263157, 65075739278440296, 64408036943981115, 63729802238187155, 63067188744604191, 62394121620390749, 61736668381377976,
+  61068841606955483, 60417011401985812, 59754895149953990, 59109426524928542, 58453771153914129, 57815748079158279, 57167654643869133, 56538400620862258,
+  55899213566758968, 55279970138948688, 54650950544796326, 54042074423341081, 53423584804861068, 52826672431411753, 52220334395347762, 51637983598318516,
+  51046435814621779, 50481689723633315, 49908023369367877, 49362990458229602, 48809347183524620, 48291411811348762, 47765292123467681, 47289146718467304,
+  46805474231624675, 46397236762634100, 45982540110315200, 45574444528060700, 45159892359765750, 44751960448618325, 44337574846388425, 43929872469210525,
+  43515720509199575, 43108353679714575, 42694543136149800, 42287649698506800, 41874320645000550, 41468068404892325, 41055391357770825, 40649972985115725,
+  40238143613521175, 39833792887159950, 39423048696738350, 39020023486066525, 38610626549649000, 38209162226558575, 37801351618979375, 37401501187856925,
+  36995330700572475, 36597299269355475, 36192977342420850, 35797078475706800, 35394923623052700, 35001610218651650, 34602082476270925, 34211901350306400,
+  33815556134277050, 33429006517911725, 33036350851392350, 32653532033660650, 32264666864411625, 31886188063068150, 31501732119557875, 31128607523967975,
+  30749590905673150, 30383018111393675, 30010657288698100, 29651473921417250, 29286619635238875, 28937735572739525, 28583343440079050, 28250534925912250,
+  27912471955242875, 27605991231064575, 27294670849561850, 26988010782864950, 26676509099834650, 26369713361444075, 26058074663043325, 25751212000825150,
+  25439506165080525, 25132660240776025, 24820972198841175, 24514235147768975, 24202658511234525, 23896147274924050, 23584800786310750, 23278646385666000,
+  22967663158087200, 22661967437709425, 22351450846931850, 22046179384956825, 21736094541108675, 21431293357863550, 21121686897209325, 20817451799006975,
+  20508421097167850, 20204893237197200, 19896581662072675, 19593938375403175, 19286526025102875, 18984979006301000, 18678680912189725, 18378470406093350,
+  18073530487240900, 17774943917635975, 17471654128358500, 17175006319365475, 16873686448819900, 16579265502922500, 16280208167372100, 15988088805706675,
+  15691369836266425, 15401803219798975, 15107677751562725, 14821039813789825, 14529889639731725, 14246718223341975, 13959089627237300, 13680031062847450,
+  13396580461388425, 13122221593236700, 12843545055797225, 12573993477213875, 12300200274404000, 12036162465409425, 11767970153023350, 11510626548981175,
+  11249234036872125, 10999980238316300, 10746805107022950, 10506616952329575, 10262650296989300, 10034923453504775, 9803614307435025, 9595096922811575,
+  9383299532313525, 9205990314455025, 9025891959131775, 8848863137143575, 8669049843636000, 8492394901106025, 8312961525338925, 8136789864962850,
+  7957847566223100, 7782278855776425, 7603949168217675, 7429109388225525, 7251520213644525, 7077561913073925, 6900868215750600, 6727957337576475,
+  6552327640479075, 6380588298848400, 6206148637395525, 6035525389898550, 5862219498278325, 5692758949475325, 5520634090969725, 5352445423982475,
+  5181612538304475, 5014858951434150, 4845483761984775, 4680369898106175, 4512660286475250, 4349430147084750, 4183633957311900, 4022564699564775,
+  3858963370496325, 3700391765861700, 3539327393633850, 3383625016044000, 3225474993297375, 3072969995945850, 2918067635860650, 2768801682894975,
+  2617189308340425, 2471428688007825, 2323376759135250, 2181547499695200, 2037488741768025, 1900212511824900, 1760778364486050, 1628814450586050,
+  1494776112265800, 1368847461474675, 1240939242188100, 1121292326208600, 999764595095175, 887354285924925, 773176900900950, 669534671598975,
+  564263149065525, 471174849054000, 376623143892450, 295312184048700, 212722919852625, 147542242957200, 81336814670475, 40985609280525,
+  0, 0
+]
+def eLoList : List Nat := [
+  1000000000000, 1015747708586, 1031743407498, 1047991002015, 1064494458916, 1081257807447,
+  1098285140305, 1115580614639, 1133148453063, 1150992944687, 1169118446165, 1187529382758,
+  1206230249415, 1225225611871, 1244520107759, 1264118447746, 1284025416680, 1304245874759,
+  1324784758720, 1345647083040, 1366837941164, 1388362506746, 1410226034914, 1432433863553,
+  1454991414605, 1477904195398, 1501177799986, 1524817910516, 1548830298618, 1573220826810,
+  1597995449933, 1623160216601, 1648721270681, 1674684852792, 1701057301828, 1727845056506,
+  1755054656938, 1782692746229, 1810766072096, 1839281488518, 1868245957408, 1897666550313,
+  1927550450142, 1957904952916, 1988737469554, 2020055527679, 2051866773457, 2084178973464,
+  2117000016580, 2150337915919, 2184200810781, 2218596968643, 2253534787176, 2289022796294,
+  2325069660238, 2361684179691, 2398875293926, 2436652082990, 2475023769920, 2513999722993,
+  2553589458017, 2593802640651, 2634649088767, 2676138774845, 2718281828408, 2761088538498,
+  2804569356184, 2848734897116, 2893595944116, 2939163449811, 2985448539307, 3032462512904,
+  3080216848857, 3128723206176, 3177993427475, 3228039541861, 3278873767872, 3330508516460,
+  3382956394022, 3436230205476, 3490342957388, 3545307861148, 3601138336195, 3657848013293,
+  3715450737860, 3773960573348, 3833391804674, 3893758941712, 3955076722832, 4017360118501,
+  4080624334934, 4144884817812, 4210157256048, 4276457585620, 4343801993461, 4412206921412,
+  4481689070234, 4552265403688, 4623953152674, 4696769819440, 4770733181855, 4845861297747,
+  4922172509315, 4999685447605, 5078419037058, 5158392500134, 5239625362001, 5322137455305,
+  5405948925009, 5491080233314, 5577552164654, 5665385830770, 5754602675864, 5845224481835,
+  5937273373598, 6030771824484, 6125742661728, 6222209072041, 6320194607272, 6419723190158,
+  6520819120163, 6623507079413, 6727812138721, 6833759763707, 6941375821017, 7050686584637,
+  7161718742307, 7274499402040, 7389056098737, 7505416800910, 7623609917512, 7743664304871,
+  7865609273737, 7989474596436, 8115290514141, 8243087744253, 8372897487903, 8504751437568,
+  8638681784809, 8774721228129, 8912902980958, 9053260779763, 9195828892281, 9340642125889,
+  9487735836100, 9637145935194, 9788908900988, 9943061785742, 10099642225203, 10258688447795,
+  10420239283952, 10584334175599, 10751013185780, 10920317008441, 11092286978364, 11266965081259,
+  11444393964015, 11624616945111, 11807678025194, 11993621897820, 12182493960365, 12374340325111,
+  12569207830503, 12767144052583, 12968197316607, 13172416708843, 13379852088556, 13590554100179,
+  13804574185680, 14021964597119, 14242778409407, 14467069533263, 14694892728376, 14926303616775,
+  15161358696408, 15400115354937, 15642631883747, 15888967492181, 16139182321991, 16393337462025,
+  16651494963140, 16913717853352, 17180070153223, 17450616891494, 17725424120959, 18004558934591,
+  18288089481924, 18576084985692, 18868615758728, 19165753221130, 19467569917700, 19774139535654,
+  20085536922613, 20401838104877, 20723120305985, 21049461965570, 21380942758510, 21717643614379,
+  22059646737207, 22407035625549, 22759895092871, 23118311288257, 23482371717440, 23852165264170,
+  24227782211911, 24609314265885, 24996854575462, 25390497756900, 25790339916446, 26196478673801,
+  26609013185953, 27028044171384, 27453673934663, 27886006391419, 28325147093717, 28771203255823,
+  29224283780383, 29684499285011, 30151962129293, 30626786442221, 31109088150059, 31598985004643,
+  32096596612131, 32602044462203, 33115451957723, 33636944444869, 34166649243733, 34704695679406,
+  35251215113554, 35806340976488, 36370208799741, 36942956249156, 37524723158498, 38115651563594,
+  38715885737009, 39325572223270, 39944859874646, 40573899887487, 41212845839140, 41861853725442,
+  42521081998808, 43190691606915, 43870846031998, 44561711330761, 45263456174921, 45976251892389,
+  46700272509098, 47435694791490, 48182698289673, 48941465381258, 49712181315887, 50495034260458,
+  51290215345066, 52097918709668, 52918341551480, 53751684173123, 54598150031524
+]
+def eHiList : List Nat := [
+  1000000000000, 1015747708587, 1031743407500, 1047991002018, 1064494458920, 1081257807452,
+  1098285140311, 1115580614646, 1133148453071, 1150992944696, 1169118446175, 1187529382769,
+  1206230249427, 1225225611884, 1244520107773, 1264118447761, 1284025416696, 1304245874777,
+  1324784758739, 1345647083060, 1366837941185, 1388362506769, 1410226034939, 1432433863579,
+  1454991414633, 1477904195427, 1501177800016, 1524817910548, 1548830298652, 1573220826846,
+  1597995449970, 1623160216639, 1648721270721, 1674684852833, 1701057301870, 1727845056550,
+  1755054656984, 1782692746276, 1810766072144, 1839281488567, 1868245957458, 1897666550365,
+  1927550450195, 1957904952971, 1988737469611, 2020055527738, 2051866773518, 2084178973527,
+  2117000016645, 2150337915986, 2184200810850, 2218596968715, 2253534787250, 2289022796370,
+  2325069660316, 2361684179771, 2398875294008, 2436652083074, 2475023770006, 2513999723082,
+  2553589458109, 2593802640746, 2634649088864, 2676138774944, 2718281828510, 2761088538602,
+  2804569356290, 2848734897225, 2893595944228, 2939163449926, 2985448539425, 3032462513025,
+  3080216848981, 3128723206303, 3177993427605, 3228039541994, 3278873768008, 3330508516600,
+  3382956394165, 3436230205622, 3490342957537, 3545307861300, 3601138336350, 3657848013452,
+  3715450738023, 3773960573514, 3833391804844, 3893758941886, 3955076723010, 4017360118682,
+  4080624335119, 4144884818001, 4210157256241, 4276457585817, 4343801993662, 4412206921617,
+  4481689070443, 4552265403901, 4623953152891, 4696769819662, 4770733182081, 4845861297978,
+  4922172509551, 4999685447845, 5078419037303, 5158392500384, 5239625362256, 5322137455565,
+  5405948925274, 5491080233584, 5577552164929, 5665385831050, 5754602676149, 5845224482126,
+  5937273373895, 6030771824787, 6125742662037, 6222209072356, 6320194607593, 6419723190485,
+  6520819120496, 6623507079753, 6727812139067, 6833759764059, 6941375821375, 7050686585001,
+  7161718742678, 7274499402418, 7389056099122, 7505416801302, 7623609917911, 7743664305277,
+  7865609274150, 7989474596857, 8115290514570, 8243087744690, 8372897488348, 8504751438021,
+  8638681785270, 8774721228598, 8912902981436, 9053260780250, 9195828892777, 9340642126394,
+  9487735836613, 9637145935716, 9788908901520, 9943061786283, 10099642225753, 10258688448354,
+  10420239284521, 10584334176178, 10751013186369, 10920317009040, 11092286978973, 11266965081878,
+  11444393964644, 11624616945751, 11807678025845, 11993621898482, 12182493961039, 12374340325797,
+  12569207831201, 12767144053293, 12968197317329, 13172416709577, 13379852089302, 13590554100938,
+  13804574186452, 14021964597904, 14242778410205, 14467069534074, 14694892729200, 14926303617613,
+  15161358697260, 15400115355803, 15642631884628, 15888967493076, 16139182322901, 16393337462950,
+  16651494964080, 16913717854308, 17180070154196, 17450616892484, 17725424121965, 18004558935614,
+  18288089482964, 18576084986749, 18868615759802, 19165753222222, 19467569918810, 19774139536783,
+  20085536923761, 20401838106044, 20723120307171, 21049461966776, 21380942759736, 21717643615625,
+  22059646738474, 22407035626837, 22759895094180, 23118311289587, 23482371718792, 23852165265544,
+  24227782213308, 24609314267305, 24996854576905, 25390497758366, 25790339917936, 26196478675316,
+  26609013187493, 27028044172949, 27453673936253, 27886006393036, 28325147095360, 28771203257493,
+  29224283782081, 29684499286736, 30151962131046, 30626786444003, 31109088151870, 31598985006484,
+  32096596614002, 32602044464104, 33115451959655, 33636944446833, 34166649245729, 34704695681435,
+  35251215115616, 35806340978584, 36370208801871, 36942956251320, 37524723160697, 38115651565828,
+  38715885739279, 39325572225577, 39944859876991, 40573899889870, 41212845841562, 41861853727903,
+  42521082001309, 43190691609457, 43870846034581, 44561711333385, 45263456177588, 45976251895099,
+  46700272511852, 47435694794288, 48182698292516, 48941465384147, 49712181318822, 50495034263440,
+  51290215348096, 52097918712747, 52918341554609, 53751684176302, 54598150034754
+]
+def eInvLoList : List Nat := [
+  1000000000000, 984496437005, 969233234475, 954206665967, 939413062811, 924848813213,
+  910510361376, 896394206631, 882496902580, 868815056258, 855345327302, 842084427138,
+  829029118175, 816176213017, 803522573683, 791065110844, 778800783065, 766726596064,
+  754839601982, 743136898661, 731615628939, 720272979947, 709106182429, 698112510059,
+  687289278781, 676633846151, 666143610692, 655816011260, 645648526416, 635638673814,
+  625784009592, 616082127778, 606530659700, 597127273409, 587869673109, 578755598599,
+  569782824717, 560949160800, 552252450148, 543690569498, 535261428504, 526962969228,
+  518793165638, 510750023113, 502831577955, 495035896910, 487361076697, 479805243543,
+  472366552724, 465043188117, 457833361754, 450735313389, 443747310063, 436867645687,
+  430094640621, 423426641266, 416862019659, 410399173077, 404036523644, 397772517947,
+  391605626657, 385534344155, 379557188163, 373672699386, 367879441151, 362175999060,
+  356560980643, 351033015018, 345590752556, 340232864553, 334958042904, 329764999785,
+  324652467337, 319619197358, 314663960997, 309785548455, 304982768689, 300254449122,
+  295599435355, 291016590887, 286504796837, 282062951670, 277689970930, 273384786972,
+  269146348705, 264973621333, 260865586102, 256821240054, 252839595780, 248919681179,
+  245060539221, 241261227713, 237520819070, 233838400089, 230213071722, 226643948862,
+  223130160123, 219670847629, 216265166804, 212912286166, 209611387125, 206361663780,
+  203162322725, 200012582856, 196911675177, 193858842616, 190853339837, 187894433060,
+  184981399880, 182113529094, 179290120523, 176510484845, 173773943423, 171079828144,
+  168427481251, 165816255185, 163245512427, 160714625341, 158222976022, 155769956146,
+  153354966818, 150977418429, 148636730511, 146332331596, 144063659074, 141830159060,
+  139631286254, 137466503811, 135335283209, 133237104120, 131171454283, 129137829378,
+  127135732905, 125164676061, 123224177620, 121313763819, 119432968239, 117581331692,
+  115758402109, 113963734429, 112196890493, 110457438933, 108744955070, 107059020808,
+  105399224534, 103765161016, 102156431305, 100572642636, 99013408335, 97478347721,
+  95967086016, 94479254252, 93014489182, 91572433189, 90152734202, 88755045608,
+  87379026167, 86024339930, 84690656156, 83377649233, 82084998595, 80812388648,
+  79559508689, 78326052834, 77111719939, 75916213531, 74739241732, 73580517189,
+  72439757005, 71316682668, 70211019985, 69122499013, 68050853995, 66995823293,
+  65957149326, 64934578506, 63927861177, 62936751554, 61961007661, 61000391275,
+  60054667866, 59123606539, 58206979980, 57304564399, 56416139474, 55541488301,
+  54680397338, 53832656353, 52998058374, 52176399637, 51367479538, 50571100583,
+  49787068339, 49015191388, 48255281280, 47507152486, 46770622354, 46045511064,
+  45331641582, 44628839621, 43936933594, 43255754576, 42585136260, 41924914917,
+  41274929357, 40635020889, 40005033282, 39384812728, 38774207802, 38173069428,
+  37581250841, 36998607551, 36424997308, 35860280067, 35304317955, 34756975237,
+  34218118281, 33687615528, 33165337458, 32651156559, 32144947296, 31646586080,
+  31155951239, 30672922986, 30197383392, 29729216356, 29268307577, 28814544526,
+  28367816419, 27928014190, 27495030462, 27068759525, 26649097306, 26235941347,
+  25829190777, 25428746290, 25034510120, 24646386015, 24264279216, 23888096434,
+  23517745826, 23153136972, 22794180854, 22440789835, 22092877636, 21750359315,
+  21413151249, 21081171109, 20754337844, 20432571659, 20115793997, 19803927517,
+  19496896079, 19194624722, 18897039648, 18604068203, 18315638859
+]
+def eInvHiList : List Nat := [
+  1000000000000, 984496437006, 969233234477, 954206665970, 939413062815, 924848813218,
+  910510361382, 896394206638, 882496902588, 868815056267, 855345327312, 842084427148,
+  829029118185, 816176213027, 803522573694, 791065110856, 778800783078, 766726596078,
+  754839601997, 743136898677, 731615628955, 720272979964, 709106182446, 698112510077,
+  687289278800, 676633846171, 666143610713, 655816011281, 645648526438, 635638673837,
+  625784009616, 616082127802, 606530659724, 597127273433, 587869673134, 578755598624,
+  569782824743, 560949160827, 552252450176, 543690569526, 535261428532, 526962969257,
+  518793165668, 510750023143, 502831577985, 495035896941, 487361076729, 479805243575,
+  472366552757, 465043188150, 457833361788, 450735313423, 443747310098, 436867645723,
+  430094640658, 423426641303, 416862019696, 410399173114, 404036523681, 397772517984,
+  391605626694, 385534344192, 379557188201, 373672699424, 367879441190, 362175999100,
+  356560980683, 351033015058, 345590752596, 340232864593, 334958042944, 329764999825,
+  324652467377, 319619197398, 314663961037, 309785548495, 304982768730, 300254449163,
+  295599435396, 291016590929, 286504796880, 282062951714, 277689970974, 273384787017,
+  269146348750, 264973621378, 260865586148, 256821240101, 252839595827, 248919681226,
+  245060539268, 241261227760, 237520819118, 233838400137, 230213071770, 226643948910,
+  223130160171, 219670847677, 216265166852, 212912286215, 209611387174, 206361663829,
+  203162322775, 200012582906, 196911675228, 193858842667, 190853339888, 187894433111,
+  184981399931, 182113529145, 179290120574, 176510484896, 173773943475, 171079828196,
+  168427481303, 165816255237, 163245512479, 160714625393, 158222976075, 155769956199,
+  153354966871, 150977418482, 148636730564, 146332331649, 144063659128, 141830159114,
+  139631286308, 137466503865, 135335283263, 133237104174, 131171454337, 129137829432,
+  127135732959, 125164676115, 123224177675, 121313763874, 119432968294, 117581331747,
+  115758402164, 113963734484, 112196890548, 110457438988, 108744955125, 107059020863,
+  105399224589, 103765161072, 102156431361, 100572642693, 99013408392, 97478347778,
+  95967086073, 94479254309, 93014489239, 91572433246, 90152734259, 88755045665,
+  87379026224, 86024339987, 84690656213, 83377649290, 82084998652, 80812388705,
+  79559508746, 78326052891, 77111719996, 75916213588, 74739241789, 73580517246,
+  72439757062, 71316682726, 70211020043, 69122499071, 68050854053, 66995823351,
+  65957149384, 64934578564, 63927861235, 62936751612, 61961007719, 61000391333,
+  60054667924, 59123606597, 58206980038, 57304564457, 56416139533, 55541488360,
+  54680397397, 53832656412, 52998058433, 52176399696, 51367479597, 50571100642,
+  49787068398, 49015191447, 48255281339, 47507152545, 46770622413, 46045511123,
+  45331641641, 44628839680, 43936933653, 43255754635, 42585136319, 41924914976,
+  41274929416, 40635020948, 40005033341, 39384812787, 38774207861, 38173069487,
+  37581250900, 36998607610, 36424997367, 35860280126, 35304318015, 34756975297,
+  34218118341, 33687615588, 33165337518, 32651156619, 32144947356, 31646586140,
+  31155951299, 30672923046, 30197383452, 29729216416, 29268307637, 28814544586,
+  28367816479, 27928014250, 27495030522, 27068759585, 26649097366, 26235941407,
+  25829190837, 25428746350, 25034510180, 24646386075, 24264279276, 23888096494,
+  23517745886, 23153137032, 22794180914, 22440789895, 22092877696, 21750359375,
+  21413151309, 21081171169, 20754337904, 20432571719, 20115794057, 19803927577,
+  19496896139, 19194624782, 18897039708, 18604068263, 18315638919
+]
+def sqLoList : List Nat := [
+  1015747708586, 1031743407497, 1064494458913, 1133148453056,
+  1284025416663, 1648721270636, 2718281828247, 7389056097777,
+  54598150016095, 2980957985180014, 8886110509408488566
+]
+def sqHiList : List Nat := [
+  1015747708587, 1031743407500, 1064494458920, 1133148453072,
+  1284025416700, 1648721270732, 2718281828565, 7389056099507,
+  54598150041662, 2980957987971837, 8886110526053102705
+]
+def sqnLoList : List Nat := [
+  984496437005, 969233234475, 939413062810, 882496902578,
+  778800783059, 606530659693, 367879441147, 135335283218,
+  18315638883, 335462627, 112535
+]
+def sqnHiList : List Nat := [
+  984496437006, 969233234478, 939413062817, 882496902592,
+  778800783085, 606530659734, 367879441198, 135335283257,
+  18315638895, 335462629, 112536
+]
+
+def addList : List Int → List Int → List Int
+  | [], _ => []
+  | _, [] => []
+  | x :: xs, y :: ys => (x + y) :: addList xs ys
+
+def wPad (w : List Int) : List Int :=
+  let tail := w.drop 1
+  let mid := match w with | w0 :: _ => 2 * w0 | [] => 0
+  tail.reverse ++ [mid] ++ tail ++ List.replicate 512 0
+
+def tentStencil (k : Nat) (c : Int) (wp : List Int) : List Int :=
+  let a := (wp.drop (257 - 2 * k)).take 512
+  let b := (wp.drop 257).take 512
+  let d := (wp.drop (257 + 2 * k)).take 512
+  let comb := addList a (addList (b.map (fun x => -2 * x)) d)
+  comb.map (fun x => c * x)
+
+def stencil9 (wp : List Int) : List Int :=
+  let zero512 : List Int := List.replicate 512 0
+  (List.zip ksTentList cIntList).foldl
+    (fun acc p => addList acc (tentStencil p.1 p.2 wp)) zero512
+
+def checkD2 : List Int → List Int → Bool
+  | v0 :: v1 :: v2 :: vs, r :: rs =>
+    (v0 - 2 * v1 + v2 == r) && checkD2 (v1 :: v2 :: vs) rs
+  | [_, _], [] => true
+  | _, _ => false
+
+def checkV1Ge (m1n m1d denKDw : Int) : List Int → Bool
+  | [] => true
+  | v :: vs => decide (m1n * denKDw ≤ v * m1d) && checkV1Ge m1n m1d denKDw vs
+
+def checkV2Ge (denKDw D12_i : Int) : List Int → List Nat → List Nat → Bool
+  | [], [], [] => true
+  | v :: vs, eh :: ehs, eih :: eihs =>
+    decide ((((eh + eih : Nat) : Int)) * denKDw ≤ v * (2 * D12_i)) &&
+      checkV2Ge denKDw D12_i vs ehs eihs
+  | _, _, _ => false
+
+def dotOverlap : List Int → List Int → Int
+  | [], _ => 0
+  | _, [] => 0
+  | x :: xs, y :: ys => x * y + dotOverlap xs ys
+
+def checkMulHi (r D : Nat) : List Nat → Bool
+  | [] => true
+  | [_] => true
+  | a :: b :: rest => decide (a * r ≤ b * D) && checkMulHi r D (b :: rest)
+
+def checkMulLo (r D : Nat) : List Nat → Bool
+  | [] => true
+  | [_] => true
+  | a :: b :: rest => decide (b * D ≤ a * r) && checkMulLo r D (b :: rest)
+
+def checkSqHi (D : Nat) : List Nat → Bool
+  | [] => true
+  | [_] => true
+  | a :: b :: rest => decide (a * a ≤ b * D) && checkSqHi D (b :: rest)
+
+def checkSqLo (D : Nat) : List Nat → Bool
+  | [] => true
+  | [_] => true
+  | a :: b :: rest => decide (b * D ≤ a * a) && checkSqLo D (b :: rest)
+
+theorem w1List_len : w1List.length = 257 := by decide +kernel
+theorem w2List_len : w2List.length = 257 := by decide +kernel
+theorem V1Cert_tail : V1Cert.drop 512 = [0, 0] := by decide +kernel
+theorem V2Cert_tail : V2Cert.drop 512 = [0, 0] := by decide +kernel
+
+theorem V1Cert_d2_ok : checkD2 V1Cert (stencil9 (wPad w1List)) = true := by decide +kernel
+theorem V2Cert_d2_ok : checkD2 V2Cert (stencil9 (wPad w2List)) = true := by decide +kernel
+
+theorem V1Cert_ge_m1 : checkV1Ge m1_num m1_den (denK * D_w) (V1Cert.take 257) = true := by
   decide +kernel
 
-lemma zip_sum_eq : ∀ (as : List ℤ) (es : List ℕ), as.length = es.length →
-    ∑ k ∈ Finset.range as.length,
-      (((as.getD k 0 : ℤ) : ℝ) / (D_a : ℝ)) ^ 2 / (((es.getD k 0 : ℕ) : ℝ) / (D_ell : ℝ)) =
-    (((as.zip es).map (fun p => ((p.1 : ℚ) / D_a) ^ 2 / ((p.2 : ℚ) / D_ell))).sum : ℝ)
-  | [], [], _ => by simp
-  | a :: as, e :: es, h => by
-    simp only [List.length_cons, Nat.add_right_cancel_iff] at h
-    simp only [List.length_cons, Finset.sum_range_succ', List.getD_cons_zero,
-      List.getD_cons_succ, List.zip_cons_cons, List.map_cons, List.sum_cons, Rat.cast_add]
-    rw [zip_sum_eq as es h]
-    push_cast
+theorem V2Cert_ge_cosh :
+    checkV2Ge (denK * D_w) D12 (V2Cert.take 257) eHiList eInvHiList = true := by
+  decide +kernel
+
+theorem eHi_steps_ok : checkMulHi r_hi_num D15_nat eHiList = true := by decide +kernel
+theorem eInvHi_steps_ok : checkMulHi rn_hi_num D15_nat eInvHiList = true := by decide +kernel
+theorem eLo_steps_ok : checkMulLo r_lo_num D15_nat eLoList = true := by decide +kernel
+theorem eInvLo_steps_ok : checkMulLo rn_lo_num D15_nat eInvLoList = true := by decide +kernel
+theorem sqHi_steps_ok : checkSqHi D12_nat sqHiList = true := by decide +kernel
+theorem sqLo_steps_ok : checkSqLo D12_nat sqLoList = true := by decide +kernel
+theorem sqnHi_steps_ok : checkSqHi D12_nat sqnHiList = true := by decide +kernel
+theorem sqnLo_steps_ok : checkSqLo D12_nat sqnLoList = true := by decide +kernel
+
+def Q11_int : Int := dotOverlap w1List (V1Cert.take 257)
+def Q12_int : Int := dotOverlap w1List (V2Cert.take 257)
+def Q22_int : Int := dotOverlap w2List (V2Cert.take 257)
+def D_Q_int : Int := denK * D_w * D_w
+def Delta_int : Int := Q11_int * Q22_int - Q12_int * Q12_int
+
+theorem cert_Delta_pos : 0 < Delta_int := by decide +kernel
+theorem cert_cQ22_lt : cCoshNum * Q22_int < cCoshDen * D_Q_int := by decide +kernel
+theorem cert_denom_pos : 0 < cCoshDen * Q11_int * D_Q_int - cCoshNum * Delta_int := by decide +kernel
+
+theorem cert_E_lo_ok :
+    E_lo_num * (cCoshDen * Q11_int * D_Q_int - cCoshNum * Delta_int) * (m1_den * m1_den) ≤
+      D12 * (cCoshDen * D_Q_int - cCoshNum * Q22_int) * D_Q_int * (m1_num * m1_num) := by
+  decide +kernel
+
+theorem cert_mu_lo_pos : 0 < mu_lo_num := by decide +kernel
+
+theorem cert_mu_lo_ok :
+    mu_lo_num * (16 * cCoshDen) ≤
+      16 * cCoshDen * D12 - cCoshNum * ((sqHiList.getD 9 0 : Int) - (sqnLoList.getD 9 0 : Int)) := by
+  decide +kernel
+
+theorem cert_mu_hi_ok :
+    16 * cCoshDen * D12 - cCoshNum * ((sqLoList.getD 9 0 : Int) - (sqnHiList.getD 9 0 : Int)) ≤
+      mu_hi_num * (16 * cCoshDen) := by
+  decide +kernel
+
+def cross_num_int : Int :=
+  (List.zip ksTentList cIntList).foldl
+    (fun acc p =>
+      let k := p.1
+      let ci := p.2
+      let s := (eLoList.getD (2 * k) 0 : Int) + (eInvLoList.getD (2 * k) 0 : Int) - 2 * D12
+      acc + 4 * ci * s) 0
+
+theorem cert_N_hi_ok :
+    K1_sq_num * (cCoshDen * cCoshDen * 64 * denK * D12) -
+      2 * cCoshNum * cross_num_int * (K1_sq_den * cCoshDen * 64) +
+      cCoshNum * cCoshNum * (32 * D12 + (sqHiList.getD 10 0 : Int) - (sqnLoList.getD 10 0 : Int)) *
+        (K1_sq_den * denK) ≤
+      N_hi_num * (K1_sq_den * cCoshDen * cCoshDen * 64 * denK) := by
+  decide +kernel
+
+theorem cert_K1_sq_eq :
+    (∑ i ∈ Finset.range 9, ∑ j ∈ Finset.range 9,
+      ((lamsIntList.getD i 0 : ℚ) / 10000) * ((lamsIntList.getD j 0 : ℚ) / 10000) *
+        (1 / (2 * (((max (ksTentList.getD i 1) (ksTentList.getD j 1) : ℕ) : ℚ) / 1024))) *
+        (1 - (((min (ksTentList.getD i 1) (ksTentList.getD j 1) : ℕ) : ℚ) / 1024) /
+          (3 * (((max (ksTentList.getD i 1) (ksTentList.getD j 1) : ℕ) : ℚ) / 1024)))) =
+      (K1_sq_num : ℚ) / (K1_sq_den : ℚ) := by
+  simp_rw [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add]
+  norm_num [ksTentList, lamsIntList, K1_sq_num, K1_sq_den]
+
+theorem cert_gap_lin : 131 * D12 + 100 * mu_hi_num < 100 * E_lo_num := by decide +kernel
+
+theorem cert_gap_sq :
+    3100 * (N_hi_num * D12 - mu_lo_num * mu_lo_num) <
+      (100 * E_lo_num - 131 * D12 - 100 * mu_hi_num) ^ 2 := by
+  decide +kernel
+
+
+
+
+lemma cosh_le_seg (a b x : ℝ) (ha : a ≤ x) (hx : x ≤ b) (hab : a < b) :
+    Real.cosh x ≤ ((b - x) / (b - a)) * Real.cosh a + ((x - a) / (b - a)) * Real.cosh b := by
+  have hba : b - a ≠ 0 := sub_ne_zero.mpr hab.ne'
+  have h1 : 0 ≤ (b - x) / (b - a) := by positivity
+  have h2 : 0 ≤ (x - a) / (b - a) := by positivity
+  have hsum : (b - x) / (b - a) + (x - a) / (b - a) = 1 := by field_simp; ring
+  have hx_eq : ((b - x) / (b - a)) • a + ((x - a) / (b - a)) • b = x := by
+    simp only [smul_eq_mul]; field_simp; ring
+  have hconv : ConvexOn ℝ Set.univ Real.cosh := by
+    have hsum_fn : Real.cosh = fun t => (1 / 2 : ℝ) • (Real.exp t + Real.exp (-t)) := by
+      ext t; simp [Real.cosh_eq, div_eq_mul_inv, mul_comm]
+    rw [hsum_fn]
+    refine (convexOn_exp.add (convexOn_exp.comp_linearMap (-LinearMap.id))).smul (by norm_num)
+  have hc := hconv.2 (Set.mem_univ a) (Set.mem_univ b) h1 h2 hsum
+  rw [hx_eq, smul_eq_mul, smul_eq_mul] at hc
+  exact hc
+
+lemma integral_cosh_alpha (a : ℝ) (ha : a ≠ 0) :
+    ∫ t in (-1 / 2 : ℝ)..(1 / 2), Real.cosh (a * t) = 2 * Real.sinh (a / 2) / a := by
+  have hd : ∀ x ∈ Set.uIcc (-1 / 2 : ℝ) (1 / 2),
+      HasDerivAt (fun t => Real.sinh (a * t) / a) (Real.cosh (a * x)) x := fun x _ => by
+    have h0 : HasDerivAt (fun t => a * t) a x := by simpa using (hasDerivAt_id x).const_mul a
+    exact (((Real.hasDerivAt_sinh (a * x)).comp x h0).div_const a).congr_deriv
+      (by field_simp)
+  have hcont : Continuous (fun t => Real.cosh (a * t)) :=
+    Real.continuous_cosh.comp (continuous_const.mul continuous_id)
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd (hcont.intervalIntegrable _ _)]
+  have hneg : a * (-1 / 2 : ℝ) = -(a / 2) := by ring
+  have hpos : a * (1 / 2 : ℝ) = a / 2 := by ring
+  rw [hpos, hneg, Real.sinh_neg]
+  ring
+
+lemma integral_cosh_sq_alpha (a : ℝ) (ha : a ≠ 0) :
+    ∫ t in (-1 / 2 : ℝ)..(1 / 2), Real.cosh (a * t) ^ 2 = 1 / 2 + Real.sinh a / (2 * a) := by
+  have heq : (fun t => Real.cosh (a * t) ^ 2) = fun t => (1 + Real.cosh (2 * a * t)) / 2 := by
+    ext t
+    have h := Real.cosh_two_mul (a * t)
+    have h2 : 2 * (a * t) = 2 * a * t := by ring
+    rw [h2] at h
+    have hsq := Real.cosh_sq (a * t)
+    linarith
+  rw [heq]
+  have hd : ∀ x ∈ Set.uIcc (-1 / 2 : ℝ) (1 / 2),
+      HasDerivAt (fun t => t / 2 + Real.sinh (2 * a * t) / (4 * a))
+        ((1 + Real.cosh (2 * a * x)) / 2) x := fun x _ => by
+    have h0 : HasDerivAt (fun t => 2 * a * t) (2 * a) x := by
+      simpa using (hasDerivAt_id x).const_mul (2 * a)
+    have h1 := ((Real.hasDerivAt_sinh (2 * a * x)).comp x h0).div_const (4 * a)
+    have h2 := (hasDerivAt_id x).div_const (2 : ℝ)
+    exact (h2.add h1).congr_deriv (by field_simp; ring)
+  have hcont : Continuous (fun t => (1 + Real.cosh (2 * a * t)) / 2) :=
+    (continuous_const.add (Real.continuous_cosh.comp (continuous_const.mul continuous_id))).div_const 2
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd (hcont.intervalIntegrable _ _)]
+  have hneg : 2 * a * (-1 / 2 : ℝ) = -a := by ring
+  have hpos : 2 * a * (1 / 2 : ℝ) = a := by ring
+  rw [hpos, hneg, Real.sinh_neg]
+  ring
+
+lemma integral_tent_cosh_alpha {b a : ℝ} (hb0 : 0 < b) (hb8 : b ≤ 1 / 8) (ha : a ≠ 0) :
+    ∫ t in (-1 / 2 : ℝ)..(1 / 2),
+      ((1 / (2 * b)) * max 0 (1 - |t| / (2 * b))) * Real.cosh (a * t) =
+      (Real.cosh (2 * a * b) - 1) / (2 * a ^ 2 * b ^ 2) := by
+  have hb2 : 2 * b ≤ 1 / 2 := by linarith
+  have hn2b : -1 / 2 ≤ -(2 * b) := by linarith
+  let f : ℝ → ℝ := fun t => ((1 / (2 * b)) * max 0 (1 - |t| / (2 * b))) * Real.cosh (a * t)
+  have hf_cont : Continuous f :=
+    (continuous_const.mul (continuous_const.max (continuous_const.sub (continuous_abs.div_const _)))).mul
+      (Real.continuous_cosh.comp (continuous_const.mul continuous_id))
+  have hf_ii : ∀ u v, IntervalIntegrable f MeasureTheory.volume u v :=
+    fun u v => hf_cont.intervalIntegrable u v
+  have hsplit1 := intervalIntegral.integral_add_adjacent_intervals (hf_ii (-1/2) (-(2*b))) (hf_ii (-(2*b)) (1/2))
+  have hsplit2 := intervalIntegral.integral_add_adjacent_intervals (hf_ii (-(2*b)) 0) (hf_ii 0 (1/2))
+  have hsplit3 := intervalIntegral.integral_add_adjacent_intervals (hf_ii 0 (2*b)) (hf_ii (2*b) (1/2))
+  have hzero1 : ∫ t in (-1 / 2 : ℝ)..(-(2 * b)), f t = 0 := by
+    rw [← intervalIntegral.integral_zero (μ := MeasureTheory.volume) (a := (-1 / 2 : ℝ)) (b := -(2 * b))]
+    apply intervalIntegral.integral_congr
+    intro t ht
+    rw [Set.uIcc_of_le hn2b] at ht
+    have hle : 1 - |t| / (2 * b) ≤ 0 := by
+      have : 2 * b ≤ -t := by linarith [ht.2]
+      have : 2 * b ≤ |t| := this.trans (neg_le_abs t)
+      have : 1 ≤ |t| / (2 * b) := (one_le_div (by positivity)).2 this
+      linarith
+    simp [f, max_eq_left hle]
+  have hzero2 : ∫ t in (2 * b)..(1 / 2 : ℝ), f t = 0 := by
+    rw [← intervalIntegral.integral_zero (μ := MeasureTheory.volume) (a := (2 * b : ℝ)) (b := 1 / 2)]
+    apply intervalIntegral.integral_congr
+    intro t ht
+    rw [Set.uIcc_of_le hb2] at ht
+    have hle : 1 - |t| / (2 * b) ≤ 0 := by
+      have : 2 * b ≤ t := ht.1
+      have : 2 * b ≤ |t| := this.trans (le_abs_self t)
+      have : 1 ≤ |t| / (2 * b) := (one_le_div (by positivity)).2 this
+      linarith
+    simp [f, max_eq_left hle]
+  have hright : ∫ t in (0 : ℝ)..(2 * b), f t =
+      (Real.cosh (2 * a * b) - 1) / (4 * a ^ 2 * b ^ 2) := by
+    have hcongr : ∫ t in (0 : ℝ)..(2 * b), f t =
+        ∫ t in (0 : ℝ)..(2 * b), (1 / (2 * b) - t / (4 * b ^ 2)) * Real.cosh (a * t) := by
+      apply intervalIntegral.integral_congr
+      intro t ht
+      rw [Set.uIcc_of_le (by positivity)] at ht
+      have ht0 : 0 ≤ t := ht.1
+      have htb : t ≤ 2 * b := ht.2
+      have h1 : 0 ≤ 1 - t / (2 * b) := by
+        have : t / (2 * b) ≤ 1 := (div_le_one (by positivity)).2 htb
+        linarith
+      dsimp [f]
+      rw [abs_of_nonneg ht0, max_eq_right h1]
+      field_simp; ring
+    rw [hcongr]
+    have hd : ∀ x ∈ Set.uIcc (0 : ℝ) (2 * b),
+        HasDerivAt (fun t => (1 / (2 * b) - t / (4 * b ^ 2)) * (Real.sinh (a * t) / a) +
+          Real.cosh (a * t) / (4 * a ^ 2 * b ^ 2))
+          ((1 / (2 * b) - x / (4 * b ^ 2)) * Real.cosh (a * x)) x := fun x _ => by
+      have hL : HasDerivAt (fun t => 1 / (2 * b) - t / (4 * b ^ 2)) (-(1 / (4 * b ^ 2))) x := by
+        exact ((hasDerivAt_const x (1 / (2 * b))).sub ((hasDerivAt_id x).div_const (4 * b ^ 2))).congr_deriv
+          (by ring)
+      have h0 : HasDerivAt (fun t => a * t) a x := by simpa using (hasDerivAt_id x).const_mul a
+      have hR : HasDerivAt (fun t => Real.sinh (a * t) / a) (Real.cosh (a * x)) x :=
+        (((Real.hasDerivAt_sinh (a * x)).comp x h0).div_const a).congr_deriv (by field_simp)
+      have hC : HasDerivAt (fun t => Real.cosh (a * t) / (4 * a ^ 2 * b ^ 2))
+          (Real.sinh (a * x) / (4 * a * b ^ 2)) x :=
+        (((Real.hasDerivAt_cosh (a * x)).comp x h0).div_const (4 * a ^ 2 * b ^ 2)).congr_deriv
+          (by field_simp)
+      exact ((hL.mul hR).add hC).congr_deriv (by field_simp; ring)
+    have hcont2 : Continuous (fun t => (1 / (2 * b) - t / (4 * b ^ 2)) * Real.cosh (a * t)) :=
+      (continuous_const.sub (continuous_id.div_const _)).mul
+        (Real.continuous_cosh.comp (continuous_const.mul continuous_id))
+    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd (hcont2.intervalIntegrable _ _)]
+    have hsub : 1 / (2 * b) - 2 * b / (4 * b ^ 2) = 0 := by field_simp; ring
+    rw [mul_zero, zero_div, Real.sinh_zero, Real.cosh_zero]
+    have hmul : a * (2 * b) = 2 * a * b := by ring
+    rw [hmul, hsub, zero_mul, zero_add]
+    field_simp; ring
+  have hleft : ∫ t in (-(2 * b))..(0 : ℝ), f t = ∫ t in (0 : ℝ)..(2 * b), f t := by
+    have hcn := intervalIntegral.integral_comp_neg f (a := -(2 * b)) (b := (0 : ℝ))
+    simp only [neg_neg, neg_zero] at hcn
+    have hfe : (fun t => f (-t)) = f := by
+      ext t; simp only [f, abs_neg, mul_neg, Real.cosh_neg]
+    rw [hfe] at hcn
+    exact hcn
+  change ∫ t in (-1 / 2 : ℝ)..(1 / 2), f t = (Real.cosh (2 * a * b) - 1) / (2 * a ^ 2 * b ^ 2)
+  rw [← hsplit1, hzero1, zero_add, ← hsplit2, hleft, ← hsplit3, hzero2, add_zero, hright]
+  ring
+
+
+
+lemma tent_affine_on_grid (k : ℕ) (hk : 1 ≤ k) (m : ℤ) (j : ℤ)
+    {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
+    let x0 : ℝ := ((j : ℝ) - (m : ℝ)) / 1024
+    let x1 : ℝ := (((j + 1 : ℤ) : ℝ) - (m : ℝ)) / 1024
+    let b : ℝ := (k : ℝ) / 1024
+    (1 / (2 * b)) * max 0 (1 - |((1 - t) * x0 + t * x1)| / (2 * b)) =
+      (1 - t) * ((1 / (2 * b)) * max 0 (1 - |x0| / (2 * b))) +
+        t * ((1 / (2 * b)) * max 0 (1 - |x1| / (2 * b))) := by
+  intro x0 x1 b
+  have hb : 0 < b := by dsimp [b]; positivity
+  have hpos_x : (1 - t) * x0 + t * x1 = ((j - m : ℤ) : ℝ) / 1024 + t / 1024 := by
+    dsimp [x0, x1]; push_cast; ring
+  have hx0_eq : x0 = ((j - m : ℤ) : ℝ) / 1024 := by dsimp [x0]; push_cast; ring
+  have hx1_eq : x1 = (((j - m : ℤ) : ℝ) + 1) / 1024 := by dsimp [x1]; push_cast; ring
+  set d : ℤ := j - m
+  rcases le_or_gt (2 * (k : ℤ)) d with h | h
+  · have hdR : (2 * k : ℝ) ≤ (d : ℝ) := by exact_mod_cast h
+    have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
+    have hx0_nn : 0 ≤ x0 := by rw [hx0_eq]; linarith
+    have hx1_nn : 0 ≤ x1 := by rw [hx1_eq]; linarith
+    have hxt_nn : 0 ≤ (1 - t) * x0 + t * x1 := add_nonneg (mul_nonneg (sub_nonneg.mpr ht1) hx0_nn) (mul_nonneg ht0 hx1_nn)
+    have ha0 : 2 * b ≤ |x0| := by rw [abs_of_nonneg hx0_nn, hx0_eq]; dsimp [b]; linarith
+    have ha1 : 2 * b ≤ |x1| := by rw [abs_of_nonneg hx1_nn, hx1_eq]; dsimp [b]; linarith
+    have hat : 2 * b ≤ |((1 - t) * x0 + t * x1)| := by rw [abs_of_nonneg hxt_nn, hpos_x]; dsimp [b]; linarith
+    have hle : ∀ y, 2 * b ≤ |y| → max 0 (1 - |y| / (2 * b)) = 0 := fun y hy =>
+      max_eq_left (by have := (one_le_div (by positivity)).2 hy; linarith)
+    rw [hle _ hat, hle _ ha0, hle _ ha1]; ring
+  · rcases le_or_gt 0 d with h0 | h0
+    · have hd0 : (0 : ℝ) ≤ d := by exact_mod_cast h0
+      have hd1 : (d : ℝ) + 1 ≤ 2 * k := by exact_mod_cast (by omega : d + 1 ≤ 2 * (k : ℤ))
+      have ha0 : |x0| = x0 := abs_of_nonneg (by rw [hx0_eq]; positivity)
+      have ha1 : |x1| = x1 := abs_of_nonneg (by rw [hx1_eq]; positivity)
+      have hat : |((1 - t) * x0 + t * x1)| = (1 - t) * x0 + t * x1 :=
+        abs_of_nonneg (by rw [hpos_x]; positivity)
+      have hm0 : 0 ≤ 1 - x0 / (2 * b) := by
+        rw [sub_nonneg, div_le_one (by positivity), hx0_eq]; dsimp [b]; linarith
+      have hm1 : 0 ≤ 1 - x1 / (2 * b) := by
+        rw [sub_nonneg, div_le_one (by positivity), hx1_eq]; dsimp [b]; linarith
+      have hmt : 0 ≤ 1 - ((1 - t) * x0 + t * x1) / (2 * b) := by
+        have hlin : 1 - ((1 - t) * x0 + t * x1) / (2 * b) =
+            (1 - t) * (1 - x0 / (2 * b)) + t * (1 - x1 / (2 * b)) := by ring
+        rw [hlin]
+        exact add_nonneg (mul_nonneg (sub_nonneg.mpr ht1) hm0) (mul_nonneg ht0 hm1)
+      rw [hat, ha0, ha1, max_eq_right hmt, max_eq_right hm0, max_eq_right hm1]; ring
+    · rcases le_or_gt (-2 * (k : ℤ)) d with h2 | h2
+      · have hd0 : (d : ℝ) ≤ 0 := by exact_mod_cast h0.le
+        have hd1 : (d : ℝ) + 1 ≤ 0 := by exact_mod_cast (by omega : d + 1 ≤ 0)
+        have hdk0 : -(2 * (k : ℝ)) ≤ d := by exact_mod_cast h2
+        have hdk1 : -(2 * (k : ℝ)) ≤ d + 1 := by exact_mod_cast (by omega : -2 * (k : ℤ) ≤ d + 1)
+        have hx0_neg : x0 ≤ 0 := by rw [hx0_eq]; linarith
+        have hx1_neg : x1 ≤ 0 := by rw [hx1_eq]; linarith
+        have ha0 : |x0| = -x0 := abs_of_nonpos hx0_neg
+        have ha1 : |x1| = -x1 := abs_of_nonpos hx1_neg
+        have hat : |((1 - t) * x0 + t * x1)| = -((1 - t) * x0 + t * x1) :=
+          abs_of_nonpos (add_nonpos (mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr ht1) hx0_neg)
+            (mul_nonpos_of_nonneg_of_nonpos ht0 hx1_neg))
+        have hm0 : 0 ≤ 1 - (-x0) / (2 * b) := by
+          rw [sub_nonneg, div_le_one (by positivity), hx0_eq]; dsimp [b]; linarith
+        have hm1 : 0 ≤ 1 - (-x1) / (2 * b) := by
+          rw [sub_nonneg, div_le_one (by positivity), hx1_eq]; dsimp [b]; linarith
+        have hmt : 0 ≤ 1 - (-((1 - t) * x0 + t * x1)) / (2 * b) := by
+          have hlin : 1 - (-((1 - t) * x0 + t * x1)) / (2 * b) =
+              (1 - t) * (1 - (-x0) / (2 * b)) + t * (1 - (-x1) / (2 * b)) := by ring
+          rw [hlin]
+          exact add_nonneg (mul_nonneg (sub_nonneg.mpr ht1) hm0) (mul_nonneg ht0 hm1)
+        rw [hat, ha0, ha1, max_eq_right hmt, max_eq_right hm0, max_eq_right hm1]; ring
+      · have hdk0 : (d : ℝ) ≤ -(2 * (k : ℝ)) := by exact_mod_cast (by omega : d ≤ -2 * (k : ℤ))
+        have hdk1 : (d : ℝ) + 1 ≤ -(2 * (k : ℝ)) := by exact_mod_cast (by omega : d + 1 ≤ -2 * (k : ℤ))
+        have hx0_le : x0 ≤ -(2 * b) := by rw [hx0_eq]; dsimp [b]; linarith
+        have hx1_le : x1 ≤ -(2 * b) := by rw [hx1_eq]; dsimp [b]; linarith
+        have hxt_le : (1 - t) * x0 + t * x1 ≤ -(2 * b) := by nlinarith
+        have ha0 : 2 * b ≤ |x0| := (by linarith : 2 * b ≤ -x0).trans (neg_le_abs _)
+        have ha1 : 2 * b ≤ |x1| := (by linarith : 2 * b ≤ -x1).trans (neg_le_abs _)
+        have hat : 2 * b ≤ |((1 - t) * x0 + t * x1)| :=
+          (by linarith : 2 * b ≤ -((1 - t) * x0 + t * x1)).trans (neg_le_abs _)
+        have hle : ∀ y, 2 * b ≤ |y| → max 0 (1 - |y| / (2 * b)) = 0 := fun y hy =>
+          max_eq_left (by have := (one_le_div (by positivity)).2 hy; linarith)
+        rw [hle _ hat, hle _ ha0, hle _ ha1]; ring
+
+
+lemma exp_bracket_of_taylor {x lo hi : ℝ} (hx : |x| ≤ 1)
+    (hlo : lo ≤ ∑ m ∈ Finset.range 10, x ^ m / (m.factorial : ℝ) - |x| ^ 10 * (11 / ((Nat.factorial 10 * 10 : ℕ) : ℝ)))
+    (hhi : ∑ m ∈ Finset.range 10, x ^ m / (m.factorial : ℝ) + |x| ^ 10 * (11 / ((Nat.factorial 10 * 10 : ℕ) : ℝ)) ≤ hi) :
+    lo ≤ Real.exp x ∧ Real.exp x ≤ hi := by
+  have hb := Real.exp_bound hx (n := 10) (by norm_num)
+  have hcast : ((Nat.succ 10 : ℕ) : ℝ) / ((Nat.factorial 10 : ℝ) * ((10 : ℕ) : ℝ)) =
+      11 / ((Nat.factorial 10 * 10 : ℕ) : ℝ) := by
+    push_cast; norm_num
+  rw [hcast] at hb
+  have ha := abs_le.mp hb
+  exact ⟨by linarith, by linarith⟩
+
+lemma checkMulHi_sound (r D_r D_l : ℕ) (hDr : 0 < (D_r : ℝ)) (hDl : 0 < (D_l : ℝ))
+    (val : ℝ) (hval : val ≤ (r : ℝ) / D_r) (hval0 : 0 ≤ val) :
+    ∀ (l : List ℕ) (j : ℕ) (f0 : ℝ), j < l.length →
+      0 ≤ f0 → f0 ≤ (l.getD 0 0 : ℝ) / D_l →
+      checkMulHi r D_r l = true →
+      f0 * val ^ j ≤ (l.getD j 0 : ℝ) / D_l
+  | [], _, _, hj, _, _, _ => by simp at hj
+  | _ :: [], 0, f0, _, _, hf0, _ => by simpa [pow_zero, mul_one] using hf0
+  | _ :: [], j + 1, _, hj, _, _, _ => by simp at hj
+  | _ :: _ :: _, 0, f0, _, _, hf0, _ => by simpa [pow_zero, mul_one] using hf0
+  | a :: b :: rest, j + 1, f0, hj, hf0_nonneg, hf0, hchk => by
+    simp only [checkMulHi, Bool.and_eq_true, decide_eq_true_eq] at hchk
+    have hab : (a : ℝ) * (r : ℝ) ≤ (b : ℝ) * (D_r : ℝ) := by exact_mod_cast hchk.1
+    have hstep : f0 * val ≤ (b : ℝ) / D_l := by
+      have h1 : f0 * val ≤ ((a : ℝ) / D_l) * ((r : ℝ) / D_r) :=
+        mul_le_mul hf0 hval hval0 (by positivity)
+      have h2 : ((a : ℝ) / D_l) * ((r : ℝ) / D_r) ≤ (b : ℝ) / D_l := by
+        rw [div_mul_div_comm, div_le_div_iff₀ (mul_pos hDl hDr) hDl]
+        nlinarith
+      exact h1.trans h2
+    have hj' : j < (b :: rest).length := by simpa using Nat.lt_of_succ_lt_succ hj
+    have hrec := checkMulHi_sound r D_r D_l hDr hDl val hval hval0 (b :: rest) j (f0 * val) hj'
+      (mul_nonneg hf0_nonneg hval0) (by simpa using hstep) hchk.2
+    simpa [pow_succ', mul_assoc] using hrec
+
+lemma checkMulLo_sound (r D_r D_l : ℕ) (hDr : 0 < (D_r : ℝ)) (hDl : 0 < (D_l : ℝ))
+    (val : ℝ) (hval : (r : ℝ) / D_r ≤ val) :
+    ∀ (l : List ℕ) (j : ℕ) (f0 : ℝ), j < l.length →
+      (l.getD 0 0 : ℝ) / D_l ≤ f0 →
+      checkMulLo r D_r l = true →
+      (l.getD j 0 : ℝ) / D_l ≤ f0 * val ^ j
+  | [], _, _, hj, _, _ => by simp at hj
+  | _ :: [], 0, f0, _, hf0, _ => by simpa [pow_zero, mul_one] using hf0
+  | _ :: [], j + 1, _, hj, _, _ => by simp at hj
+  | _ :: _ :: _, 0, f0, _, hf0, _ => by simpa [pow_zero, mul_one] using hf0
+  | a :: b :: rest, j + 1, f0, hj, hf0, hchk => by
+    simp only [checkMulLo, Bool.and_eq_true, decide_eq_true_eq] at hchk
+    have hab : (b : ℝ) * (D_r : ℝ) ≤ (a : ℝ) * (r : ℝ) := by exact_mod_cast hchk.1
+    have hval0 : 0 ≤ (r : ℝ) / D_r := by positivity
+    have ha0 : 0 ≤ (a : ℝ) / D_l := by positivity
+    have hstep : (b : ℝ) / D_l ≤ f0 * val := by
+      have h1 : (b : ℝ) / D_l ≤ ((a : ℝ) / D_l) * ((r : ℝ) / D_r) := by
+        rw [div_mul_div_comm, div_le_div_iff₀ hDl (mul_pos hDl hDr)]
+        nlinarith
+      have h2 : ((a : ℝ) / D_l) * ((r : ℝ) / D_r) ≤ f0 * val :=
+        mul_le_mul hf0 hval hval0 (ha0.trans hf0)
+      exact h1.trans h2
+    have hj' : j < (b :: rest).length := by simpa using Nat.lt_of_succ_lt_succ hj
+    have hrec := checkMulLo_sound r D_r D_l hDr hDl val hval (b :: rest) j (f0 * val) hj'
+      (by simpa using hstep) hchk.2
+    simpa [pow_succ', mul_assoc] using hrec
+
+lemma checkSqHi_sound (D : ℕ) (hD : 0 < (D : ℝ)) :
+    ∀ (l : List ℕ) (k : ℕ) (f0 : ℝ), k < l.length →
+      0 ≤ f0 → f0 ≤ (l.getD 0 0 : ℝ) / D →
+      checkSqHi D l = true →
+      f0 ^ (2 ^ k) ≤ (l.getD k 0 : ℝ) / D
+  | [], _, _, hk, _, _, _ => by simp at hk
+  | _ :: [], 0, f0, _, _, hf0, _ => by simpa [pow_zero, pow_one] using hf0
+  | _ :: [], k + 1, _, hk, _, _, _ => by simp at hk
+  | _ :: _ :: _, 0, f0, _, _, hf0, _ => by simpa [pow_zero, pow_one] using hf0
+  | a :: b :: rest, k + 1, f0, hk, hf0_nonneg, hf0, hchk => by
+    simp only [checkSqHi, Bool.and_eq_true, decide_eq_true_eq] at hchk
+    have hab : (a : ℝ) * (a : ℝ) ≤ (b : ℝ) * (D : ℝ) := by exact_mod_cast hchk.1
+    have hstep : f0 ^ 2 ≤ (b : ℝ) / D := by
+      have h1 : f0 ^ 2 ≤ ((a : ℝ) / D) ^ 2 := pow_le_pow_left₀ hf0_nonneg hf0 2
+      have h2 : ((a : ℝ) / D) ^ 2 ≤ (b : ℝ) / D := by
+        rw [div_pow, div_le_div_iff₀ (sq_pos_of_pos hD) hD]
+        nlinarith
+      exact h1.trans h2
+    have hk' : k < (b :: rest).length := by simpa using Nat.lt_of_succ_lt_succ hk
+    have hrec := checkSqHi_sound D hD (b :: rest) k (f0 ^ 2) hk' (sq_nonneg _)
+      (by simpa using hstep) hchk.2
+    have hpow : f0 ^ (2 ^ (k + 1)) = (f0 ^ 2) ^ (2 ^ k) := by
+      rw [pow_succ', pow_mul]
+    simpa [hpow] using hrec
+
+lemma checkSqLo_sound (D : ℕ) (hD : 0 < (D : ℝ)) :
+    ∀ (l : List ℕ) (k : ℕ) (f0 : ℝ), k < l.length →
+      (l.getD 0 0 : ℝ) / D ≤ f0 →
+      checkSqLo D l = true →
+      (l.getD k 0 : ℝ) / D ≤ f0 ^ (2 ^ k)
+  | [], _, _, hk, _, _ => by simp at hk
+  | _ :: [], 0, f0, _, hf0, _ => by simpa [pow_zero, pow_one] using hf0
+  | _ :: [], k + 1, _, hk, _, _ => by simp at hk
+  | _ :: _ :: _, 0, f0, _, hf0, _ => by simpa [pow_zero, pow_one] using hf0
+  | a :: b :: rest, k + 1, f0, hk, hf0, hchk => by
+    simp only [checkSqLo, Bool.and_eq_true, decide_eq_true_eq] at hchk
+    have hab : (b : ℝ) * (D : ℝ) ≤ (a : ℝ) * (a : ℝ) := by exact_mod_cast hchk.1
+    have ha0 : 0 ≤ (a : ℝ) / D := by positivity
+    have hstep : (b : ℝ) / D ≤ f0 ^ 2 := by
+      have h1 : (b : ℝ) / D ≤ ((a : ℝ) / D) ^ 2 := by
+        rw [div_pow, div_le_div_iff₀ hD (sq_pos_of_pos hD)]
+        nlinarith
+      have h2 : ((a : ℝ) / D) ^ 2 ≤ f0 ^ 2 := pow_le_pow_left₀ ha0 hf0 2
+      exact h1.trans h2
+    have hk' : k < (b :: rest).length := by simpa using Nat.lt_of_succ_lt_succ hk
+    have hrec := checkSqLo_sound D hD (b :: rest) k (f0 ^ 2) hk'
+      (by simpa using hstep) hchk.2
+    have hpow : f0 ^ (2 ^ (k + 1)) = (f0 ^ 2) ^ (2 ^ k) := by
+      rw [pow_succ', pow_mul]
+    simpa [hpow] using hrec
+
+
+lemma schur_2x2 {Q11 Q12 Q22 c X Y L : ℝ}
+    (hΔ : 0 < Q11 * Q22 - Q12 ^ 2)
+    (hden : 0 < Q11 - c * (Q11 * Q22 - Q12 ^ 2))
+    (hB : ∀ β₁ β₂ : ℝ, 2 * β₁ * X + 2 * β₂ * Y - (β₁ ^ 2 * Q11 + 2 * β₁ * β₂ * Q12 + β₂ ^ 2 * Q22) ≤ L) :
+    ((1 - c * Q22) / (Q11 - c * (Q11 * Q22 - Q12 ^ 2))) * X ^ 2 ≤ L - c * Y ^ 2 := by
+  set Δ := Q11 * Q22 - Q12 ^ 2
+  set A := Q11 - c * Δ
+  have h1 := hB ((Q22 * X - Q12 * Y) / Δ) ((Q11 * Y - Q12 * X) / Δ)
+  have hquad :
+      (2 * ((Q22 * X - Q12 * Y) / Δ) * X + 2 * ((Q11 * Y - Q12 * X) / Δ) * Y -
+        (((Q22 * X - Q12 * Y) / Δ) ^ 2 * Q11 +
+          2 * ((Q22 * X - Q12 * Y) / Δ) * ((Q11 * Y - Q12 * X) / Δ) * Q12 +
+          ((Q11 * Y - Q12 * X) / Δ) ^ 2 * Q22)) - c * Y ^ 2 -
+        ((1 - c * Q22) / A) * X ^ 2 =
+      (A * Y - Q12 * X) ^ 2 / (A * Δ) := by
+    have hΔ0 : Δ ≠ 0 := hΔ.ne'
+    have hA0 : A ≠ 0 := hden.ne'
+    have hQ : Q11 = A + c * Δ := by dsimp [A]; ring
+    have hD : Q11 * Q22 - Q12 ^ 2 = Δ := rfl
+    field_simp [hΔ0, hA0]
+    linear_combination (Y ^ 2 * Δ + X ^ 2 * Q22) * hD + (-X ^ 2 * c * Δ - Y ^ 2 * Δ) * hQ
+  have hnn : 0 ≤ (A * Y - Q12 * X) ^ 2 / (A * Δ) := div_nonneg (sq_nonneg _) (mul_pos hden hΔ).le
+  linarith
+
+-- Downward induction lemma: if a list V of length 514 has V[512]=V[513]=0,
+-- matches V_true at 512, 513, and satisfies V[j] - 2*V[j+1] + V[j+2] = V_true(j) - 2*V_true(j+1) + V_true(j+2)
+-- for all j < 512, then V[j] = V_true(j) for all j ≤ 513!
+lemma d2_backward_eq (V : ℕ → ℤ) (Vt : ℕ → ℤ)
+    (h512 : V 512 = Vt 512) (h513 : V 513 = Vt 513)
+    (hd2 : ∀ j < 512, V j - 2 * V (j + 1) + V (j + 2) = Vt j - 2 * Vt (j + 1) + Vt (j + 2)) :
+    ∀ j ≤ 513, V j = Vt j := by
+  have hstrong : ∀ k, k ≤ 513 → V (513 - k) = Vt (513 - k) := by
+    intro k
+    induction k using Nat.strong_induction_on with
+    | h k ih =>
+      intro hk
+      match k with
+      | 0 => exact h513
+      | 1 => exact h512
+      | k + 2 =>
+        have hj : 513 - (k + 2) < 512 := by omega
+        have h1 : V (513 - (k + 1)) = Vt (513 - (k + 1)) := ih (k + 1) (by omega) (by omega)
+        have h2 : V (513 - k) = Vt (513 - k) := ih k (by omega) (by omega)
+        have hd := hd2 (513 - (k + 2)) hj
+        have hs1 : 513 - (k + 2) + 1 = 513 - (k + 1) := by omega
+        have hs2 : 513 - (k + 2) + 2 = 513 - k := by omega
+        rw [hs1, hs2, h1, h2] at hd
+        linarith
+  intro j hj
+  simpa [show 513 - (513 - j) = j by omega] using hstrong (513 - j) (by omega)
+
+-- Part E5: Analytic Lemmas (eq2_bound_psi, corr_cosh_le, two_witness_bessel_symm)
+-- Appended after lines 1..1414 of c1a_131_base.lean during modular testing.
+
+lemma eq2_bound_psi {h K : ℝ → ℝ} (hh_meas : Measurable h) (hh0 : ∀ x, 0 ≤ h x)
+    (hh_supp : ∀ x, 1 / 4 < |x| → h x = 0) (hh_l2 : MemLp h 2)
+    (hh_int : Integrable h) (hh_one : ∫ x, h x = 1)
+    (hK_int : Integrable K) (hK_sq : Integrable (fun t => K t ^ 2))
+    {μ : ℝ} (hK_mu : ∫ t, K t = μ) (hK_supp : ∀ t, 1 / 2 < |t| → K t = 0)
+    (hint : Integrable (fun t => corr h t * K t)) :
+    ∫ t, corr h t * K t ≤ μ + Real.sqrt (((∫ t, conv h t ^ 2) - 1) * ((∫ t, K t ^ 2) - μ ^ 2)) := by
+  let S := Set.Icc (-1 / 2 : ℝ) (1 / 2)
+  let ind : ℝ → ℝ := S.indicator (fun _ => (1 : ℝ))
+  let u : ℝ → ℝ := fun t => corr h t - ind t
+  let v : ℝ → ℝ := fun t => K t - μ * ind t
+  have hind_int : Integrable ind :=
+    (integrableOn_const measure_Icc_lt_top.ne).integrable_indicator measurableSet_Icc
+  have hind_val : ∫ t, ind t = 1 := by
+    rw [integral_indicator measurableSet_Icc, setIntegral_const,
+      Real.volume_real_Icc_of_le (by norm_num), smul_eq_mul, mul_one]
+    norm_num
+  have hind_sq : (fun t => ind t ^ 2) = ind := by
+    ext t; by_cases ht : t ∈ S <;> simp [ind, ht]
+  have hcorr_ind : ∀ t, corr h t * ind t = corr h t := by
+    intro t
+    by_cases ht : t ∈ S
+    · simp [ind, ht]
+    · have hlt : 1 / 2 < |t| := by
+        simp only [S, Set.mem_Icc, not_and, not_le] at ht
+        by_cases h1 : -1 / 2 ≤ t
+        · exact (ht h1).trans_le (le_abs_self t)
+        · push Not at h1; exact (by linarith : 1 / 2 < -t).trans_le (neg_le_abs t)
+      simp [ind, ht, corr_eq_zero_of_lt hh_supp hlt]
+  have hK_ind : ∀ t, K t * ind t = K t := by
+    intro t
+    by_cases ht : t ∈ S
+    · simp [ind, ht]
+    · have hlt : 1 / 2 < |t| := by
+        simp only [S, Set.mem_Icc, not_and, not_le] at ht
+        by_cases h1 : -1 / 2 ≤ t
+        · exact (ht h1).trans_le (le_abs_self t)
+        · push Not at h1; exact (by linarith : 1 / 2 < -t).trans_le (neg_le_abs t)
+      simp [ind, ht, hK_supp t hlt]
+  have hu_int : Integrable u := (corr_integrable hh_meas hh0 hh_supp hh_l2).sub hind_int
+  have hv_int : Integrable v := hK_int.sub (hind_int.const_mul μ)
+  have hu_sq_eq : (fun t => u t ^ 2) = fun t => corr h t ^ 2 - 2 * corr h t + ind t := by
+    ext t
+    have hc := hcorr_ind t
+    have hi : ind t ^ 2 = ind t := congrFun hind_sq t
+    dsimp [u]
+    linear_combination -2 * hc + hi
+  have hv_sq_eq : (fun t => v t ^ 2) = fun t => K t ^ 2 - 2 * μ * K t + μ ^ 2 * ind t := by
+    ext t
+    have hk := hK_ind t
+    have hi : ind t ^ 2 = ind t := congrFun hind_sq t
+    dsimp [v]
+    linear_combination -2 * μ * hk + μ ^ 2 * hi
+  have hu_sq_int : Integrable (fun t => u t ^ 2) := by
+    rw [hu_sq_eq]
+    exact ((corr_sq_integrable hh_meas hh0 hh_supp hh_l2).sub
+      ((corr_integrable hh_meas hh0 hh_supp hh_l2).const_mul 2)).add hind_int
+  have hv_sq_int : Integrable (fun t => v t ^ 2) := by
+    rw [hv_sq_eq]
+    exact (hK_sq.sub (hK_int.const_mul (2 * μ))).add (hind_int.const_mul (μ ^ 2))
+  have huv_eq : (fun t => u t * v t) = fun t => corr h t * K t - μ * corr h t - K t + μ * ind t := by
+    ext t
+    have hc := hcorr_ind t
+    have hk := hK_ind t
+    have hi : ind t ^ 2 = ind t := congrFun hind_sq t
+    dsimp [u, v]
+    linear_combination -μ * hc - hk + μ * hi
+  have huv_int : Integrable (fun t => u t * v t) := by
+    rw [huv_eq]
+    exact ((hint.sub ((corr_integrable hh_meas hh0 hh_supp hh_l2).const_mul μ)).sub hK_int).add
+      (hind_int.const_mul μ)
+  have hu_sq_val : ∫ t, u t ^ 2 = (∫ t, conv h t ^ 2) - 1 := by
+    have hsub : Integrable (fun t => corr h t ^ 2 - 2 * corr h t) :=
+      (corr_sq_integrable hh_meas hh0 hh_supp hh_l2).sub
+        ((corr_integrable hh_meas hh0 hh_supp hh_l2).const_mul 2)
+    rw [hu_sq_eq, integral_add hsub hind_int,
+      integral_sub (corr_sq_integrable hh_meas hh0 hh_supp hh_l2)
+        ((corr_integrable hh_meas hh0 hh_supp hh_l2).const_mul 2),
+      integral_const_mul, integral_corr hh_meas hh0 hh_supp hh_l2 hh_int hh_one,
+      hind_val, integral_corr_sq_eq_conv_sq hh_meas hh0 hh_supp hh_l2]
+    ring
+  have hv_sq_val : ∫ t, v t ^ 2 = (∫ t, K t ^ 2) - μ ^ 2 := by
+    have hsub : Integrable (fun t => K t ^ 2 - 2 * μ * K t) :=
+      hK_sq.sub (hK_int.const_mul (2 * μ))
+    rw [hv_sq_eq, integral_add hsub (hind_int.const_mul (μ ^ 2)),
+      integral_sub hK_sq (hK_int.const_mul (2 * μ)),
+      integral_const_mul, integral_const_mul, hK_mu, hind_val]
+    ring
+  have huv_val : ∫ t, u t * v t = (∫ t, corr h t * K t) - μ := by
+    have hsub1 : Integrable (fun t => corr h t * K t - μ * corr h t) :=
+      hint.sub ((corr_integrable hh_meas hh0 hh_supp hh_l2).const_mul μ)
+    have hsub2 : Integrable (fun t => corr h t * K t - μ * corr h t - K t) := hsub1.sub hK_int
+    rw [huv_eq, integral_add hsub2 (hind_int.const_mul μ), integral_sub hsub1 hK_int,
+      integral_sub hint ((corr_integrable hh_meas hh0 hh_supp hh_l2).const_mul μ),
+      integral_const_mul, integral_const_mul, integral_corr hh_meas hh0 hh_supp hh_l2 hh_int hh_one,
+      hK_mu, hind_val]
+    ring
+  have hcs := integral_mul_le_sqrt_mul_sqrt hu_sq_int hv_sq_int huv_int
+  rw [huv_val, hu_sq_val, hv_sq_val] at hcs
+  linarith
+
+-- Part E6: corr_cosh_le and two_witness_bessel_symm
+
+lemma cosh_le_cosh_of_abs_le {u v : ℝ} (h : |u| ≤ v) : Real.cosh u ≤ Real.cosh v := by
+  have h1 : Real.cosh u = Real.cosh |u| := (Real.cosh_abs u).symm
+  rw [h1, Real.cosh_eq, Real.cosh_eq]
+  have h0 : 0 ≤ |u| := abs_nonneg u
+  have hv0 : 0 ≤ v := h0.trans h
+  have he1 : Real.exp |u| ≤ Real.exp v := Real.exp_le_exp.mpr h
+  have hmul : Real.exp (-v) * Real.exp (-|u|) ≤ 1 := by
+    rw [← Real.exp_add]
+    exact Real.exp_le_one_iff.mpr (by linarith)
+  have hinv1 : Real.exp v * Real.exp (-v) = 1 := by rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
+  have hinv2 : Real.exp |u| * Real.exp (-|u|) = 1 := by rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
+  have hpos : 0 ≤ (Real.exp v - Real.exp |u|) * (1 - Real.exp (-v) * Real.exp (-|u|)) :=
+    mul_nonneg (sub_nonneg.mpr he1) (sub_nonneg.mpr hmul)
+  have hid : (Real.exp v + Real.exp (-v)) - (Real.exp |u| + Real.exp (-|u|)) =
+      (Real.exp v - Real.exp |u|) * (1 - Real.exp (-v) * Real.exp (-|u|)) := by
+    linear_combination Real.exp (-|u|) * hinv1 - Real.exp (-v) * hinv2
+  have hdiff : Real.exp |u| + Real.exp (-|u|) ≤ Real.exp v + Real.exp (-v) := by
+    linarith [hid, hpos]
+  linarith
+
+lemma corr_cosh_le {h : ℝ → ℝ} (hh_meas : Measurable h) (hh0 : ∀ x, 0 ≤ h x)
+    (hh_supp : ∀ x, 1 / 4 < |x| → h x = 0) (hh_l2 : MemLp h 2) (hh_int : Integrable h) :
+    ∫ t, corr h t * Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun s => Real.cosh (16 * s)) t ≤
+      (∫ x, h x * Real.cosh (16 * x)) ^ 2 := by
+  have hind_eq : (fun t => corr h t * Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2))
+      (fun s => Real.cosh (16 * s)) t) = fun t => corr h t * Real.cosh (16 * t) := by
+    ext t
+    by_cases ht : t ∈ Set.Icc (-1 / 2 : ℝ) (1 / 2)
+    · rw [Set.indicator_of_mem ht]
+    · have hlt : 1 / 2 < |t| := by
+        simp only [Set.mem_Icc, not_and, not_le] at ht
+        by_cases h1 : -1 / 2 ≤ t
+        · exact (ht h1).trans_le (le_abs_self t)
+        · push Not at h1; exact (by linarith : 1 / 2 < -t).trans_le (neg_le_abs t)
+      rw [Set.indicator_of_notMem ht, corr_eq_zero_of_lt hh_supp hlt, mul_zero, zero_mul]
+  rw [hind_eq]
+  have hF_meas : Measurable (Function.uncurry fun t x => h (x + t) * h x * Real.cosh (16 * t)) :=
+    (((hh_meas.comp (measurable_snd.add measurable_fst)).mul (hh_meas.comp measurable_snd)).mul
+      (Real.continuous_cosh.measurable.comp ((measurable_const_mul 16).comp measurable_fst)))
+  have hF_int : Integrable (Function.uncurry fun t x => h (x + t) * h x * Real.cosh (16 * t))
+      (volume.prod volume) := by
+    refine (integrable_prod_iff hF_meas.aestronglyMeasurable).mpr ⟨ae_of_all _ (fun t => ?_), ?_⟩
+    · simp only [Function.uncurry_apply_pair]
+      by_cases ht : |t| ≤ 1 / 2
+      · exact (corr_integrable_mul hh_l2 t).mul_const _
+      · push Not at ht
+        have hz : (fun x => h (x + t) * h x * Real.cosh (16 * t)) = 0 := by
+          ext x
+          by_cases hx : 1 / 4 < |x|
+          · simp [hh_supp x hx]
+          · push Not at hx
+            have hxt : 1 / 4 < |x + t| := by
+              have htri : |t| ≤ |x + t| + |x| := by
+                have := abs_add_le (x + t) (-x)
+                simpa [abs_neg] using this
+              linarith
+            simp [hh_supp (x + t) hxt]
+        rw [hz]; exact integrable_zero _ _ _
+    · simp only [Function.uncurry_apply_pair]
+      have hdom : Integrable (fun t => Real.cosh 8 * corr h t) :=
+        (corr_integrable hh_meas hh0 hh_supp hh_l2).const_mul _
+      have hmeas_norm : AEStronglyMeasurable
+          (fun t => ∫ x, ‖h (x + t) * h x * Real.cosh (16 * t)‖) volume :=
+        (hF_meas.norm.stronglyMeasurable.integral_prod_right').aestronglyMeasurable
+      refine hdom.mono hmeas_norm ?_
+      refine ae_of_all _ (fun t => ?_)
+      have hnn : 0 ≤ ∫ x, ‖h (x + t) * h x * Real.cosh (16 * t)‖ :=
+        integral_nonneg (fun _ => norm_nonneg _)
+      rw [Real.norm_of_nonneg hnn, Real.norm_of_nonneg (mul_nonneg (Real.cosh_pos 8).le (corr_nonneg hh0 t))]
+      by_cases ht : |t| ≤ 1 / 2
+      · have hcosh_le : Real.cosh (16 * t) ≤ Real.cosh 8 := by
+          apply cosh_le_cosh_of_abs_le
+          rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 16)]
+          linarith
+        calc ∫ x, ‖h (x + t) * h x * Real.cosh (16 * t)‖
+            = ∫ x, (h (x + t) * h x) * Real.cosh (16 * t) := by
+              refine integral_congr_ae (ae_of_all _ (fun x => ?_))
+              dsimp only
+              rw [Real.norm_of_nonneg (mul_nonneg (mul_nonneg (hh0 _) (hh0 _)) (Real.cosh_pos _).le)]
+          _ = corr h t * Real.cosh (16 * t) := by unfold corr; rw [integral_mul_const]
+          _ ≤ Real.cosh 8 * corr h t := by
+              rw [mul_comm]
+              exact mul_le_mul_of_nonneg_right hcosh_le (corr_nonneg hh0 t)
+      · push Not at ht
+        have hz : (fun x => ‖h (x + t) * h x * Real.cosh (16 * t)‖) = 0 := by
+          ext x
+          by_cases hx : 1 / 4 < |x|
+          · simp [hh_supp x hx]
+          · push Not at hx
+            have hxt : 1 / 4 < |x + t| := by
+              have htri : |t| ≤ |x + t| + |x| := by
+                have := abs_add_le (x + t) (-x)
+                simpa [abs_neg] using this
+              linarith
+            simp [hh_supp (x + t) hxt]
+        rw [hz, corr_eq_zero_of_lt hh_supp ht, mul_zero]
+        simp
+  have hswap : (∫ t, corr h t * Real.cosh (16 * t)) =
+      ∫ x, h x * ∫ t, h (x + t) * Real.cosh (16 * t) := by
+    have hpt1 : (fun t => corr h t * Real.cosh (16 * t)) =
+        fun t => ∫ x, h (x + t) * h x * Real.cosh (16 * t) := by
+      ext t; unfold corr; rw [← integral_mul_const]
+    rw [hpt1, integral_integral_swap hF_int]
+    refine integral_congr_ae (ae_of_all _ (fun x => ?_))
+    dsimp only
+    rw [← integral_const_mul]
+    refine integral_congr_ae (ae_of_all _ (fun t => by ring))
+  have hcosh_int : Integrable (fun y => h y * Real.cosh (16 * y)) := by
+    refine (hh_int.const_mul (Real.cosh 4)).mono
+      ((hh_meas.mul (Real.continuous_cosh.measurable.comp (measurable_const_mul 16))).aestronglyMeasurable) ?_
+    refine ae_of_all _ (fun y => ?_)
+    by_cases hy : |y| ≤ 1 / 4
+    · have hle : Real.cosh (16 * y) ≤ Real.cosh 4 := by
+        apply cosh_le_cosh_of_abs_le
+        rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 16)]; linarith
+      rw [Real.norm_of_nonneg (mul_nonneg (hh0 _) (Real.cosh_pos _).le),
+        Real.norm_of_nonneg (mul_nonneg (Real.cosh_pos _).le (hh0 _))]
+      have := mul_le_mul_of_nonneg_right hle (hh0 y)
+      linarith
+    · push Not at hy
+      simp [hh_supp y hy]
+  have hsinh_int : Integrable (fun y => h y * Real.sinh (16 * y)) := by
+    refine (hh_int.const_mul (Real.cosh 4)).mono
+      ((hh_meas.mul (Real.continuous_sinh.measurable.comp (measurable_const_mul 16))).aestronglyMeasurable) ?_
+    refine ae_of_all _ (fun y => ?_)
+    by_cases hy : |y| ≤ 1 / 4
+    · have hsinh_le : |Real.sinh (16 * y)| ≤ Real.cosh (16 * y) := by
+        have h1 : |Real.sinh (16 * y)| < Real.cosh (16 * y) := by
+          have := Real.cosh_sq (16 * y)
+          nlinarith [sq_abs (Real.sinh (16 * y)), Real.cosh_pos (16 * y)]
+        exact h1.le
+      have hcosh_le : Real.cosh (16 * y) ≤ Real.cosh 4 := by
+        apply cosh_le_cosh_of_abs_le
+        rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 16)]; linarith
+      rw [norm_mul, Real.norm_of_nonneg (hh0 _), Real.norm_eq_abs,
+        Real.norm_of_nonneg (mul_nonneg (Real.cosh_pos _).le (hh0 _))]
+      calc h y * |Real.sinh (16 * y)| ≤ h y * Real.cosh (16 * y) :=
+            mul_le_mul_of_nonneg_left hsinh_le (hh0 _)
+        _ ≤ Real.cosh 4 * h y := by
+            have := mul_le_mul_of_nonneg_right hcosh_le (hh0 y); linarith
+    · push Not at hy
+      simp [hh_supp y hy]
+  have hinner : ∀ x, (∫ t, h (x + t) * Real.cosh (16 * t)) =
+      Real.cosh (16 * x) * (∫ y, h y * Real.cosh (16 * y)) -
+        Real.sinh (16 * x) * (∫ y, h y * Real.sinh (16 * y)) := by
+    intro x
+    rw [← integral_add_right_eq_self (fun t => h (x + t) * Real.cosh (16 * t)) (-x)]
+    have hshift : (fun t => h (x + (t + -x)) * Real.cosh (16 * (t + -x))) =
+        fun y => Real.cosh (16 * x) * (h y * Real.cosh (16 * y)) -
+          Real.sinh (16 * x) * (h y * Real.sinh (16 * y)) := by
+      ext y
+      have hy : x + (y + -x) = y := by ring
+      have ha : 16 * (y + -x) = 16 * y - 16 * x := by ring
+      rw [hy, ha, Real.cosh_sub]
+      ring
+    rw [hshift, integral_sub (hcosh_int.const_mul _) (hsinh_int.const_mul _),
+      integral_const_mul, integral_const_mul]
+  rw [hswap]
+  have hout : (fun x => h x * ∫ t, h (x + t) * Real.cosh (16 * t)) =
+      fun x => (∫ y, h y * Real.cosh (16 * y)) * (h x * Real.cosh (16 * x)) -
+        (∫ y, h y * Real.sinh (16 * y)) * (h x * Real.sinh (16 * x)) := by
+    ext x; rw [hinner x]; ring
+  rw [hout, integral_sub (hcosh_int.const_mul _) (hsinh_int.const_mul _),
+    integral_const_mul, integral_const_mul]
+  have hsq_nn : 0 ≤ (∫ y, h y * Real.sinh (16 * y)) ^ 2 := sq_nonneg _
+  linarith
+
+-- Part E7: Physical-space 2-witness Bessel lemma via W_smooth and box_conv_box
+
+lemma tent_le_inv {b : ℝ} (hb0 : 0 < b) (s : ℝ) : tent b s ≤ 1 / (2 * b) := by
+  unfold tent
+  have hmax : max 0 (1 - |s| / (2 * b)) ≤ 1 := by
+    refine max_le zero_le_one ?_
+    have : 0 ≤ |s| / (2 * b) := by positivity
+    linarith
+  calc (1 / (2 * b)) * max 0 (1 - |s| / (2 * b))
+      ≤ (1 / (2 * b)) * 1 := mul_le_mul_of_nonneg_left hmax (by positivity)
+    _ = 1 / (2 * b) := mul_one _
+
+lemma integral_box_mul_box {b : ℝ} (hb0 : 0 < b) (y z : ℝ) :
+    ∫ t, box b (t - y) * box b (t - z) = tent b (y - z) := by
+  have hint : Integrable (fun t => box b (t - y) * box b (t - z)) := by
+    refine ((box_integrable b).comp_sub_right y).mul_bdd
+      ((box_measurable b).comp (measurable_sub_const z)).aestronglyMeasurable
+      (ae_of_all _ (fun t => by
+        rw [Real.norm_of_nonneg (box_nonneg hb0 _)]
+        exact box_le_inv hb0 _))
+  have hof : ENNReal.ofReal (∫ t, box b (t - y) * box b (t - z)) = ENNReal.ofReal (tent b (y - z)) := by
+    rw [ofReal_integral_eq_lintegral_ofReal hint
+      (ae_of_all _ (fun t => mul_nonneg (box_nonneg hb0 _) (box_nonneg hb0 _)))]
+    have hpt : (fun t => ENNReal.ofReal (box b (t - y) * box b (t - z))) =
+        fun t => ENNReal.ofReal (box b (t - y)) * ENNReal.ofReal (box b (t - z)) := by
+      ext t; exact ENNReal.ofReal_mul (box_nonneg hb0 _)
+    rw [hpt, lintegral_box_conv hb0 y z]
+  have h1 := congrArg ENNReal.toReal hof
+  rwa [ENNReal.toReal_ofReal (integral_nonneg (fun t => mul_nonneg (box_nonneg hb0 _) (box_nonneg hb0 _))),
+    ENNReal.toReal_ofReal (tent_nonneg hb0 _)] at h1
+
+lemma box_symm_integrable {b : ℝ} (y : ℝ) : Integrable (fun t => box b (t - y) + box b (t + y)) :=
+  ((box_integrable b).comp_sub_right y).add ((box_integrable b).comp_add_right y)
+
+lemma integral_symmSmooth_mul_box {h : ℝ → ℝ} (hh_meas : Measurable h) (hh0 : ∀ x, 0 ≤ h x)
+    (hh_supp : ∀ x, 1 / 4 < |x| → h x = 0) (hh_int : Integrable h) (hh_one : ∫ x, h x = 1)
+    {b : ℝ} (hb0 : 0 < b) (hb8 : b ≤ 1 / 8) (y : ℝ) :
+    ∫ t, symmSmooth h b t * (box b (t - y) + box b (t + y)) =
+      2 * ∫ x, h x * (tent b (x - y) + tent b (x + y)) := by
+  let eh : ℝ → ENNReal := fun x => ENNReal.ofReal (h x + h (-x))
+  let eb : ℝ → ENNReal := fun t => ENNReal.ofReal (box b t)
+  have heh : Measurable eh := ENNReal.measurable_ofReal.comp (hh_meas.add (hh_meas.comp measurable_neg))
+  have heb : Measurable eb := ENNReal.measurable_ofReal.comp (box_measurable b)
+  have h_one_shift : ∀ z, (∫ t, symmSmooth h b t * box b (t - z)) =
+      ∫ x, (h x + h (-x)) * tent b (x - z) := by
+    intro z
+    have hL_int : Integrable (fun t => symmSmooth h b t * box b (t - z)) :=
+      (symmSmooth_integrable hh_meas hh0 hh_supp hh_int hh_one hb0 hb8).mul_bdd
+        ((box_measurable b).comp (measurable_sub_const z)).aestronglyMeasurable
+        (ae_of_all _ (fun t => by
+          rw [Real.norm_of_nonneg (box_nonneg hb0 _)]; exact box_le_inv hb0 _))
+    have hR_int : Integrable (fun x => (h x + h (-x)) * tent b (x - z)) :=
+      (integrable_h_add_neg hh_int).mul_bdd
+        ((tent_continuous b).measurable.comp (measurable_sub_const z)).aestronglyMeasurable
+        (ae_of_all _ (fun x => by
+          rw [Real.norm_of_nonneg (tent_nonneg hb0 (x - z))]
+          exact tent_le_inv hb0 (x - z)))
+    have hof : ENNReal.ofReal (∫ t, symmSmooth h b t * box b (t - z)) =
+        ENNReal.ofReal (∫ x, (h x + h (-x)) * tent b (x - z)) := by
+      rw [ofReal_integral_eq_lintegral_ofReal hL_int
+            (ae_of_all _ (fun t => mul_nonneg (symmSmooth_nonneg hh0 hb0 _) (box_nonneg hb0 _))),
+          ofReal_integral_eq_lintegral_ofReal hR_int
+            (ae_of_all _ (fun x => mul_nonneg (add_nonneg (hh0 _) (hh0 _)) (tent_nonneg hb0 _)))]
+      have hpt : (fun t => ENNReal.ofReal (symmSmooth h b t * box b (t - z))) =
+          fun t => (∫⁻ x, eh x * eb (t - x)) * eb (t - z) := by
+        ext t
+        rw [ENNReal.ofReal_mul (symmSmooth_nonneg hh0 hb0 t)]
+        congr 1
+        unfold symmSmooth
+        rw [ofReal_integral_eq_lintegral_ofReal (symmSmooth_mul_integrable hh0 hh_int hb0 t)
+          (ae_of_all _ (fun x => mul_nonneg (add_nonneg (hh0 _) (hh0 _)) (box_nonneg hb0 _)))]
+        congr 1; ext x; exact ENNReal.ofReal_mul (add_nonneg (hh0 _) (hh0 _))
+      simp_rw [hpt]
+      have hswap : (∫⁻ t, (∫⁻ x, eh x * eb (t - x)) * eb (t - z)) =
+          ∫⁻ x, eh x * ENNReal.ofReal (tent b (x - z)) := by
+        have h1 : ∀ t, (∫⁻ x, eh x * eb (t - x)) * eb (t - z) =
+            ∫⁻ x, eh x * (eb (t - x) * eb (t - z)) := by
+          intro t
+          have hm : Measurable (fun x => eh x * eb (t - x)) :=
+            heh.mul (heb.comp (measurable_const_sub t))
+          rw [← lintegral_mul_const _ hm]
+          congr 1; ext x; ring
+        simp_rw [h1]
+        rw [lintegral_lintegral_swap
+          ((heh.comp measurable_snd).mul ((heb.comp (measurable_fst.sub measurable_snd)).mul
+            (heb.comp (measurable_fst.sub_const z)))).aemeasurable]
+        congr 1; ext x
+        have hm2 : Measurable (fun t => eb (t - x) * eb (t - z)) :=
+          (heb.comp (measurable_sub_const x)).mul (heb.comp (measurable_sub_const z))
+        rw [lintegral_const_mul _ hm2, lintegral_box_conv hb0 x z]
+      rw [hswap]
+      congr 1; ext x; exact (ENNReal.ofReal_mul (add_nonneg (hh0 _) (hh0 _))).symm
+    have h1 := congrArg ENNReal.toReal hof
+    rwa [ENNReal.toReal_ofReal (integral_nonneg (fun t => mul_nonneg (symmSmooth_nonneg hh0 hb0 _) (box_nonneg hb0 _))),
+      ENNReal.toReal_ofReal (integral_nonneg (fun x => mul_nonneg (add_nonneg (hh0 _) (hh0 _)) (tent_nonneg hb0 _)))] at h1
+  have h1 : (∫ t, symmSmooth h b t * (box b (t - y) + box b (t + y))) =
+      (∫ t, symmSmooth h b t * box b (t - y)) + ∫ t, symmSmooth h b t * box b (t - (-y)) := by
+    have hA : Integrable (fun t => symmSmooth h b t * box b (t - y)) :=
+      (symmSmooth_integrable hh_meas hh0 hh_supp hh_int hh_one hb0 hb8).mul_bdd
+        ((box_measurable b).comp (measurable_sub_const y)).aestronglyMeasurable
+        (ae_of_all _ (fun t => by rw [Real.norm_of_nonneg (box_nonneg hb0 _)]; exact box_le_inv hb0 _))
+    have hB : Integrable (fun t => symmSmooth h b t * box b (t + y)) :=
+      (symmSmooth_integrable hh_meas hh0 hh_supp hh_int hh_one hb0 hb8).mul_bdd
+        ((box_measurable b).comp (measurable_add_const y)).aestronglyMeasurable
+        (ae_of_all _ (fun t => by rw [Real.norm_of_nonneg (box_nonneg hb0 _)]; exact box_le_inv hb0 _))
+    have hpt : (fun t => symmSmooth h b t * (box b (t - y) + box b (t + y))) =
+        fun t => symmSmooth h b t * box b (t - y) + symmSmooth h b t * box b (t + y) := by ext t; ring
+    rw [hpt, integral_add hA hB]
+    congr 2; ext t; rw [sub_neg_eq_add]
+  rw [h1, h_one_shift y, h_one_shift (-y)]
+  have hfold : ∀ z, (∫ x, (h x + h (-x)) * tent b (x - z)) =
+      (∫ x, h x * tent b (x - z)) + ∫ x, h x * tent b (x + z) := by
+    intro z
+    have hti : ∀ u, Integrable (fun x => h x * tent b (x - u)) := fun u =>
+      hh_int.mul_bdd ((tent_continuous b).measurable.comp (measurable_sub_const u)).aestronglyMeasurable
+        (ae_of_all _ (fun x => by
+          rw [Real.norm_of_nonneg (tent_nonneg hb0 _)]
+          exact tent_le_inv hb0 (x - u)))
+    have hni : Integrable (fun x => h (-x) * tent b (x - z)) := by
+      have hneg := (hti (-z)).comp_neg
+      have hpt : (fun x => h (-x) * tent b (x - z)) = fun x => h (-x) * tent b (-x - (-z)) := by
+        ext x
+        have : -x - -z = -(x - z) := by ring
+        rw [this, tent_even]
+      rw [hpt]; exact hneg
+    have hpt : (fun x => (h x + h (-x)) * tent b (x - z)) =
+        fun x => h x * tent b (x - z) + h (-x) * tent b (x - z) := by ext x; ring
+    rw [hpt, integral_add (hti z) hni]
+    congr 1
+    rw [← integral_neg_eq_self (fun x => h (-x) * tent b (x - z)) volume]
+    refine integral_congr_ae (ae_of_all _ (fun x => ?_))
+    dsimp only
+    have : -x - z = -(x + z) := by ring
+    rw [neg_neg, this, tent_even]
+  rw [hfold y, hfold (-y)]
+  have hti : ∀ u, Integrable (fun x => h x * tent b (x + u)) := fun u =>
+    hh_int.mul_bdd ((tent_continuous b).measurable.comp (measurable_add_const u)).aestronglyMeasurable
+      (ae_of_all _ (fun x => by
+        rw [Real.norm_of_nonneg (tent_nonneg hb0 _)]
+        exact tent_le_inv hb0 (x + u)))
+  have hsub : (fun x => h x * tent b (x - (-y))) = fun x => h x * tent b (x + y) := by
+    ext x; rw [sub_neg_eq_add]
+  have hadd : (fun x => h x * tent b (x + (-y))) = fun x => h x * tent b (x - y) := by
+    ext x; rw [← sub_eq_add_neg]
+  have hty : Integrable (fun x => h x * tent b (x - y)) := by
+    rw [← hadd]; exact hti (-y)
+  rw [hsub, hadd]
+  have h_sum_int : (∫ x, h x * tent b (x - y)) + ∫ x, h x * tent b (x + y) =
+      ∫ x, h x * (tent b (x - y) + tent b (x + y)) := by
+    rw [← integral_add hty (hti y)]
+    congr 1; ext x; ring
+  have h_sum_int2 : (∫ x, h x * tent b (x + y)) + ∫ x, h x * tent b (x - y) =
+      ∫ x, h x * (tent b (x - y) + tent b (x + y)) := by
+    rw [add_comm, h_sum_int]
+  linarith [h_sum_int, h_sum_int2]
+
+-- Part E8: W_smooth 2-witness Bessel inequality
+
+noncomputable def W_smooth (b : ℝ) (w : Fin 257 → ℝ) (t : ℝ) : ℝ :=
+  ∑ j : Fin 257, w j * (box b (t - (j.1 : ℝ) / 1024) + box b (t + (j.1 : ℝ) / 1024))
+
+lemma W_smooth_measurable (b : ℝ) (w : Fin 257 → ℝ) : Measurable (W_smooth b w) := by
+  unfold W_smooth
+  exact Finset.measurable_sum _ (fun j _ =>
+    (((box_measurable b).comp (measurable_sub_const _)).add
+      ((box_measurable b).comp (measurable_add_const _))).const_mul _)
+
+lemma W_smooth_integrable {b : ℝ} (w : Fin 257 → ℝ) : Integrable (W_smooth b w) := by
+  unfold W_smooth
+  exact integrable_finsetSum _ (fun j _ => (box_symm_integrable ((j.1 : ℝ) / 1024)).const_mul _)
+
+lemma W_smooth_le {b : ℝ} (hb0 : 0 < b) (w : Fin 257 → ℝ) (t : ℝ) :
+    |W_smooth b w t| ≤ ∑ j : Fin 257, |w j| * (1 / b) := by
+  unfold W_smooth
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum (fun j _ => ?_))
+  rw [abs_mul]
+  refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
+  have h1 := box_le_inv hb0 (t - (j.1 : ℝ) / 1024)
+  have h2 := box_le_inv hb0 (t + (j.1 : ℝ) / 1024)
+  have hb1 := box_nonneg hb0 (t - (j.1 : ℝ) / 1024)
+  have hb2 := box_nonneg hb0 (t + (j.1 : ℝ) / 1024)
+  rw [abs_of_nonneg (add_nonneg hb1 hb2)]
+  linarith [show (1 / (2 * b) : ℝ) + 1 / (2 * b) = 1 / b by ring]
+
+lemma W_smooth_sq_integrable {b : ℝ} (hb0 : 0 < b) (w : Fin 257 → ℝ) :
+    Integrable (fun t => W_smooth b w t ^ 2) := by
+  set C := ∑ j : Fin 257, |w j| * (1 / b)
+  refine ((W_smooth_integrable (b := b) w).norm.const_mul C).mono
+    ((W_smooth_measurable b w).pow_const 2).aestronglyMeasurable ?_
+  refine ae_of_all _ (fun t => ?_)
+  have hC := W_smooth_le hb0 w t
+  have hnn : 0 ≤ C := Finset.sum_nonneg (fun j _ => mul_nonneg (abs_nonneg _) (by positivity))
+  rw [Real.norm_of_nonneg (sq_nonneg _), Real.norm_of_nonneg (mul_nonneg hnn (norm_nonneg _))]
+  calc W_smooth b w t ^ 2 = |W_smooth b w t| * |W_smooth b w t| := by rw [← sq_abs, sq]
+    _ ≤ C * ‖W_smooth b w t‖ := mul_le_mul_of_nonneg_right hC (abs_nonneg _)
+
+lemma integral_symmSmooth_mul_W {h : ℝ → ℝ} (hh_meas : Measurable h) (hh0 : ∀ x, 0 ≤ h x)
+    (hh_supp : ∀ x, 1 / 4 < |x| → h x = 0) (hh_int : Integrable h) (hh_one : ∫ x, h x = 1)
+    {b : ℝ} (hb0 : 0 < b) (hb8 : b ≤ 1 / 8) (w : Fin 257 → ℝ) :
+    ∫ t, symmSmooth h b t * W_smooth b w t =
+      2 * ∑ j : Fin 257, w j * ∫ x, h x * (tent b (x - (j.1 : ℝ) / 1024) + tent b (x + (j.1 : ℝ) / 1024)) := by
+  have hterm : ∀ j : Fin 257,
+      Integrable (fun t => w j * (symmSmooth h b t * (box b (t - (j.1 : ℝ) / 1024) + box b (t + (j.1 : ℝ) / 1024)))) := by
+    intro j
+    refine ((symmSmooth_integrable hh_meas hh0 hh_supp hh_int hh_one hb0 hb8).mul_bdd
+      (c := 1 / b)
+      (((box_measurable b).comp (measurable_sub_const _)).add
+        ((box_measurable b).comp (measurable_add_const _))).aestronglyMeasurable
+      (ae_of_all _ (fun t => ?_))).const_mul _
+    simp only [Pi.add_apply, Function.comp_apply]
+    rw [Real.norm_of_nonneg (add_nonneg (box_nonneg hb0 _) (box_nonneg hb0 _))]
+    linarith [box_le_inv hb0 (t - (j.1 : ℝ) / 1024), box_le_inv hb0 (t + (j.1 : ℝ) / 1024),
+      show (1 / (2 * b) : ℝ) + 1 / (2 * b) = 1 / b by ring]
+  have hpt : (fun t => symmSmooth h b t * W_smooth b w t) =
+      fun t => ∑ j : Fin 257, w j * (symmSmooth h b t * (box b (t - (j.1 : ℝ) / 1024) + box b (t + (j.1 : ℝ) / 1024))) := by
+    ext t; simp only [W_smooth, Finset.mul_sum]; refine Finset.sum_congr rfl (fun j _ => by ring)
+  rw [hpt, integral_finsetSum _ (fun j _ => hterm j), Finset.mul_sum]
+  refine Finset.sum_congr rfl (fun j _ => ?_)
+  rw [integral_const_mul, integral_symmSmooth_mul_box hh_meas hh0 hh_supp hh_int hh_one hb0 hb8]
+  ring
+
+lemma integral_W_mul_W {b : ℝ} (hb0 : 0 < b) (w₁ w₂ : Fin 257 → ℝ) :
+    ∫ t, W_smooth b w₁ t * W_smooth b w₂ t =
+      2 * ∑ j : Fin 257, ∑ k : Fin 257, w₁ j * w₂ k *
+        (tent b ((j.1 : ℝ) / 1024 - (k.1 : ℝ) / 1024) + tent b ((j.1 : ℝ) / 1024 + (k.1 : ℝ) / 1024)) := by
+  have hint_jk : ∀ j k : Fin 257, Integrable (fun t =>
+      (w₁ j * w₂ k) * ((box b (t - (j.1 : ℝ) / 1024) + box b (t + (j.1 : ℝ) / 1024)) *
+        (box b (t - (k.1 : ℝ) / 1024) + box b (t + (k.1 : ℝ) / 1024)))) := by
+    intro j k
+    refine ((box_symm_integrable ((j.1 : ℝ) / 1024)).mul_bdd (c := 1 / b)
+      (((box_measurable b).comp (measurable_sub_const _)).add
+        ((box_measurable b).comp (measurable_add_const _))).aestronglyMeasurable
+      (ae_of_all _ (fun t => ?_))).const_mul _
+    simp only [Pi.add_apply, Function.comp_apply]
+    rw [Real.norm_of_nonneg (add_nonneg (box_nonneg hb0 _) (box_nonneg hb0 _))]
+    linarith [box_le_inv hb0 (t - (k.1 : ℝ) / 1024), box_le_inv hb0 (t + (k.1 : ℝ) / 1024),
+      show (1 / (2 * b) : ℝ) + 1 / (2 * b) = 1 / b by ring]
+  have hpt : (fun t => W_smooth b w₁ t * W_smooth b w₂ t) =
+      fun t => ∑ j : Fin 257, ∑ k : Fin 257, (w₁ j * w₂ k) *
+        ((box b (t - (j.1 : ℝ) / 1024) + box b (t + (j.1 : ℝ) / 1024)) *
+         (box b (t - (k.1 : ℝ) / 1024) + box b (t + (k.1 : ℝ) / 1024))) := by
+    ext t
+    unfold W_smooth
+    rw [Finset.sum_mul]
+    refine Finset.sum_congr rfl (fun j _ => ?_)
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl (fun k _ => by ring)
+  rw [hpt, integral_finsetSum _ (fun j _ => integrable_finsetSum _ (fun k _ => hint_jk j k)), Finset.mul_sum]
+  refine Finset.sum_congr rfl (fun j _ => ?_)
+  rw [integral_finsetSum _ (fun k _ => hint_jk j k), Finset.mul_sum]
+  refine Finset.sum_congr rfl (fun k _ => ?_)
+  rw [integral_const_mul]
+  set y : ℝ := (j.1 : ℝ) / 1024
+  set z : ℝ := (k.1 : ℝ) / 1024
+  have h4 : ∀ u v : ℝ, Integrable (fun t => box b (t - u) * box b (t - v)) := fun u v =>
+    ((box_integrable b).comp_sub_right u).mul_bdd
+      ((box_measurable b).comp (measurable_sub_const v)).aestronglyMeasurable
+      (ae_of_all _ (fun t => by rw [Real.norm_of_nonneg (box_nonneg hb0 _)]; exact box_le_inv hb0 _))
+  have hexp : (fun t => (box b (t - y) + box b (t + y)) * (box b (t - z) + box b (t + z))) =
+      fun t => box b (t - y) * box b (t - z) + box b (t - y) * box b (t - (-z)) +
+        (box b (t - (-y)) * box b (t - z) + box b (t - (-y)) * box b (t - (-z))) := by
+    ext t; simp only [sub_neg_eq_add]; ring
+  rw [hexp,
+    integral_add (f := fun t => box b (t - y) * box b (t - z) + box b (t - y) * box b (t - (-z)))
+      (g := fun t => box b (t - (-y)) * box b (t - z) + box b (t - (-y)) * box b (t - (-z)))
+      ((h4 y z).add (h4 y (-z))) ((h4 (-y) z).add (h4 (-y) (-z))),
+    integral_add (f := fun t => box b (t - y) * box b (t - z)) (g := fun t => box b (t - y) * box b (t - (-z)))
+      (h4 y z) (h4 y (-z)),
+    integral_add (f := fun t => box b (t - (-y)) * box b (t - z)) (g := fun t => box b (t - (-y)) * box b (t - (-z)))
+      (h4 (-y) z) (h4 (-y) (-z)),
+    integral_box_mul_box hb0 y z, integral_box_mul_box hb0 y (-z),
+    integral_box_mul_box hb0 (-y) z, integral_box_mul_box hb0 (-y) (-z)]
+  have he1 : tent b (-y - z) = tent b (y + z) := by
+    rw [show (-y - z : ℝ) = -(y + z) by ring, tent_even]
+  have he2 : tent b (-y - -z) = tent b (y - z) := by
+    rw [show (-y - -z : ℝ) = -(y - z) by ring, tent_even]
+  rw [sub_neg_eq_add, he1, he2]
+  ring
+
+lemma two_witness_bessel_single {h : ℝ → ℝ} (hh_meas : Measurable h) (hh0 : ∀ x, 0 ≤ h x)
+    (hh_supp : ∀ x, 1 / 4 < |x| → h x = 0) (hh_l2 : MemLp h 2) (hh_int : Integrable h)
+    (hh_one : ∫ x, h x = 1) {b : ℝ} (hb0 : 0 < b) (hb8 : b ≤ 1 / 8)
+    (w₁ w₂ : Fin 257 → ℝ) (β₁ β₂ : ℝ) :
+    2 * β₁ * (∑ j : Fin 257, w₁ j * ∫ x, h x * (tent b (x - (j.1 : ℝ) / 1024) + tent b (x + (j.1 : ℝ) / 1024))) +
+      2 * β₂ * (∑ j : Fin 257, w₂ j * ∫ x, h x * (tent b (x - (j.1 : ℝ) / 1024) + tent b (x + (j.1 : ℝ) / 1024))) -
+      (β₁ ^ 2 * (∑ j : Fin 257, ∑ k : Fin 257, w₁ j * w₁ k *
+          (tent b ((j.1 : ℝ) / 1024 - (k.1 : ℝ) / 1024) + tent b ((j.1 : ℝ) / 1024 + (k.1 : ℝ) / 1024))) +
+        2 * β₁ * β₂ * (∑ j : Fin 257, ∑ k : Fin 257, w₁ j * w₂ k *
+          (tent b ((j.1 : ℝ) / 1024 - (k.1 : ℝ) / 1024) + tent b ((j.1 : ℝ) / 1024 + (k.1 : ℝ) / 1024))) +
+        β₂ ^ 2 * (∑ j : Fin 257, ∑ k : Fin 257, w₂ j * w₂ k *
+          (tent b ((j.1 : ℝ) / 1024 - (k.1 : ℝ) / 1024) + tent b ((j.1 : ℝ) / 1024 + (k.1 : ℝ) / 1024)))) ≤
+      ∫ s, (conv h s + corr h s) * tent b s := by
+  let f := symmSmooth h b
+  let g1 := W_smooth b w₁
+  let g2 := W_smooth b w₂
+  have hf_int := symmSmooth_integrable hh_meas hh0 hh_supp hh_int hh_one hb0 hb8
+  have hf2 := symmSmooth_sq_integrable hh_meas hh0 hh_supp hh_int hh_one hb0 hb8
+  have hg1_2 := W_smooth_sq_integrable hb0 w₁
+  have hg2_2 := W_smooth_sq_integrable hb0 w₂
+  have hfg1 : Integrable (fun t => f t * g1 t) :=
+    hf_int.mul_bdd (c := ∑ j : Fin 257, |w₁ j| * (1 / b)) (W_smooth_measurable b w₁).aestronglyMeasurable
+      (ae_of_all _ (fun t => by rw [Real.norm_eq_abs]; exact W_smooth_le hb0 w₁ t))
+  have hfg2 : Integrable (fun t => f t * g2 t) :=
+    hf_int.mul_bdd (c := ∑ j : Fin 257, |w₂ j| * (1 / b)) (W_smooth_measurable b w₂).aestronglyMeasurable
+      (ae_of_all _ (fun t => by rw [Real.norm_eq_abs]; exact W_smooth_le hb0 w₂ t))
+  have hg12 : Integrable (fun t => g1 t * g2 t) :=
+    (W_smooth_integrable (b := b) w₁).mul_bdd (c := ∑ j : Fin 257, |w₂ j| * (1 / b))
+      (W_smooth_measurable b w₂).aestronglyMeasurable
+      (ae_of_all _ (fun t => by rw [Real.norm_eq_abs]; exact W_smooth_le hb0 w₂ t))
+  have hdiff_int : Integrable (fun t => (f t - (β₁ * g1 t + β₂ * g2 t)) ^ 2) := by
+    have hpt : (fun t => (f t - (β₁ * g1 t + β₂ * g2 t)) ^ 2) =
+        fun t => f t ^ 2 - 2 * β₁ * (f t * g1 t) - 2 * β₂ * (f t * g2 t) +
+          (β₁ ^ 2 * (g1 t ^ 2) + 2 * β₁ * β₂ * (g1 t * g2 t) + β₂ ^ 2 * (g2 t ^ 2)) := by
+      ext t; ring
+    rw [hpt]
+    exact (((hf2.sub (hfg1.const_mul (2 * β₁))).sub (hfg2.const_mul (2 * β₂))).add
+      (((hg1_2.const_mul (β₁ ^ 2)).add (hg12.const_mul (2 * β₁ * β₂))).add (hg2_2.const_mul (β₂ ^ 2))))
+  have hnn : 0 ≤ ∫ t, (f t - (β₁ * g1 t + β₂ * g2 t)) ^ 2 :=
+    integral_nonneg (fun _ => sq_nonneg _)
+  have hexp : (fun t => (f t - (β₁ * g1 t + β₂ * g2 t)) ^ 2) =
+      fun t => f t ^ 2 - 2 * β₁ * (f t * g1 t) - 2 * β₂ * (f t * g2 t) +
+        (β₁ ^ 2 * (g1 t ^ 2) + 2 * β₁ * β₂ * (g1 t * g2 t) + β₂ ^ 2 * (g2 t ^ 2)) := by
+    ext t; ring
+  rw [hexp,
+    integral_add (f := fun t => f t ^ 2 - 2 * β₁ * (f t * g1 t) - 2 * β₂ * (f t * g2 t))
+      (g := fun t => β₁ ^ 2 * g1 t ^ 2 + 2 * β₁ * β₂ * (g1 t * g2 t) + β₂ ^ 2 * g2 t ^ 2)
+      ((hf2.sub (hfg1.const_mul (2 * β₁))).sub (hfg2.const_mul (2 * β₂)))
+      (((hg1_2.const_mul (β₁ ^ 2)).add (hg12.const_mul (2 * β₁ * β₂))).add (hg2_2.const_mul (β₂ ^ 2))),
+    integral_sub (f := fun t => f t ^ 2 - 2 * β₁ * (f t * g1 t)) (g := fun t => 2 * β₂ * (f t * g2 t))
+      (hf2.sub (hfg1.const_mul (2 * β₁))) (hfg2.const_mul (2 * β₂)),
+    integral_sub (f := fun t => f t ^ 2) (g := fun t => 2 * β₁ * (f t * g1 t))
+      hf2 (hfg1.const_mul (2 * β₁)),
+    integral_add (f := fun t => β₁ ^ 2 * g1 t ^ 2 + 2 * β₁ * β₂ * (g1 t * g2 t)) (g := fun t => β₂ ^ 2 * g2 t ^ 2)
+      ((hg1_2.const_mul (β₁ ^ 2)).add (hg12.const_mul (2 * β₁ * β₂))) (hg2_2.const_mul (β₂ ^ 2)),
+    integral_add (f := fun t => β₁ ^ 2 * g1 t ^ 2) (g := fun t => 2 * β₁ * β₂ * (g1 t * g2 t))
+      (hg1_2.const_mul (β₁ ^ 2)) (hg12.const_mul (2 * β₁ * β₂)),
+    integral_const_mul, integral_const_mul, integral_const_mul, integral_const_mul, integral_const_mul] at hnn
+  have hf2_val := integral_symmSmooth_sq hh_meas hh0 hh_supp hh_l2 hh_int hh_one hb0 hb8
+  have hfg1_val := integral_symmSmooth_mul_W hh_meas hh0 hh_supp hh_int hh_one hb0 hb8 w₁
+  have hfg2_val := integral_symmSmooth_mul_W hh_meas hh0 hh_supp hh_int hh_one hb0 hb8 w₂
+  have hg11_val : (∫ t, g1 t ^ 2) = ∫ t, g1 t * g1 t := by congr 1; ext t; ring
+  have hg22_val : (∫ t, g2 t ^ 2) = ∫ t, g2 t * g2 t := by congr 1; ext t; ring
+  rw [hg11_val, integral_W_mul_W hb0 w₁ w₁] at hnn
+  rw [hg22_val, integral_W_mul_W hb0 w₂ w₂] at hnn
+  rw [integral_W_mul_W hb0 w₁ w₂] at hnn
+  dsimp only [f, g1, g2] at hnn hf2_val hfg1_val hfg2_val
+  rw [hf2_val, hfg1_val, hfg2_val] at hnn
+  linarith
+
+
+-- Part F: Pure 1-tent discrete second-difference & symmetric extension bridge lemmas
+
+lemma tentZ_d2 (d k : ℤ) (hk : 1 ≤ k) :
+    max 0 (2 * k - |d - 1|) - 2 * max 0 (2 * k - |d|) + max 0 (2 * k - |d + 1|) =
+      (if d = 2 * k then 1 else 0) + (if d = -2 * k then 1 else 0) - (if d = 0 then 2 else 0) := by
+  rcases lt_trichotomy d 0 with hd | rfl | hd
+  · have h1 : |d - 1| = -(d - 1) := abs_of_neg (by omega)
+    have h2 : |d| = -d := abs_of_neg hd
+    have h3 : |d + 1| = -(d + 1) := abs_of_nonpos (by omega)
+    rw [h1, h2, h3]; split_ifs <;> omega
+  · have h1 : |(0 : ℤ) - 1| = 1 := by norm_num
+    have h2 : |(0 : ℤ)| = 0 := by norm_num
+    have h3 : |(0 : ℤ) + 1| = 1 := by norm_num
+    rw [h1, h2, h3]; split_ifs <;> omega
+  · have h1 : |d - 1| = d - 1 := abs_of_nonneg (by omega)
+    have h2 : |d| = d := abs_of_nonneg (by omega)
+    have h3 : |d + 1| = d + 1 := abs_of_nonneg (by omega)
+    rw [h1, h2, h3]; split_ifs <;> omega
+
+lemma sum_Icc_delta (f : ℤ → ℤ) (hf_hi : ∀ m, 256 < m → f m = 0)
+    (s : ℤ) (j : ℤ) (hlo : -256 ≤ j - s) :
+    ∑ m ∈ Finset.Icc (-256 : ℤ) 256, f m * (if j - m = s then 1 else 0) = f (j - s) := by
+  have hrew : ∀ m, (j - m = s ↔ m = j - s) := fun m => by omega
+  simp_rw [hrew]
+  by_cases hm : j - s ∈ Finset.Icc (-256 : ℤ) 256
+  · rw [Finset.sum_eq_single (j - s)]
+    · simp
+    · intro b _ hb; simp [hb]
+    · intro habs; exact absurd hm habs
+  · have hhi : 256 < j - s := by
+      simp only [Finset.mem_Icc, not_and, not_le] at hm
+      exact hm hlo
+    rw [hf_hi (j - s) hhi, Finset.sum_eq_zero]
+    intro b hb
+    have hbne : b ≠ j - s := fun heq => hm (heq ▸ hb)
+    simp [hbne]
+
+lemma sum_range257_eq_Icc (w : ℕ → ℤ) (g : ℤ → ℤ) :
+    (∑ l ∈ Finset.range 257, w l * (g (-l) + g l)) =
+      ∑ m ∈ Finset.Icc (-256 : ℤ) 256,
+        (if m = 0 then 2 * w 0
+         else if 1 ≤ m ∧ m ≤ 256 then w m.toNat
+         else if -256 ≤ m ∧ m ≤ -1 then w (-m).toNat
+         else 0) * g m := by
+  let wExt : ℤ → ℤ := fun m =>
+    if m = 0 then 2 * w 0
+    else if 1 ≤ m ∧ m ≤ 256 then w m.toNat
+    else if -256 ≤ m ∧ m ≤ -1 then w (-m).toNat
+    else 0
+  have hsplit : Finset.Icc (-256 : ℤ) 256 =
+      insert 0 ((Finset.Icc (1 : ℤ) 256) ∪ (Finset.Icc (-256 : ℤ) (-1))) := by
+    ext m
+    simp only [Finset.mem_Icc, Finset.mem_insert, Finset.mem_union]
+    omega
+  rw [hsplit, Finset.sum_insert (by simp), Finset.sum_union (by
+    rw [Finset.disjoint_iff_ne]; intro a ha b hb; simp only [Finset.mem_Icc] at ha hb; omega)]
+  have h0 : wExt 0 * g 0 = w 0 * (g (-0) + g 0) := by
+    simp only [wExt, ↓reduceIte, neg_zero]; ring
+  have hpos : (∑ m ∈ Finset.Icc (1 : ℤ) 256, wExt m * g m) =
+      ∑ l ∈ Finset.Icc 1 256, w l * g l := by
+    refine Finset.sum_bij (fun m _ => m.toNat) ?_ ?_ ?_ ?_
+    · intro m hm; simp only [Finset.mem_Icc] at hm ⊢; omega
+    · intro a ha b hb h; simp only [Finset.mem_Icc] at ha hb; omega
+    · intro l hl; simp only [Finset.mem_Icc] at hl
+      refine ⟨(l : ℤ), by simp only [Finset.mem_Icc]; omega, by simp⟩
+    · intro m hm; simp only [Finset.mem_Icc] at hm
+      have h1 : m ≠ 0 := by omega
+      have h2 : 1 ≤ m ∧ m ≤ 256 := ⟨hm.1, hm.2⟩
+      have h3 : (m.toNat : ℤ) = m := Int.toNat_of_nonneg (by omega)
+      simp [wExt, h1, h2, h3]
+  have hneg : (∑ m ∈ Finset.Icc (-256 : ℤ) (-1), wExt m * g m) =
+      ∑ l ∈ Finset.Icc 1 256, w l * g (-l) := by
+    refine Finset.sum_bij (fun m _ => (-m).toNat) ?_ ?_ ?_ ?_
+    · intro m hm; simp only [Finset.mem_Icc] at hm ⊢; omega
+    · intro a ha b hb h; simp only [Finset.mem_Icc] at ha hb; omega
+    · intro l hl; simp only [Finset.mem_Icc] at hl
+      refine ⟨-(l : ℤ), by simp only [Finset.mem_Icc]; omega, by simp⟩
+    · intro m hm; simp only [Finset.mem_Icc] at hm
+      have h1 : m ≠ 0 := by omega
+      have h2 : ¬(1 ≤ m ∧ m ≤ 256) := by omega
+      have h3 : -256 ≤ m ∧ m ≤ -1 := ⟨hm.1, hm.2⟩
+      have h4 : -(((-m).toNat : ℤ)) = m := by omega
+      simp only [wExt, h1, h2, h3, and_self, ↓reduceIte, h4]
+  rw [h0, hpos, hneg]
+  have hrange : Finset.range 257 = insert 0 (Finset.Icc 1 256) := by
+    ext l; simp only [Finset.mem_range, Finset.mem_insert, Finset.mem_Icc]; omega
+  rw [hrange, Finset.sum_insert (by simp)]
+  simp only [Nat.cast_zero]
+  have hsum : (∑ x ∈ Finset.Icc 1 256, w x * (g (-↑x) + g ↑x)) =
+      (∑ l ∈ Finset.Icc 1 256, w l * g (-↑l)) + ∑ l ∈ Finset.Icc 1 256, w l * g ↑l := by
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl (fun l _ => by ring)
+  linarith
+
+-- Part F2: Indexing bridge for addList, wPad, tentStencil, stencil9, checkD2, dotOverlap
+
+lemma list_getD_eq_getElem_zero {xs : List ℤ} {i : ℕ} (hi : i < xs.length) :
+    xs.getD i 0 = xs[i] := by
+  simp [List.getD, List.getElem?_eq_getElem hi]
+
+lemma addList_length (xs ys : List ℤ) (h : xs.length = ys.length) :
+    (addList xs ys).length = xs.length := by
+  induction xs generalizing ys with
+  | nil => cases ys <;> simp_all [addList]
+  | cons x xs ih =>
+    cases ys with
+    | nil => simp at h
+    | cons y ys =>
+      simp only [List.length_cons] at h
+      simp [addList, ih ys (by omega)]
+
+lemma addList_getD (xs ys : List ℤ) (h : xs.length = ys.length) (r : ℕ) (hr : r < xs.length) :
+    (addList xs ys).getD r 0 = xs.getD r 0 + ys.getD r 0 := by
+  induction xs generalizing ys r with
+  | nil => simp at hr
+  | cons x xs ih =>
+    cases ys with
+    | nil => simp at h
+    | cons y ys =>
+      simp only [List.length_cons] at h hr
+      cases r with
+      | zero => simp [addList]
+      | succ r => simp only [addList, List.getD_cons_succ]; exact ih ys (by omega) r (by omega)
+
+lemma dotOverlap_eq_sum : ∀ (xs ys : List ℤ) (n : ℕ),
+    xs.length = n → ys.length = n →
+    dotOverlap xs ys = ∑ j : Fin n, xs.getD j.1 0 * ys.getD j.1 0
+  | [], [], 0, _, _ => by simp [dotOverlap]
+  | x :: xs, y :: ys, n + 1, hx, hy => by
+    simp only [List.length_cons] at hx hy
+    have hrec := dotOverlap_eq_sum xs ys n (by omega) (by omega)
+    rw [dotOverlap, hrec, Fin.sum_univ_succ]
+    simp
+  | [], _ :: _, _, hx, hy => by simp at hx hy; omega
+  | _ :: _, [], _, hx, hy => by simp at hx hy; omega
+  | _ :: _, _ :: _, 0, hx, _ => by simp at hx
+
+lemma checkD2_sound : ∀ (V rhs : List ℤ),
+    checkD2 V rhs = true → V.length = rhs.length + 2 ∧
+      ∀ r < rhs.length, V.getD r 0 - 2 * V.getD (r + 1) 0 + V.getD (r + 2) 0 = rhs.getD r 0
+  | v0 :: v1 :: v2 :: vs, r :: rs, h => by
+    simp only [checkD2, Bool.and_eq_true, beq_iff_eq] at h
+    have hrec := checkD2_sound (v1 :: v2 :: vs) rs h.2
+    refine ⟨by simp [hrec.1], ?_⟩
+    intro i hi
+    cases i with
+    | zero => simpa using h.1
+    | succ i =>
+      simp only [List.length_cons] at hi
+      have hi' := hrec.2 i (by omega)
+      simpa [List.getD_cons_succ] using hi'
+  | [v0, v1], [], _ => ⟨rfl, fun r hr => by simp at hr⟩
+  | [], [], h => by simp [checkD2] at h
+  | [_], [], h => by simp [checkD2] at h
+  | [], _ :: _, h => by simp [checkD2] at h
+  | [_], _ :: _, h => by simp [checkD2] at h
+  | [_, _], _ :: _, h => by simp [checkD2] at h
+  | _ :: _ :: _ :: _, [], h => by simp [checkD2] at h
+
+-- Part F3: wPad_getD, stencil9_getD, V_cert_eq_VTrue
+
+noncomputable def wExt (w : List ℤ) (m : ℤ) : ℤ :=
+  if m = 0 then 2 * w.getD 0 0
+  else if 1 ≤ m ∧ m ≤ 256 then w.getD m.toNat 0
+  else if -256 ≤ m ∧ m ≤ -1 then w.getD (-m).toNat 0
+  else 0
+
+lemma wPad_length {w : List ℤ} (hw : w.length = 257) : (wPad w).length = 1025 := by
+  cases w with
+  | nil => simp at hw
+  | cons w0 wt =>
+    simp only [List.length_cons] at hw
+    unfold wPad
+    simp only [List.length_append, List.length_reverse, List.length_cons, List.length_nil,
+      List.length_drop, List.length_replicate, hw]
+
+lemma wPad_getD {w : List ℤ} (hw : w.length = 257) {i : ℕ} (hi : i < 1025) :
+    (wPad w).getD i 0 = wExt w ((i : ℤ) - 256) := by
+  cases w with
+  | nil => simp at hw
+  | cons w0 wt =>
+    simp only [List.length_cons] at hw
+    have hwt : wt.length = 256 := by omega
+    have hrev : wt.reverse.length = 256 := by simp [hwt]
+    have hlt : i < (wPad (w0 :: wt)).length := by rw [wPad_length (by simp [hwt])]; exact hi
+    rw [list_getD_eq_getElem_zero hlt]
+    simp only [wPad, List.drop_succ_cons, List.drop_zero]
+    rcases lt_or_ge i 513 with hi513 | hi513
+    · rw [List.getElem_append_left (by simp [hwt]; omega)]
+      rcases lt_or_ge i 257 with hi257 | hi257
+      · rw [List.getElem_append_left (by simp [hwt]; omega)]
+        rcases lt_or_ge i 256 with hi256 | hi256
+        · rw [List.getElem_append_left (by simp [hwt]; omega), List.getElem_reverse]
+          have hm0 : ((i : ℤ) - 256) ≠ 0 := by omega
+          have hm1 : ¬(1 ≤ (i : ℤ) - 256 ∧ (i : ℤ) - 256 ≤ 256) := by omega
+          have hm2 : -256 ≤ (i : ℤ) - 256 ∧ (i : ℤ) - 256 ≤ -1 := by omega
+          have hidx : (-((i : ℤ) - 256)).toNat = (255 - i) + 1 := by omega
+          simp only [wExt, hm0, hm1, hm2, and_self, ↓reduceIte, hidx, List.getD_cons_succ]
+          rw [list_getD_eq_getElem_zero (by omega)]
+          simp [hwt]
+        · have heq : i = 256 := by omega
+          subst heq
+          rw [List.getElem_append_right (by simp [hwt])]
+          simp [hwt, wExt]
+      · rw [List.getElem_append_right (by simp [hwt]; omega)]
+        have hm0 : ((i : ℤ) - 256) ≠ 0 := by omega
+        have hm1 : 1 ≤ (i : ℤ) - 256 ∧ (i : ℤ) - 256 ≤ 256 := by omega
+        have hidx : ((i : ℤ) - 256).toNat = (i - 257) + 1 := by omega
+        simp only [wExt, hm0, hm1, and_self, ↓reduceIte, hidx, List.getD_cons_succ]
+        rw [list_getD_eq_getElem_zero (by omega)]
+        simp [hwt]
+    · rw [List.getElem_append_right (by simp [hwt]; omega), List.getElem_replicate]
+      have hm0 : ((i : ℤ) - 256) ≠ 0 := by omega
+      have hm1 : ¬(1 ≤ (i : ℤ) - 256 ∧ (i : ℤ) - 256 ≤ 256) := by omega
+      have hm2 : ¬(-256 ≤ (i : ℤ) - 256 ∧ (i : ℤ) - 256 ≤ -1) := by omega
+      simp only [wExt, hm0, hm1, hm2, ↓reduceIte]
+
+lemma tentStencil_length {k : ℕ} (hk : k ≤ 128) (c : ℤ) {wp : List ℤ} (hwp : wp.length = 1025) :
+    (tentStencil k c wp).length = 512 := by
+  unfold tentStencil
+  have ha : ((wp.drop (257 - 2 * k)).take 512).length = 512 := by
+    rw [List.length_take, List.length_drop, hwp]; omega
+  have hb : ((wp.drop 257).take 512).length = 512 := by
+    rw [List.length_take, List.length_drop, hwp]; omega
+  have hd : ((wp.drop (257 + 2 * k)).take 512).length = 512 := by
+    rw [List.length_take, List.length_drop, hwp]; omega
+  rw [List.length_map, addList_length _ _ (by rw [ha, addList_length _ _ (by rw [List.length_map, hb, hd]), List.length_map, hb])]
+  exact ha
+
+lemma tentStencil_getD {k : ℕ} (hk : k ≤ 128) (c : ℤ) {w : List ℤ} (hw : w.length = 257)
+    {r : ℕ} (hr : r < 512) :
+    (tentStencil k c (wPad w)).getD r 0 =
+      c * (wExt w ((r + 1 : ℤ) - 2 * (k : ℤ)) - 2 * wExt w (r + 1) + wExt w ((r + 1 : ℤ) + 2 * (k : ℤ))) := by
+  have hwp := wPad_length hw
+  unfold tentStencil
+  have hget_map : ∀ (xs : List ℤ) (f : ℤ → ℤ), r < xs.length → (xs.map f).getD r 0 = f (xs.getD r 0) := by
+    intro xs f hrx
+    rw [list_getD_eq_getElem_zero (by simpa using hrx), List.getElem_map, list_getD_eq_getElem_zero hrx]
+  have ha : ((wPad w).drop (257 - 2 * k) |>.take 512).length = 512 := by
+    rw [List.length_take, List.length_drop, hwp]; omega
+  have hb : ((wPad w).drop 257 |>.take 512).length = 512 := by
+    rw [List.length_take, List.length_drop, hwp]; omega
+  have hd : ((wPad w).drop (257 + 2 * k) |>.take 512).length = 512 := by
+    rw [List.length_take, List.length_drop, hwp]; omega
+  have hget_slice : ∀ d, d ≤ 513 → ((wPad w).drop d |>.take 512).getD r 0 = (wPad w).getD (d + r) 0 := by
+    intro d hd_le
+    rw [list_getD_eq_getElem_zero (by rw [List.length_take, List.length_drop, hwp]; omega),
+      List.getElem_take, List.getElem_drop,
+      list_getD_eq_getElem_zero (by rw [hwp]; omega)]
+  have hbc : ((wPad w).drop 257 |>.take 512 |>.map (fun x => -2 * x)).length = 512 := by
+    rw [List.length_map, hb]
+  rw [hget_map _ (fun x => c * x) (by rw [addList_length _ _ (by rw [ha, addList_length _ _ (by rw [hbc, hd]), hbc]), ha]; exact hr),
+    addList_getD _ _ (by rw [ha, addList_length _ _ (by rw [hbc, hd]), hbc]) (hr := by rw [ha]; exact hr),
+    addList_getD _ _ (by rw [hbc, hd]) (hr := by rw [hbc]; exact hr),
+    hget_map _ (fun x => -2 * x) (by rw [hb]; exact hr),
+    hget_slice (257 - 2 * k) (by omega), hget_slice 257 (by omega), hget_slice (257 + 2 * k) (by omega),
+    wPad_getD hw (by omega), wPad_getD hw (by omega), wPad_getD hw (by omega)]
+  have h1 : ((257 - 2 * k + r : ℕ) : ℤ) - 256 = (r + 1 : ℤ) - 2 * (k : ℤ) := by omega
+  have h2 : ((257 + r : ℕ) : ℤ) - 256 = (r + 1 : ℤ) := by omega
+  have h3 : ((257 + 2 * k + r : ℕ) : ℤ) - 256 = (r + 1 : ℤ) + 2 * (k : ℤ) := by omega
+  rw [h1, h2, h3]
+  ring
+
+-- Part F4: stencil9_getD, VTrue_d2_eq, and VCert_eq_VTrue bridge
+
+lemma foldl_addList_prop (w : List ℤ) (hw : w.length = 257) :
+    ∀ (ps : List (ℕ × ℤ)) (acc : List ℤ), acc.length = 512 →
+      (∀ p ∈ ps, p.1 ≤ 128) →
+      (ps.foldl (fun a p => addList a (tentStencil p.1 p.2 (wPad w))) acc).length = 512 ∧
+      ∀ r < 512, (ps.foldl (fun a p => addList a (tentStencil p.1 p.2 (wPad w))) acc).getD r 0 =
+        acc.getD r 0 + (ps.map (fun p =>
+          p.2 * (wExt w ((r + 1 : ℤ) - 2 * (p.1 : ℤ)) - 2 * wExt w (r + 1) +
+            wExt w ((r + 1 : ℤ) + 2 * (p.1 : ℤ))))).sum
+  | [], acc, hacc, _ => ⟨hacc, fun r _ => by simp⟩
+  | (k, c) :: ps, acc, hacc, hps => by
+    have hk : k ≤ 128 := hps (k, c) (by simp)
+    have hps' : ∀ p ∈ ps, p.1 ≤ 128 := fun p hp => hps p (by simp [hp])
+    have hts_len : (tentStencil k c (wPad w)).length = 512 :=
+      tentStencil_length hk c (wPad_length hw)
+    have hnext_len : (addList acc (tentStencil k c (wPad w))).length = 512 := by
+      rw [addList_length _ _ (by rw [hacc, hts_len]), hacc]
+    have hrec := foldl_addList_prop w hw ps (addList acc (tentStencil k c (wPad w))) hnext_len hps'
+    refine ⟨hrec.1, ?_⟩
+    intro r hr
+    simp only [List.foldl_cons, List.map_cons, List.sum_cons]
+    rw [hrec.2 r hr, addList_getD _ _ (by rw [hacc, hts_len]) (hr := by rw [hacc]; exact hr),
+      tentStencil_getD hk c hw hr]
     ring
 
-theorem C1a_ge_13_div_10 : (13 / 10 : ℝ) ≤ Constant1a.C1a := by
-  refine C1a_ge_of_normalized_bound (by norm_num) ?_
-  intro h hh_meas hh0 hh_supp hh_l2 hh_int hh_one M_sup hM_bdd
-  have hbs0 : ∀ i < 5, 0 < bs5 i := fun i hi => by interval_cases i <;> norm_num [tentPairs, bs5]
-  have hbs8 : ∀ i < 5, bs5 i ≤ 1 / 8 := fun i hi => by interval_cases i <;> norm_num [tentPairs, bs5]
-  have hlam0 : ∀ i < 5, 0 ≤ lam5 i := fun i hi => by interval_cases i <;> norm_num [tentPairs, lam5]
-  have hlam1 : ∑ i ∈ Finset.range 5, lam5 i = 1 := by
+noncomputable def VTrue (w : List ℤ) (j : ℕ) : ℤ :=
+  ∑ i ∈ Finset.range 9, cIntList.getD i 0 *
+    ∑ l ∈ Finset.range 257, w.getD l 0 *
+      (max 0 (2 * (ksTentList.getD i 0 : ℤ) - |(j : ℤ) - (l : ℤ)|) +
+       max 0 (2 * (ksTentList.getD i 0 : ℤ) - |(j : ℤ) + (l : ℤ)|))
+
+lemma VTrue_hi (w : List ℤ) {j : ℕ} (hj : 512 ≤ j) : VTrue w j = 0 := by
+  unfold VTrue
+  refine Finset.sum_eq_zero (fun i hi => ?_)
+  have hi9 : i < 9 := Finset.mem_range.mp hi
+  have hk : ksTentList.getD i 0 ≤ 128 := by
+    interval_cases i <;> decide +kernel
+  have hzero : (∑ l ∈ Finset.range 257, w.getD l 0 *
+      (max 0 (2 * (ksTentList.getD i 0 : ℤ) - |(j : ℤ) - (l : ℤ)|) +
+       max 0 (2 * (ksTentList.getD i 0 : ℤ) - |(j : ℤ) + (l : ℤ)|))) = 0 := by
+    refine Finset.sum_eq_zero (fun l hl => ?_)
+    have hl257 : l < 257 := Finset.mem_range.mp hl
+    have h1 : 2 * (ksTentList.getD i 0 : ℤ) ≤ |(j : ℤ) - (l : ℤ)| := by
+      have : (l : ℤ) ≤ 256 := by omega
+      have : (512 : ℤ) ≤ j := by exact_mod_cast hj
+      have : (ksTentList.getD i 0 : ℤ) ≤ 128 := by exact_mod_cast hk
+      have hsub : 2 * (ksTentList.getD i 0 : ℤ) ≤ (j : ℤ) - (l : ℤ) := by omega
+      exact hsub.trans (le_abs_self _)
+    have h2 : 2 * (ksTentList.getD i 0 : ℤ) ≤ |(j : ℤ) + (l : ℤ)| := by
+      have : (512 : ℤ) ≤ j := by exact_mod_cast hj
+      have : (ksTentList.getD i 0 : ℤ) ≤ 128 := by exact_mod_cast hk
+      have hadd : 2 * (ksTentList.getD i 0 : ℤ) ≤ (j : ℤ) + (l : ℤ) := by omega
+      exact hadd.trans (le_abs_self _)
+    have hm1 : max 0 (2 * (ksTentList.getD i 0 : ℤ) - |(j : ℤ) - (l : ℤ)|) = 0 := max_eq_left (by omega)
+    have hm2 : max 0 (2 * (ksTentList.getD i 0 : ℤ) - |(j : ℤ) + (l : ℤ)|) = 0 := max_eq_left (by omega)
+    rw [hm1, hm2, add_zero, mul_zero]
+  rw [hzero, mul_zero]
+
+lemma VTrue_d2_eq {w : List ℤ} (hw : w.length = 257) {r : ℕ} (hr : r < 512) :
+    VTrue w r - 2 * VTrue w (r + 1) + VTrue w (r + 2) = (stencil9 (wPad w)).getD r 0 := by
+  have hps : ∀ p ∈ List.zip ksTentList cIntList, p.1 ≤ 128 := by decide +kernel
+  have hfold := foldl_addList_prop w hw (List.zip ksTentList cIntList) (List.replicate 512 0)
+    (List.length_replicate) hps
+  have hst : (stencil9 (wPad w)).getD r 0 =
+      ∑ i ∈ Finset.range 9, cIntList.getD i 0 *
+        (wExt w ((r + 1 : ℤ) - 2 * (ksTentList.getD i 0 : ℤ)) - 2 * wExt w (r + 1) +
+          wExt w ((r + 1 : ℤ) + 2 * (ksTentList.getD i 0 : ℤ))) := by
+    change (List.foldl (fun a p => addList a (tentStencil p.1 p.2 (wPad w))) (List.replicate 512 0)
+      (List.zip ksTentList cIntList)).getD r 0 = _
+    rw [hfold.2 r hr]
+    have h0 : (List.replicate 512 (0 : ℤ)).getD r 0 = 0 := by
+      rw [list_getD_eq_getElem_zero (by rw [List.length_replicate]; exact hr), List.getElem_replicate]
+    rw [h0, zero_add]
+    simp only [ksTentList, cIntList, List.zip, List.zipWith, List.map, List.sum_cons, List.sum_nil, add_zero]
     simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add]
-    norm_num [tentPairs, lam5]
-  have hS1_eq : (∑ j ∈ Finset.Icc 1 N_modes, a5 j ^ 2 / ell5 j) = (S1_up_Q : ℝ) := by
-    have hlenA : A_list.length = N_modes := by decide
-    have hlenE : E_list.length = N_modes := by decide
-    have hbij : (∑ j ∈ Finset.Icc 1 N_modes, a5 j ^ 2 / ell5 j) =
-        ∑ k ∈ Finset.range A_list.length,
-          (((A_list.getD k 0 : ℤ) : ℝ) / (D_a : ℝ)) ^ 2 /
-            (((E_list.getD k 0 : ℕ) : ℝ) / (D_ell : ℝ)) := by
-      refine Finset.sum_bij (fun j _ => j - 1) ?_ ?_ ?_ ?_
-      · intro j hj; rw [Finset.mem_Icc] at hj; rw [Finset.mem_range]; omega
-      · intro j1 hj1 j2 hj2 h; rw [Finset.mem_Icc] at hj1 hj2; omega
-      · intro k hk; rw [Finset.mem_range] at hk
-        exact ⟨k + 1, Finset.mem_Icc.mpr (by omega), by omega⟩
-      · intro j _; simp [a5, ell5]
-    rw [hbij, zip_sum_eq A_list E_list (hlenA.trans hlenE.symm)]
-    rfl
-  have hS1_pos : (0 : ℝ) < (S1_up_Q : ℝ) := by exact_mod_cast cert_ineq1
-  have hlt : (13 / 10 : ℝ) + 1 < 8 / 3 + (16 / 3) * ((999675 / 1000000 : ℝ) ^ 2 / (S1_up_Q : ℝ)) := by
-    have := Rat.cast_lt (K := ℝ).mpr cert_ineq2
-    push_cast [tau_Q, mG_lo_Q] at this
-    exact this
-  have hsq : ((13 / 10 : ℝ) - 1) * ((∫ t, tentMix 5 bs5 lam5 t ^ 2) - 1) <
-      ((8 / 3 + (16 / 3) * ((999675 / 1000000 : ℝ) ^ 2 / (S1_up_Q : ℝ))) - ((13 / 10 : ℝ) + 1)) ^ 2 := by
-    rw [integral_tentMix5_sq]
-    have := Rat.cast_lt (K := ℝ).mpr cert_ineq3
-    push_cast [K2_Q, tau_Q, mG_lo_Q] at this
-    exact this
-  exact master_inequality hh_meas hh0 hh_supp hh_l2 hh_int hh_one hbs0 hbs8 hlam0 hlam1
-    (fun j hj => (ell5_ok j hj).1) (fun j hj => (ell5_ok j hj).2)
-    (by norm_num) G_lower_bound hS1_eq.le hS1_pos hM_bdd hlt hsq
+    simp [List.getD]
+    ring
+  rw [hst]
+  unfold VTrue
+  have hexp : ∀ i ∈ Finset.range 9,
+      cIntList.getD i 0 * (∑ l ∈ Finset.range 257, w.getD l 0 *
+        (max 0 (2 * (ksTentList.getD i 0 : ℤ) - |(r : ℤ) - l|) +
+         max 0 (2 * (ksTentList.getD i 0 : ℤ) - |(r : ℤ) + l|))) -
+      2 * (cIntList.getD i 0 * (∑ l ∈ Finset.range 257, w.getD l 0 *
+        (max 0 (2 * (ksTentList.getD i 0 : ℤ) - |((r + 1 : ℕ) : ℤ) - l|) +
+         max 0 (2 * (ksTentList.getD i 0 : ℤ) - |((r + 1 : ℕ) : ℤ) + l|)))) +
+      cIntList.getD i 0 * (∑ l ∈ Finset.range 257, w.getD l 0 *
+        (max 0 (2 * (ksTentList.getD i 0 : ℤ) - |((r + 2 : ℕ) : ℤ) - l|) +
+         max 0 (2 * (ksTentList.getD i 0 : ℤ) - |((r + 2 : ℕ) : ℤ) + l|))) =
+      cIntList.getD i 0 *
+        (wExt w ((r + 1 : ℤ) - 2 * (ksTentList.getD i 0 : ℤ)) - 2 * wExt w (r + 1) +
+          wExt w ((r + 1 : ℤ) + 2 * (ksTentList.getD i 0 : ℤ))) := by
+    intro i hi
+    have hi9 : i < 9 := Finset.mem_range.mp hi
+    have hk1 : 1 ≤ (ksTentList.getD i 0 : ℤ) := by
+      have : 1 ≤ ksTentList.getD i 0 := by interval_cases i <;> decide +kernel
+      exact_mod_cast this
+    have hk128 : (ksTentList.getD i 0 : ℤ) ≤ 128 := by
+      have : ksTentList.getD i 0 ≤ 128 := by interval_cases i <;> decide +kernel
+      exact_mod_cast this
+    set k : ℤ := (ksTentList.getD i 0 : ℤ)
+    have hI0' := sum_range257_eq_Icc (fun l => w.getD l 0) (fun m => max 0 (2 * k - |(r : ℤ) - m|))
+    have hI1' := sum_range257_eq_Icc (fun l => w.getD l 0) (fun m => max 0 (2 * k - |((r + 1 : ℕ) : ℤ) - m|))
+    have hI2' := sum_range257_eq_Icc (fun l => w.getD l 0) (fun m => max 0 (2 * k - |((r + 2 : ℕ) : ℤ) - m|))
+    have hcomm : ∀ j : ℤ,
+        (∑ l ∈ Finset.range 257, w.getD l 0 * (max 0 (2 * k - |j - l|) + max 0 (2 * k - |j + l|))) =
+        ∑ l ∈ Finset.range 257, w.getD l 0 * (max 0 (2 * k - |j - (-↑l)|) + max 0 (2 * k - |j - ↑l|)) := by
+      intro j; refine Finset.sum_congr rfl (fun l _ => ?_); simp [sub_neg_eq_add, add_comm]
+    rw [hcomm r, hcomm ((r + 1 : ℕ) : ℤ), hcomm ((r + 2 : ℕ) : ℤ), hI0', hI1', hI2']
+    have hcomb :
+        (∑ m ∈ Finset.Icc (-256 : ℤ) 256, wExt w m * max 0 (2 * k - |(r : ℤ) - m|)) -
+        2 * (∑ m ∈ Finset.Icc (-256 : ℤ) 256, wExt w m * max 0 (2 * k - |((r + 1 : ℕ) : ℤ) - m|)) +
+        ∑ m ∈ Finset.Icc (-256 : ℤ) 256, wExt w m * max 0 (2 * k - |((r + 2 : ℕ) : ℤ) - m|) =
+        ∑ m ∈ Finset.Icc (-256 : ℤ) 256, wExt w m *
+          ((if (r + 1 : ℤ) - m = 2 * k then 1 else 0) +
+           (if (r + 1 : ℤ) - m = -2 * k then 1 else 0) -
+           (if (r + 1 : ℤ) - m = 0 then 2 else 0)) := by
+      rw [Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl (fun m _ => ?_)
+      have h1 : (r : ℤ) - m = ((r + 1 : ℤ) - m) - 1 := by ring
+      have h2 : ((r + 1 : ℕ) : ℤ) - m = (r + 1 : ℤ) - m := by push_cast; ring
+      have h3 : ((r + 2 : ℕ) : ℤ) - m = ((r + 1 : ℤ) - m) + 1 := by push_cast; ring
+      have hd2 := tentZ_d2 ((r + 1 : ℤ) - m) k hk1
+      rw [h1, h2, h3]
+      linear_combination wExt w m * hd2
+    have hwext : ∀ m, (if m = 0 then 2 * w.getD 0 0
+        else if 1 ≤ m ∧ m ≤ 256 then w.getD m.toNat 0
+        else if -256 ≤ m ∧ m ≤ -1 then w.getD (-m).toNat 0 else 0) = wExt w m := fun _ => rfl
+    simp_rw [hwext]
+    rw [show ∀ A B C : ℤ, cIntList.getD i 0 * A - 2 * (cIntList.getD i 0 * B) + cIntList.getD i 0 * C =
+      cIntList.getD i 0 * (A - 2 * B + C) from fun _ _ _ => by ring, hcomb]
+    have hf_hi : ∀ m, 256 < m → wExt w m = 0 := fun m hm => by
+      simp [wExt, show m ≠ 0 by omega, show ¬(1 ≤ m ∧ m ≤ 256) by omega, show ¬(-256 ≤ m ∧ m ≤ -1) by omega]
+    have hdel1 := sum_Icc_delta (wExt w) hf_hi (2 * k) (r + 1) (by omega)
+    have hdel2 := sum_Icc_delta (wExt w) hf_hi (-2 * k) (r + 1) (by omega)
+    have hdel0 := sum_Icc_delta (wExt w) hf_hi 0 (r + 1) (by omega)
+    have hsplit : (∑ m ∈ Finset.Icc (-256 : ℤ) 256, wExt w m *
+          ((if (r + 1 : ℤ) - m = 2 * k then 1 else 0) +
+           (if (r + 1 : ℤ) - m = -2 * k then 1 else 0) -
+           (if (r + 1 : ℤ) - m = 0 then 2 else 0))) =
+        (∑ m ∈ Finset.Icc (-256 : ℤ) 256, wExt w m * (if (r + 1 : ℤ) - m = 2 * k then 1 else 0)) +
+        (∑ m ∈ Finset.Icc (-256 : ℤ) 256, wExt w m * (if (r + 1 : ℤ) - m = -2 * k then 1 else 0)) -
+        2 * (∑ m ∈ Finset.Icc (-256 : ℤ) 256, wExt w m * (if (r + 1 : ℤ) - m = 0 then 1 else 0)) := by
+      rw [Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl (fun m _ => ?_)
+      split_ifs <;> ring
+    rw [hsplit, hdel1, hdel2, hdel0]
+    have hsub1 : (r + 1 : ℤ) - -2 * k = (r + 1 : ℤ) + 2 * k := by ring
+    have hsub2 : (r + 1 : ℤ) - 0 = (r + 1 : ℤ) := by ring
+    rw [hsub1, hsub2]
+    ring
+  rw [Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl (fun i hi => by
+    have := hexp i hi
+    linarith)
+
+-- Final Part 1: Concrete kernel, V1Cert/V2Cert = VTrue, vFunc, and Q11/Q12/Q22 identities
+
+noncomputable def ksTent (i : ℕ) : ℝ := ((ksTentList.getD i 1 : ℕ) : ℝ) / 1024
+noncomputable def lamsTent (i : ℕ) : ℝ := ((lamsIntList.getD i 0 : ℕ) : ℝ) / 10000
+noncomputable def K1 (t : ℝ) : ℝ := tentMix 9 ksTent lamsTent t
+noncomputable def cCosh : ℝ := (cCoshNum : ℝ) / (cCoshDen : ℝ)
+
+noncomputable def psi (t : ℝ) : ℝ :=
+  K1 t - cCosh * Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun s => Real.cosh (16 * s)) t
+
+noncomputable def w1Vec (j : Fin 257) : ℝ := (w1List.getD j.1 0 : ℝ) / (D_w : ℝ)
+noncomputable def w2Vec (j : Fin 257) : ℝ := (w2List.getD j.1 0 : ℝ) / (D_w : ℝ)
+
+noncomputable def vFunc (w : Fin 257 → ℝ) (x : ℝ) : ℝ :=
+  ∑ j : Fin 257, w j * (K1 (x - (j.1 : ℝ) / 1024) + K1 (x + (j.1 : ℝ) / 1024))
+
+lemma ksTent_pos : ∀ i < 9, 0 < ksTent i := by
+  intro i hi; unfold ksTent; interval_cases i <;> norm_num [ksTentList]
+
+lemma ksTent_le : ∀ i < 9, ksTent i ≤ 1 / 8 := by
+  intro i hi; unfold ksTent; interval_cases i <;> norm_num [ksTentList]
+
+lemma lamsTent_nonneg : ∀ i < 9, 0 ≤ lamsTent i := by
+  intro i hi; unfold lamsTent; positivity
+
+lemma sum_lamsTent_eq_one : ∑ i ∈ Finset.range 9, lamsTent i = 1 := by
+  simp_rw [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add]
+  norm_num [lamsTent, lamsIntList]
+
+lemma lam_tent_grid_eq {i : ℕ} (hi : i < 9) (d : ℤ) :
+    lamsTent i * tent (ksTent i) ((d : ℝ) / 1024) =
+      ((cIntList.getD i 0 : ℝ) / (denK : ℝ)) * (max 0 (2 * (ksTentList.getD i 0 : ℤ) - |d|) : ℝ) := by
+  have hk_get : ksTentList.getD i 1 = ksTentList.getD i 0 := by
+    interval_cases i <;> rfl
+  have hcoeff : lamsTent i * (256 / ((ksTentList.getD i 0 : ℕ) : ℝ) ^ 2) =
+      (cIntList.getD i 0 : ℝ) / (denK : ℝ) := by
+    interval_cases i <;> norm_num [lamsTent, lamsIntList, ksTentList, cIntList, denK]
+  have hk0_nat : 0 < ksTentList.getD i 0 := by
+    interval_cases i <;> decide +kernel
+  unfold tent ksTent
+  rw [hk_get]
+  set k : ℕ := ksTentList.getD i 0
+  have hk0 : (0 : ℝ) < k := by exact_mod_cast hk0_nat
+  have hmax : max 0 (1 - |(d : ℝ) / 1024| / (2 * ((k : ℝ) / 1024))) =
+      ((max 0 (2 * (k : ℤ) - |d|) : ℤ) : ℝ) / (2 * (k : ℝ)) := by
+    have hdiv : |(d : ℝ) / 1024| / (2 * ((k : ℝ) / 1024)) = (|d| : ℝ) / (2 * (k : ℝ)) := by
+      rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 1024)]; field_simp
+    rw [hdiv]
+    rcases le_total (|d| : ℝ) (2 * (k : ℝ)) with hle | hge
+    · have h1 : 0 ≤ 1 - (|d| : ℝ) / (2 * (k : ℝ)) := by
+        have : (|d| : ℝ) / (2 * (k : ℝ)) ≤ 1 := (div_le_one (by positivity)).2 hle
+        linarith
+      have h2 : (0 : ℤ) ≤ 2 * (k : ℤ) - |d| := by
+        have : (|d| : ℝ) ≤ (2 * (k : ℤ) : ℝ) := by exact_mod_cast hle
+        have : |d| ≤ 2 * (k : ℤ) := by exact_mod_cast this
+        omega
+      rw [max_eq_right h1, max_eq_right h2]
+      push_cast; field_simp
+    · have h1 : 1 - (|d| : ℝ) / (2 * (k : ℝ)) ≤ 0 := by
+        have : 1 ≤ (|d| : ℝ) / (2 * (k : ℝ)) := (one_le_div (by positivity)).2 hge
+        linarith
+      have h2 : 2 * (k : ℤ) - |d| ≤ 0 := by
+        have : (2 * (k : ℤ) : ℝ) ≤ (|d| : ℝ) := by exact_mod_cast hge
+        have : 2 * (k : ℤ) ≤ |d| := by exact_mod_cast this
+        omega
+      rw [max_eq_left h1, max_eq_left h2]
+      push_cast; ring
+  rw [hmax]
+  calc lamsTent i * (1 / (2 * ((k : ℝ) / 1024)) * (((max 0 (2 * (k : ℤ) - |d|) : ℤ) : ℝ) / (2 * (k : ℝ))))
+      = (lamsTent i * (256 / ((k : ℝ) ^ 2))) * ((max 0 (2 * (k : ℤ) - |d|) : ℤ) : ℝ) := by ring
+    _ = ((cIntList.getD i 0 : ℝ) / (denK : ℝ)) * ((max 0 (2 * (k : ℤ) - |d|) : ℤ) : ℝ) := by rw [hcoeff]
+    _ = ((cIntList.getD i 0 : ℝ) / (denK : ℝ)) * (max 0 (2 * (k : ℤ) - |d|) : ℝ) := by push_cast; rfl
+
+lemma VCert_bridge (V w : List ℤ) (hw : w.length = 257)
+    (htail : V.drop 512 = [0, 0]) (hd2 : checkD2 V (stencil9 (wPad w)) = true) :
+    V.length = 514 ∧ ∀ j ≤ 513, V.getD j 0 = VTrue w j := by
+  have hchk := checkD2_sound V (stencil9 (wPad w)) hd2
+  have hps : ∀ p ∈ List.zip ksTentList cIntList, p.1 ≤ 128 := by decide +kernel
+  have hst_len : (stencil9 (wPad w)).length = 512 :=
+    (foldl_addList_prop w hw (List.zip ksTentList cIntList) (List.replicate 512 0)
+      List.length_replicate hps).1
+  have hV_len : V.length = 514 := by omega
+  refine ⟨hV_len, ?_⟩
+  have h512 : V.getD 512 0 = 0 := by
+    rw [list_getD_eq_getElem_zero (by omega)]
+    have h0 := congrArg (fun xs : List ℤ => xs.getD 0 0) htail
+    have : (V.drop 512).getD 0 0 = 0 := by simpa using h0
+    rw [list_getD_eq_getElem_zero (by rw [htail]; simp), List.getElem_drop] at this
+    simpa using this
+  have h513 : V.getD 513 0 = 0 := by
+    rw [list_getD_eq_getElem_zero (by omega)]
+    have h1 := congrArg (fun xs : List ℤ => xs.getD 1 0) htail
+    have : (V.drop 512).getD 1 0 = 0 := by simpa using h1
+    rw [list_getD_eq_getElem_zero (by rw [htail]; simp), List.getElem_drop] at this
+    simpa using this
+  refine d2_backward_eq (fun j => V.getD j 0) (VTrue w)
+    (by rw [h512, VTrue_hi w (by norm_num)]) (by rw [h513, VTrue_hi w (by norm_num)]) ?_
+  intro j hj
+  rw [hchk.2 j (by omega), VTrue_d2_eq hw hj]
+
+lemma VCert_eq_vFunc (V wList : List ℤ) (wVec : Fin 257 → ℝ)
+    (hw_vec : ∀ l : Fin 257, wVec l = (wList.getD l.1 0 : ℝ) / (D_w : ℝ))
+    (hV : ∀ j ≤ 513, V.getD j 0 = VTrue wList j)
+    {j : ℕ} (hj : j < 257) :
+    (V.getD j 0 : ℝ) / ((denK : ℝ) * (D_w : ℝ)) = vFunc wVec ((j : ℝ) / 1024) := by
+  have hdenK0 : (denK : ℝ) ≠ 0 := by norm_num [denK]
+  have hDw0 : (D_w : ℝ) ≠ 0 := by norm_num [D_w]
+  rw [hV j (by omega)]
+  unfold VTrue vFunc K1 tentMix
+  push_cast
+  have hterm : ∀ i ∈ Finset.range 9,
+      ((cIntList.getD i 0 : ℝ) * ∑ x ∈ Finset.range 257, (wList.getD x 0 : ℝ) *
+        (max (0 : ℝ) (2 * ((ksTentList.getD i 0 : ℕ) : ℝ) - |(j : ℝ) - (x : ℝ)|) +
+         max (0 : ℝ) (2 * ((ksTentList.getD i 0 : ℕ) : ℝ) - |(j : ℝ) + (x : ℝ)|))) / ((denK : ℝ) * (D_w : ℝ)) =
+      ∑ x ∈ Finset.range 257,
+        (wList.getD x 0 : ℝ) / (D_w : ℝ) * (lamsTent i * tent (ksTent i) ((j : ℝ) / 1024 - (x : ℝ) / 1024) +
+          lamsTent i * tent (ksTent i) ((j : ℝ) / 1024 + (x : ℝ) / 1024)) := by
+    intro i hi
+    have hi9 : i < 9 := Finset.mem_range.mp hi
+    rw [Finset.mul_sum, Finset.sum_div]
+    refine Finset.sum_congr rfl (fun l _ => ?_)
+    have h1 := lam_tent_grid_eq hi9 ((j : ℤ) - (l : ℤ))
+    have h2 := lam_tent_grid_eq hi9 ((j : ℤ) + (l : ℤ))
+    have hd1 : (((j : ℤ) - (l : ℤ) : ℤ) : ℝ) / 1024 = (j : ℝ) / 1024 - (l : ℝ) / 1024 := by push_cast; ring
+    have hd2 : (((j : ℤ) + (l : ℤ) : ℤ) : ℝ) / 1024 = (j : ℝ) / 1024 + (l : ℝ) / 1024 := by push_cast; ring
+    rw [hd1] at h1; rw [hd2] at h2
+    push_cast [Int.cast_max, Int.cast_abs] at h1 h2
+    have hmul : (cIntList.getD i 0 : ℝ) * ((wList.getD l 0 : ℝ) *
+        (max 0 (2 * ((ksTentList.getD i 0 : ℕ) : ℝ) - |(j : ℝ) - (l : ℝ)|) +
+         max 0 (2 * ((ksTentList.getD i 0 : ℕ) : ℝ) - |(j : ℝ) + (l : ℝ)|))) / ((denK : ℝ) * (D_w : ℝ)) =
+        ((wList.getD l 0 : ℝ) / (D_w : ℝ)) *
+          (((cIntList.getD i 0 : ℝ) / (denK : ℝ)) * max 0 (2 * ((ksTentList.getD i 0 : ℕ) : ℝ) - |(j : ℝ) - (l : ℝ)|) +
+           ((cIntList.getD i 0 : ℝ) / (denK : ℝ)) * max 0 (2 * ((ksTentList.getD i 0 : ℕ) : ℝ) - |(j : ℝ) + (l : ℝ)|)) := by
+      field_simp
+    rw [hmul, ← h1, ← h2]
+  rw [Finset.sum_div, Finset.sum_congr rfl hterm, Finset.sum_comm, ← Fin.sum_univ_eq_sum_range]
+  refine Finset.sum_congr rfl (fun l _ => ?_)
+  rw [← hw_vec l, ← Finset.sum_add_distrib, Finset.mul_sum]
+
+lemma dotOverlap_vFunc_eq (wA_list V_list : List ℤ) (wA wB : Fin 257 → ℝ)
+    (hwA_len : wA_list.length = 257) (hV_len : V_list.length = 514)
+    (hwA_vec : ∀ j : Fin 257, wA j = (wA_list.getD j.1 0 : ℝ) / (D_w : ℝ))
+    (hV_func : ∀ j < 257, (V_list.getD j 0 : ℝ) / ((denK : ℝ) * (D_w : ℝ)) = vFunc wB ((j : ℝ) / 1024)) :
+    (dotOverlap wA_list (V_list.take 257) : ℝ) / (D_Q_int : ℝ) =
+      ∑ i ∈ Finset.range 9, lamsTent i * ∑ j : Fin 257, ∑ k : Fin 257, wA j * wB k *
+        (tent (ksTent i) ((j.1 : ℝ) / 1024 - (k.1 : ℝ) / 1024) +
+         tent (ksTent i) ((j.1 : ℝ) / 1024 + (k.1 : ℝ) / 1024)) := by
+  have htake_len : (V_list.take 257).length = 257 := by rw [List.length_take, hV_len]; omega
+  rw [dotOverlap_eq_sum wA_list (V_list.take 257) 257 hwA_len htake_len]
+  push_cast [D_Q_int]
+  rw [Finset.sum_div]
+  have hleft : (∑ j : Fin 257, (wA_list.getD j.1 0 : ℝ) * ((V_list.take 257).getD j.1 0 : ℝ) / ((denK : ℝ) * (D_w : ℝ) * (D_w : ℝ))) =
+      ∑ j : Fin 257, wA j * vFunc wB ((j.1 : ℝ) / 1024) := by
+    refine Finset.sum_congr rfl (fun j _ => ?_)
+    have hget : (V_list.take 257).getD j.1 0 = V_list.getD j.1 0 := by
+      rw [list_getD_eq_getElem_zero (by rw [htake_len]; exact j.2),
+          List.getElem_take, list_getD_eq_getElem_zero (by rw [hV_len]; omega)]
+    rw [hget, hwA_vec j, ← hV_func j.1 j.2]
+    have hdenK0 : (denK : ℝ) ≠ 0 := by norm_num [denK]
+    have hDw0 : (D_w : ℝ) ≠ 0 := by norm_num [D_w]
+    field_simp
+  rw [hleft]
+  have hterm : ∀ j : Fin 257, wA j * vFunc wB ((j.1 : ℝ) / 1024) =
+      ∑ i ∈ Finset.range 9, lamsTent i * ∑ k : Fin 257, wA j * wB k *
+        (tent (ksTent i) ((j.1 : ℝ) / 1024 - (k.1 : ℝ) / 1024) +
+         tent (ksTent i) ((j.1 : ℝ) / 1024 + (k.1 : ℝ) / 1024)) := by
+    intro j
+    unfold vFunc K1 tentMix
+    rw [Finset.mul_sum]
+    have hswap : (∑ k : Fin 257, wA j * (wB k *
+        (∑ i ∈ Finset.range 9, lamsTent i * tent (ksTent i) ((j.1 : ℝ) / 1024 - (k.1 : ℝ) / 1024) +
+         ∑ i ∈ Finset.range 9, lamsTent i * tent (ksTent i) ((j.1 : ℝ) / 1024 + (k.1 : ℝ) / 1024)))) =
+        ∑ k : Fin 257, ∑ i ∈ Finset.range 9, lamsTent i * (wA j * wB k *
+          (tent (ksTent i) ((j.1 : ℝ) / 1024 - (k.1 : ℝ) / 1024) +
+           tent (ksTent i) ((j.1 : ℝ) / 1024 + (k.1 : ℝ) / 1024))) := by
+      refine Finset.sum_congr rfl (fun k _ => ?_)
+      rw [← Finset.sum_add_distrib, Finset.mul_sum, Finset.mul_sum]
+      refine Finset.sum_congr rfl (fun i _ => by ring)
+    rw [hswap, Finset.sum_comm]
+    refine Finset.sum_congr rfl (fun i _ => by rw [← Finset.mul_sum])
+  simp_rw [hterm]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl (fun i _ => ?_)
+  rw [Finset.mul_sum]
+
+lemma Q11_eq : (Q11_int : ℝ) / (D_Q_int : ℝ) =
+    ∑ i ∈ Finset.range 9, lamsTent i * ∑ j : Fin 257, ∑ k : Fin 257, w1Vec j * w1Vec k *
+      (tent (ksTent i) ((j.1 : ℝ) / 1024 - (k.1 : ℝ) / 1024) +
+       tent (ksTent i) ((j.1 : ℝ) / 1024 + (k.1 : ℝ) / 1024)) :=
+  dotOverlap_vFunc_eq w1List V1Cert w1Vec w1Vec w1List_len
+    (VCert_bridge V1Cert w1List w1List_len V1Cert_tail V1Cert_d2_ok).1 (fun _ => rfl)
+    (fun _ hj => VCert_eq_vFunc V1Cert w1List w1Vec (fun _ => rfl)
+      (VCert_bridge V1Cert w1List w1List_len V1Cert_tail V1Cert_d2_ok).2 hj)
+
+lemma Q12_eq : (Q12_int : ℝ) / (D_Q_int : ℝ) =
+    ∑ i ∈ Finset.range 9, lamsTent i * ∑ j : Fin 257, ∑ k : Fin 257, w1Vec j * w2Vec k *
+      (tent (ksTent i) ((j.1 : ℝ) / 1024 - (k.1 : ℝ) / 1024) +
+       tent (ksTent i) ((j.1 : ℝ) / 1024 + (k.1 : ℝ) / 1024)) :=
+  dotOverlap_vFunc_eq w1List V2Cert w1Vec w2Vec w1List_len
+    (VCert_bridge V2Cert w2List w2List_len V2Cert_tail V2Cert_d2_ok).1 (fun _ => rfl)
+    (fun _ hj => VCert_eq_vFunc V2Cert w2List w2Vec (fun _ => rfl)
+      (VCert_bridge V2Cert w2List w2List_len V2Cert_tail V2Cert_d2_ok).2 hj)
+
+lemma Q22_eq : (Q22_int : ℝ) / (D_Q_int : ℝ) =
+    ∑ i ∈ Finset.range 9, lamsTent i * ∑ j : Fin 257, ∑ k : Fin 257, w2Vec j * w2Vec k *
+      (tent (ksTent i) ((j.1 : ℝ) / 1024 - (k.1 : ℝ) / 1024) +
+       tent (ksTent i) ((j.1 : ℝ) / 1024 + (k.1 : ℝ) / 1024)) :=
+  dotOverlap_vFunc_eq w2List V2Cert w2Vec w2Vec w2List_len
+    (VCert_bridge V2Cert w2List w2List_len V2Cert_tail V2Cert_d2_ok).1 (fun _ => rfl)
+    (fun _ hj => VCert_eq_vFunc V2Cert w2List w2Vec (fun _ => rfl)
+      (VCert_bridge V2Cert w2List w2List_len V2Cert_tail V2Cert_d2_ok).2 hj)
+
+-- Final Part 2: Exponential bounds, checkV1Ge/checkV2Ge soundness, and grid-to-interval lifting
+
+lemma eHiList_len : eHiList.length = 257 := by decide +kernel
+lemma eLoList_len : eLoList.length = 257 := by decide +kernel
+lemma eInvHiList_len : eInvHiList.length = 257 := by decide +kernel
+lemma eInvLoList_len : eInvLoList.length = 257 := by decide +kernel
+lemma sqHiList_len : sqHiList.length = 11 := by decide +kernel
+lemma sqLoList_len : sqLoList.length = 11 := by decide +kernel
+lemma sqnHiList_len : sqnHiList.length = 11 := by decide +kernel
+lemma sqnLoList_len : sqnLoList.length = 11 := by decide +kernel
+
+lemma sum_range10_taylor (x : ℝ) :
+    ∑ m ∈ Finset.range 10, x ^ m / (m.factorial : ℝ) =
+      1 + x + x ^ 2 / 2 + x ^ 3 / 6 + x ^ 4 / 24 + x ^ 5 / 120 +
+        x ^ 6 / 720 + x ^ 7 / 5040 + x ^ 8 / 40320 + x ^ 9 / 362880 := by
+  have hf0 : Nat.factorial 0 = 1 := by decide
+  have hf1 : Nat.factorial 1 = 1 := by decide
+  have hf2 : Nat.factorial 2 = 2 := by decide
+  have hf3 : Nat.factorial 3 = 6 := by decide
+  have hf4 : Nat.factorial 4 = 24 := by decide
+  have hf5 : Nat.factorial 5 = 120 := by decide
+  have hf6 : Nat.factorial 6 = 720 := by decide
+  have hf7 : Nat.factorial 7 = 5040 := by decide
+  have hf8 : Nat.factorial 8 = 40320 := by decide
+  have hf9 : Nat.factorial 9 = 362880 := by decide
+  simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add]
+  rw [hf0, hf1, hf2, hf3, hf4, hf5, hf6, hf7, hf8, hf9]
+  push_cast
+  ring
+
+lemma h10fac_val : (Nat.factorial 10 * 10 : ℕ) = 36288000 := by decide
+
+lemma exp_1_64_bounds :
+    (r_lo_num : ℝ) / (D15_nat : ℝ) ≤ Real.exp (1 / 64) ∧
+      Real.exp (1 / 64) ≤ (r_hi_num : ℝ) / (D15_nat : ℝ) := by
+  refine exp_bracket_of_taylor (by norm_num) ?_ ?_
+  · rw [sum_range10_taylor, h10fac_val]; norm_num [r_lo_num, D15_nat]
+  · rw [sum_range10_taylor, h10fac_val]; norm_num [r_hi_num, D15_nat]
+
+lemma exp_neg_1_64_bounds :
+    (rn_lo_num : ℝ) / (D15_nat : ℝ) ≤ Real.exp (-1 / 64) ∧
+      Real.exp (-1 / 64) ≤ (rn_hi_num : ℝ) / (D15_nat : ℝ) := by
+  refine exp_bracket_of_taylor (by norm_num) ?_ ?_
+  · rw [sum_range10_taylor, h10fac_val]; norm_num [rn_lo_num, D15_nat]
+  · rw [sum_range10_taylor, h10fac_val]; norm_num [rn_hi_num, D15_nat]
+
+lemma eHiList_0 : eHiList.getD 0 0 = D12_nat := by decide +kernel
+lemma eLoList_0 : eLoList.getD 0 0 = D12_nat := by decide +kernel
+lemma eInvHiList_0 : eInvHiList.getD 0 0 = D12_nat := by decide +kernel
+lemma eInvLoList_0 : eInvLoList.getD 0 0 = D12_nat := by decide +kernel
+
+lemma eHi_bound {j : ℕ} (hj : j < 257) :
+    Real.exp ((j : ℝ) / 64) ≤ (eHiList.getD j 0 : ℝ) / (D12 : ℝ) := by
+  have h := checkMulHi_sound r_hi_num D15_nat D12_nat (by norm_num [D15_nat])
+    (by norm_num [D12_nat]) (Real.exp (1 / 64)) exp_1_64_bounds.2 (Real.exp_pos _).le
+    eHiList j 1 (by rw [eHiList_len]; exact hj) (by norm_num)
+    (by rw [eHiList_0]; norm_num [D12_nat]) eHi_steps_ok
+  rw [one_mul, ← Real.exp_nat_mul, show (j : ℝ) * (1 / 64) = (j : ℝ) / 64 by ring] at h
+  simpa [D12, D12_nat] using h
+
+lemma eLo_bound {j : ℕ} (hj : j < 257) :
+    (eLoList.getD j 0 : ℝ) / (D12 : ℝ) ≤ Real.exp ((j : ℝ) / 64) := by
+  have h := checkMulLo_sound r_lo_num D15_nat D12_nat (by norm_num [D15_nat])
+    (by norm_num [D12_nat]) (Real.exp (1 / 64)) exp_1_64_bounds.1
+    eLoList j 1 (by rw [eLoList_len]; exact hj) (by rw [eLoList_0]; norm_num [D12_nat]) eLo_steps_ok
+  rw [one_mul, ← Real.exp_nat_mul, show (j : ℝ) * (1 / 64) = (j : ℝ) / 64 by ring] at h
+  simpa [D12, D12_nat] using h
+
+lemma eInvHi_bound {j : ℕ} (hj : j < 257) :
+    Real.exp (-((j : ℝ) / 64)) ≤ (eInvHiList.getD j 0 : ℝ) / (D12 : ℝ) := by
+  have h := checkMulHi_sound rn_hi_num D15_nat D12_nat (by norm_num [D15_nat])
+    (by norm_num [D12_nat]) (Real.exp (-1 / 64)) exp_neg_1_64_bounds.2 (Real.exp_pos _).le
+    eInvHiList j 1 (by rw [eInvHiList_len]; exact hj) (by norm_num)
+    (by rw [eInvHiList_0]; norm_num [D12_nat]) eInvHi_steps_ok
+  rw [one_mul, ← Real.exp_nat_mul, show (j : ℝ) * (-1 / 64) = -((j : ℝ) / 64) by ring] at h
+  simpa [D12, D12_nat] using h
+
+lemma eInvLo_bound {j : ℕ} (hj : j < 257) :
+    (eInvLoList.getD j 0 : ℝ) / (D12 : ℝ) ≤ Real.exp (-((j : ℝ) / 64)) := by
+  have h := checkMulLo_sound rn_lo_num D15_nat D12_nat (by norm_num [D15_nat])
+    (by norm_num [D12_nat]) (Real.exp (-1 / 64)) exp_neg_1_64_bounds.1
+    eInvLoList j 1 (by rw [eInvLoList_len]; exact hj) (by rw [eInvLoList_0]; norm_num [D12_nat]) eInvLo_steps_ok
+  rw [one_mul, ← Real.exp_nat_mul, show (j : ℝ) * (-1 / 64) = -((j : ℝ) / 64) by ring] at h
+  simpa [D12, D12_nat] using h
+
+lemma sq_exp8_bounds :
+    (sqLoList.getD 9 0 : ℝ) / (D12 : ℝ) ≤ Real.exp 8 ∧
+    Real.exp 8 ≤ (sqHiList.getD 9 0 : ℝ) / (D12 : ℝ) ∧
+    (sqnLoList.getD 9 0 : ℝ) / (D12 : ℝ) ≤ Real.exp (-8) ∧
+    Real.exp (-8) ≤ (sqnHiList.getD 9 0 : ℝ) / (D12 : ℝ) := by
+  have h1 := checkSqLo_sound D12_nat (by norm_num [D12_nat]) sqLoList 9 (Real.exp (1 / 64))
+    (by rw [sqLoList_len]; omega)
+    (le_trans (by norm_num [sqLoList, D12_nat, r_lo_num, D15_nat]) exp_1_64_bounds.1) sqLo_steps_ok
+  have h2 := checkSqHi_sound D12_nat (by norm_num [D12_nat]) sqHiList 9 (Real.exp (1 / 64))
+    (by rw [sqHiList_len]; omega) (Real.exp_pos _).le
+    (le_trans exp_1_64_bounds.2 (by norm_num [sqHiList, D12_nat, r_hi_num, D15_nat])) sqHi_steps_ok
+  have h3 := checkSqLo_sound D12_nat (by norm_num [D12_nat]) sqnLoList 9 (Real.exp (-1 / 64))
+    (by rw [sqnLoList_len]; omega)
+    (le_trans (by norm_num [sqnLoList, D12_nat, rn_lo_num, D15_nat]) exp_neg_1_64_bounds.1) sqnLo_steps_ok
+  have h4 := checkSqHi_sound D12_nat (by norm_num [D12_nat]) sqnHiList 9 (Real.exp (-1 / 64))
+    (by rw [sqnHiList_len]; omega) (Real.exp_pos _).le
+    (le_trans exp_neg_1_64_bounds.2 (by norm_num [sqnHiList, D12_nat, rn_hi_num, D15_nat])) sqnHi_steps_ok
+  rw [← Real.exp_nat_mul] at h1 h2 h3 h4
+  norm_num [D12, D12_nat] at h1 h2 h3 h4 ⊢
+  exact ⟨h1, h2, h3, h4⟩
+
+lemma sq_exp16_bounds :
+    Real.exp 16 ≤ (sqHiList.getD 10 0 : ℝ) / (D12 : ℝ) ∧
+    (sqnLoList.getD 10 0 : ℝ) / (D12 : ℝ) ≤ Real.exp (-16) := by
+  have h2 := checkSqHi_sound D12_nat (by norm_num [D12_nat]) sqHiList 10 (Real.exp (1 / 64))
+    (by rw [sqHiList_len]; omega) (Real.exp_pos _).le
+    (le_trans exp_1_64_bounds.2 (by norm_num [sqHiList, D12_nat, r_hi_num, D15_nat])) sqHi_steps_ok
+  have h3 := checkSqLo_sound D12_nat (by norm_num [D12_nat]) sqnLoList 10 (Real.exp (-1 / 64))
+    (by rw [sqnLoList_len]; omega)
+    (le_trans (by norm_num [sqnLoList, D12_nat, rn_lo_num, D15_nat]) exp_neg_1_64_bounds.1) sqnLo_steps_ok
+  rw [← Real.exp_nat_mul] at h2 h3
+  norm_num [D12, D12_nat] at h2 h3 ⊢
+  exact ⟨h2, h3⟩
+
+lemma checkV1Ge_sound (m1n m1d denKDw : ℤ) :
+    ∀ (l : List ℤ) (j : ℕ), j < l.length → checkV1Ge m1n m1d denKDw l = true →
+      m1n * denKDw ≤ l.getD j 0 * m1d
+  | [], _, hj, _ => by simp at hj
+  | v :: _, 0, _, h => by
+    simp only [checkV1Ge, Bool.and_eq_true, decide_eq_true_eq] at h
+    simpa using h.1
+  | _ :: vs, j + 1, hj, h => by
+    simp only [checkV1Ge, Bool.and_eq_true, decide_eq_true_eq] at h
+    exact checkV1Ge_sound m1n m1d denKDw vs j (by simpa using Nat.lt_of_succ_lt_succ hj) h.2
+
+lemma checkV2Ge_sound (denKDw D12_i : ℤ) :
+    ∀ (l : List ℤ) (eh eih : List ℕ) (j : ℕ), j < l.length → l.length = eh.length → l.length = eih.length →
+      checkV2Ge denKDw D12_i l eh eih = true →
+      ((eh.getD j 0 + eih.getD j 0 : ℕ) : ℤ) * denKDw ≤ l.getD j 0 * (2 * D12_i)
+  | [], _, _, _, hj, _, _, _ => by simp at hj
+  | _ :: _, [], _, _, _, h1, _, _ => by simp at h1
+  | _ :: _, _, [], _, _, _, h2, _ => by simp at h2
+  | v :: _, eh0 :: _, eih0 :: _, 0, _, _, _, h => by
+    simp only [checkV2Ge, Bool.and_eq_true, decide_eq_true_eq] at h
+    simpa using h.1
+  | _ :: vs, _ :: ehs, _ :: eihs, j + 1, hj, h1, h2, h => by
+    simp only [checkV2Ge, Bool.and_eq_true, decide_eq_true_eq] at h
+    simp only [List.length_cons] at h1 h2
+    exact checkV2Ge_sound denKDw D12_i vs ehs eihs j
+      (by simpa using Nat.lt_of_succ_lt_succ hj) (by omega) (by omega) h.2
+
+lemma vFunc_w1_grid {j : ℕ} (hj : j < 257) :
+    (m1_num : ℝ) / (m1_den : ℝ) ≤ vFunc w1Vec ((j : ℝ) / 1024) := by
+  have hbr := (VCert_bridge V1Cert w1List w1List_len V1Cert_tail V1Cert_d2_ok)
+  have htake : (V1Cert.take 257).length = 257 := by rw [List.length_take, hbr.1]; omega
+  have hchk := checkV1Ge_sound m1_num m1_den (denK * D_w) (V1Cert.take 257) j (by rw [htake]; exact hj) V1Cert_ge_m1
+  have hget : (V1Cert.take 257).getD j 0 = V1Cert.getD j 0 := by
+    rw [list_getD_eq_getElem_zero (by rw [htake]; exact hj), List.getElem_take,
+      list_getD_eq_getElem_zero (by rw [hbr.1]; omega)]
+  rw [hget] at hchk
+  have hR : (m1_num : ℝ) * ((denK : ℝ) * (D_w : ℝ)) ≤ (V1Cert.getD j 0 : ℝ) * (m1_den : ℝ) := by
+    exact_mod_cast hchk
+  have hv := VCert_eq_vFunc V1Cert w1List w1Vec (fun _ => rfl) hbr.2 hj
+  rw [← hv, div_le_div_iff₀ (by norm_num [m1_den]) (by norm_num [denK, D_w])]
+  exact hR
+
+lemma vFunc_w2_grid {j : ℕ} (hj : j < 257) :
+    Real.cosh (16 * ((j : ℝ) / 1024)) ≤ vFunc w2Vec ((j : ℝ) / 1024) := by
+  have hbr := (VCert_bridge V2Cert w2List w2List_len V2Cert_tail V2Cert_d2_ok)
+  have htake : (V2Cert.take 257).length = 257 := by rw [List.length_take, hbr.1]; omega
+  have hchk := checkV2Ge_sound (denK * D_w) D12 (V2Cert.take 257) eHiList eInvHiList j
+    (by rw [htake]; exact hj) (by rw [htake, eHiList_len]) (by rw [htake, eInvHiList_len]) V2Cert_ge_cosh
+  have hget : (V2Cert.take 257).getD j 0 = V2Cert.getD j 0 := by
+    rw [list_getD_eq_getElem_zero (by rw [htake]; exact hj), List.getElem_take,
+      list_getD_eq_getElem_zero (by rw [hbr.1]; omega)]
+  rw [hget] at hchk
+  have hR : ((eHiList.getD j 0 : ℝ) + (eInvHiList.getD j 0 : ℝ)) * ((denK : ℝ) * (D_w : ℝ)) ≤
+      (V2Cert.getD j 0 : ℝ) * (2 * (D12 : ℝ)) := by exact_mod_cast hchk
+  have hv := VCert_eq_vFunc V2Cert w2List w2Vec (fun _ => rfl) hbr.2 hj
+  have hcosh : Real.cosh (16 * ((j : ℝ) / 1024)) ≤
+      ((eHiList.getD j 0 : ℝ) + (eInvHiList.getD j 0 : ℝ)) / (2 * (D12 : ℝ)) := by
+    rw [show 16 * ((j : ℝ) / 1024) = (j : ℝ) / 64 by ring, Real.cosh_eq]
+    have h1 := eHi_bound hj
+    have h2 := eInvHi_bound hj
+    linarith [show ((eHiList.getD j 0 : ℝ) + (eInvHiList.getD j 0 : ℝ)) / (2 * (D12 : ℝ)) =
+      ((eHiList.getD j 0 : ℝ) / (D12 : ℝ) + (eInvHiList.getD j 0 : ℝ) / (D12 : ℝ)) / 2 by ring]
+  refine hcosh.trans ?_
+  rw [← hv, div_le_div_iff₀ (by norm_num [D12]) (by norm_num [denK, D_w])]
+  exact hR
+
+lemma K1_even (s : ℝ) : K1 (-s) = K1 s := by
+  unfold K1 tentMix
+  refine Finset.sum_congr rfl (fun i _ => ?_)
+  rw [tent_even]
+
+lemma vFunc_even (w : Fin 257 → ℝ) (x : ℝ) : vFunc w (-x) = vFunc w x := by
+  unfold vFunc
+  refine Finset.sum_congr rfl (fun j _ => ?_)
+  have h1 : K1 (-x - (j.1 : ℝ) / 1024) = K1 (x + (j.1 : ℝ) / 1024) := by
+    rw [show -x - (j.1 : ℝ) / 1024 = -(x + (j.1 : ℝ) / 1024) by ring, K1_even]
+  have h2 : K1 (-x + (j.1 : ℝ) / 1024) = K1 (x - (j.1 : ℝ) / 1024) := by
+    rw [show -x + (j.1 : ℝ) / 1024 = -(x - (j.1 : ℝ) / 1024) by ring, K1_even]
+  rw [h1, h2, add_comm]
+
+lemma vFunc_affine_on_grid (w : Fin 257 → ℝ) (j : ℕ) {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
+    vFunc w ((1 - t) * ((j : ℝ) / 1024) + t * (((j + 1 : ℕ) : ℝ) / 1024)) =
+      (1 - t) * vFunc w ((j : ℝ) / 1024) + t * vFunc w (((j + 1 : ℕ) : ℝ) / 1024) := by
+  unfold vFunc K1 tentMix
+  simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl (fun l _ => ?_)
+  have hsub : ∀ i ∈ Finset.range 9,
+      tent (ksTent i) ((1 - t) * ((j : ℝ) / 1024) + t * (((j + 1 : ℕ) : ℝ) / 1024) - (l.1 : ℝ) / 1024) +
+      tent (ksTent i) ((1 - t) * ((j : ℝ) / 1024) + t * (((j + 1 : ℕ) : ℝ) / 1024) + (l.1 : ℝ) / 1024) =
+      (1 - t) * (tent (ksTent i) ((j : ℝ) / 1024 - (l.1 : ℝ) / 1024) +
+        tent (ksTent i) ((j : ℝ) / 1024 + (l.1 : ℝ) / 1024)) +
+      t * (tent (ksTent i) (((j + 1 : ℕ) : ℝ) / 1024 - (l.1 : ℝ) / 1024) +
+        tent (ksTent i) (((j + 1 : ℕ) : ℝ) / 1024 + (l.1 : ℝ) / 1024)) := by
+    intro i hi
+    have hi9 : i < 9 := Finset.mem_range.mp hi
+    have hk1 : 1 ≤ ksTentList.getD i 1 := by interval_cases i <;> norm_num [ksTentList]
+    have ha1 := tent_affine_on_grid (ksTentList.getD i 1) hk1 (l.1 : ℤ) (j : ℤ) ht0 ht1
+    have ha2 := tent_affine_on_grid (ksTentList.getD i 1) hk1 (-(l.1 : ℤ)) (j : ℤ) ht0 ht1
+    unfold tent ksTent
+    push_cast at ha1 ha2 ⊢
+    have hL1 : ((1 - t) * ((j : ℝ) / 1024) + t * (((j : ℝ) + 1) / 1024) - (l.1 : ℝ) / 1024) =
+        (1 - t) * (((j : ℝ) - (l.1 : ℝ)) / 1024) + t * (((j : ℝ) + 1 - (l.1 : ℝ)) / 1024) := by ring
+    have hL2 : ((1 - t) * ((j : ℝ) / 1024) + t * (((j : ℝ) + 1) / 1024) + (l.1 : ℝ) / 1024) =
+        (1 - t) * (((j : ℝ) - -(l.1 : ℝ)) / 1024) + t * (((j : ℝ) + 1 - -(l.1 : ℝ)) / 1024) := by ring
+    have hR1 : (j : ℝ) / 1024 - (l.1 : ℝ) / 1024 = ((j : ℝ) - (l.1 : ℝ)) / 1024 := by ring
+    have hR2 : ((j : ℝ) + 1) / 1024 - (l.1 : ℝ) / 1024 = ((j : ℝ) + 1 - (l.1 : ℝ)) / 1024 := by ring
+    have hR3 : (j : ℝ) / 1024 + (l.1 : ℝ) / 1024 = ((j : ℝ) - -(l.1 : ℝ)) / 1024 := by ring
+    have hR4 : ((j : ℝ) + 1) / 1024 + (l.1 : ℝ) / 1024 = ((j : ℝ) + 1 - -(l.1 : ℝ)) / 1024 := by ring
+    rw [hL1, hL2, hR1, hR2, hR3, hR4]
+    linarith
+  have hsum : (∑ i ∈ Finset.range 9, lamsTent i *
+      (tent (ksTent i) ((1 - t) * ((j : ℝ) / 1024) + t * (((j + 1 : ℕ) : ℝ) / 1024) - (l.1 : ℝ) / 1024) +
+       tent (ksTent i) ((1 - t) * ((j : ℝ) / 1024) + t * (((j + 1 : ℕ) : ℝ) / 1024) + (l.1 : ℝ) / 1024))) =
+      (1 - t) * (∑ i ∈ Finset.range 9, lamsTent i *
+        (tent (ksTent i) ((j : ℝ) / 1024 - (l.1 : ℝ) / 1024) +
+         tent (ksTent i) ((j : ℝ) / 1024 + (l.1 : ℝ) / 1024))) +
+      t * (∑ i ∈ Finset.range 9, lamsTent i *
+        (tent (ksTent i) (((j + 1 : ℕ) : ℝ) / 1024 - (l.1 : ℝ) / 1024) +
+         tent (ksTent i) (((j + 1 : ℕ) : ℝ) / 1024 + (l.1 : ℝ) / 1024))) := by
+    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl (fun i hi => ?_)
+    rw [hsub i hi]; ring
+  have hw_eq : ∑ i ∈ Finset.range 9, w l * (lamsTent i *
+      tent (ksTent i) ((1 - t) * ((j : ℝ) / 1024) + t * (((j + 1 : ℕ) : ℝ) / 1024) - (l.1 : ℝ) / 1024) +
+      lamsTent i * tent (ksTent i) ((1 - t) * ((j : ℝ) / 1024) + t * (((j + 1 : ℕ) : ℝ) / 1024) + (l.1 : ℝ) / 1024)) =
+      w l * ∑ i ∈ Finset.range 9, lamsTent i *
+      (tent (ksTent i) ((1 - t) * ((j : ℝ) / 1024) + t * (((j + 1 : ℕ) : ℝ) / 1024) - (l.1 : ℝ) / 1024) +
+       tent (ksTent i) ((1 - t) * ((j : ℝ) / 1024) + t * (((j + 1 : ℕ) : ℝ) / 1024) + (l.1 : ℝ) / 1024)) := by
+    rw [Finset.mul_sum]; refine Finset.sum_congr rfl (fun i _ => by ring)
+  have hw0 : (∑ i ∈ Finset.range 9, ((1 - t) * (w l * (lamsTent i * tent (ksTent i) ((j : ℝ) / 1024 - (l.1 : ℝ) / 1024) +
+        lamsTent i * tent (ksTent i) ((j : ℝ) / 1024 + (l.1 : ℝ) / 1024))) +
+      t * (w l * (lamsTent i * tent (ksTent i) (((j + 1 : ℕ) : ℝ) / 1024 - (l.1 : ℝ) / 1024) +
+        lamsTent i * tent (ksTent i) (((j + 1 : ℕ) : ℝ) / 1024 + (l.1 : ℝ) / 1024))))) =
+      w l * ((1 - t) * ∑ i ∈ Finset.range 9, lamsTent i *
+        (tent (ksTent i) ((j : ℝ) / 1024 - (l.1 : ℝ) / 1024) +
+         tent (ksTent i) ((j : ℝ) / 1024 + (l.1 : ℝ) / 1024)) +
+      t * ∑ i ∈ Finset.range 9, lamsTent i *
+        (tent (ksTent i) (((j + 1 : ℕ) : ℝ) / 1024 - (l.1 : ℝ) / 1024) +
+         tent (ksTent i) (((j + 1 : ℕ) : ℝ) / 1024 + (l.1 : ℝ) / 1024))) := by
+    rw [Finset.sum_add_distrib]
+    have hA : (∑ i ∈ Finset.range 9, (1 - t) * (w l * (lamsTent i * tent (ksTent i) ((j : ℝ) / 1024 - (l.1 : ℝ) / 1024) +
+        lamsTent i * tent (ksTent i) ((j : ℝ) / 1024 + (l.1 : ℝ) / 1024)))) =
+        w l * ((1 - t) * ∑ i ∈ Finset.range 9, lamsTent i *
+          (tent (ksTent i) ((j : ℝ) / 1024 - (l.1 : ℝ) / 1024) +
+           tent (ksTent i) ((j : ℝ) / 1024 + (l.1 : ℝ) / 1024))) := by
+      simp only [Finset.mul_sum]; refine Finset.sum_congr rfl (fun i _ => by ring)
+    have hB : (∑ i ∈ Finset.range 9, t * (w l * (lamsTent i * tent (ksTent i) (((j + 1 : ℕ) : ℝ) / 1024 - (l.1 : ℝ) / 1024) +
+        lamsTent i * tent (ksTent i) (((j + 1 : ℕ) : ℝ) / 1024 + (l.1 : ℝ) / 1024)))) =
+        w l * (t * ∑ i ∈ Finset.range 9, lamsTent i *
+          (tent (ksTent i) (((j + 1 : ℕ) : ℝ) / 1024 - (l.1 : ℝ) / 1024) +
+           tent (ksTent i) (((j + 1 : ℕ) : ℝ) / 1024 + (l.1 : ℝ) / 1024))) := by
+      simp only [Finset.mul_sum]; refine Finset.sum_congr rfl (fun i _ => by ring)
+    rw [hA, hB, ← mul_add]
+  rw [hw_eq, hw0, hsum]
+
+lemma grid_decomp {y : ℝ} (hy0 : 0 ≤ y) (hy1 : y ≤ 1 / 4) :
+    ∃ j : ℕ, j < 256 ∧ ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧
+      (1 - t) * ((j : ℝ) / 1024) + t * (((j + 1 : ℕ) : ℝ) / 1024) = y := by
+  let n : ℕ := ⌊1024 * y⌋₊
+  by_cases hn : n ≤ 255
+  · refine ⟨n, by omega, 1024 * y - (n : ℝ), ?_, ?_, ?_⟩
+    · linarith [Nat.floor_le (by positivity : 0 ≤ 1024 * y)]
+    · linarith [Nat.lt_floor_add_one (1024 * y)]
+    · push_cast; ring
+  · have h256 : 256 ≤ (n : ℝ) := by exact_mod_cast (by omega : 256 ≤ n)
+    have hfl := Nat.floor_le (by positivity : 0 ≤ 1024 * y)
+    have hy256 : 1024 * y = 256 := by linarith
+    refine ⟨255, by omega, 1, by norm_num, by norm_num, ?_⟩
+    push_cast; linarith
+
+lemma vFunc_w1_ge_m1 : ∀ x ∈ Set.Icc (-1 / 4 : ℝ) (1 / 4),
+    (m1_num : ℝ) / (m1_den : ℝ) ≤ vFunc w1Vec x := by
+  intro x hx
+  have hy_eq : vFunc w1Vec x = vFunc w1Vec |x| := by
+    rcases le_total x 0 with hx0 | hx0
+    · rw [abs_of_nonpos hx0, vFunc_even]
+    · rw [abs_of_nonneg hx0]
+  have hy0 : 0 ≤ |x| := abs_nonneg x
+  have hy1 : |x| ≤ 1 / 4 := abs_le.mpr ⟨by linarith [hx.1], hx.2⟩
+  rcases grid_decomp hy0 hy1 with ⟨j, hj, t, ht0, ht1, hxy⟩
+  rw [hy_eq, ← hxy, vFunc_affine_on_grid w1Vec j ht0 ht1]
+  have hL := vFunc_w1_grid (by omega : j < 257)
+  have hR := vFunc_w1_grid (by omega : j + 1 < 257)
+  nlinarith
+
+lemma vFunc_w2_ge_cosh : ∀ x ∈ Set.Icc (-1 / 4 : ℝ) (1 / 4),
+    Real.cosh (16 * x) ≤ vFunc w2Vec x := by
+  intro x hx
+  have hce : Real.cosh (16 * x) = Real.cosh (16 * |x|) := by
+    rw [← Real.cosh_abs (16 * x), abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 16)]
+  have hy_eq : vFunc w2Vec x = vFunc w2Vec |x| := by
+    rcases le_total x 0 with hx0 | hx0
+    · rw [abs_of_nonpos hx0, vFunc_even]
+    · rw [abs_of_nonneg hx0]
+  have hy0 : 0 ≤ |x| := abs_nonneg x
+  have hy1 : |x| ≤ 1 / 4 := abs_le.mpr ⟨by linarith [hx.1], hx.2⟩
+  rcases grid_decomp hy0 hy1 with ⟨j, hj, t, ht0, ht1, hxy⟩
+  rw [hce, hy_eq, ← hxy, vFunc_affine_on_grid w2Vec j ht0 ht1]
+  set a : ℝ := 16 * ((j : ℝ) / 1024)
+  set b : ℝ := 16 * (((j + 1 : ℕ) : ℝ) / 1024)
+  set u : ℝ := 16 * ((1 - t) * ((j : ℝ) / 1024) + t * (((j + 1 : ℕ) : ℝ) / 1024))
+  have hab : a < b := by dsimp [a, b]; push_cast; linarith
+  have ha_le : a ≤ u := by
+    have hdiff : u - a = t * (16 / 1024) := by dsimp [a, u]; push_cast; ring
+    linarith [mul_nonneg ht0 (by norm_num : (0 : ℝ) ≤ 16 / 1024)]
+  have hu_le : u ≤ b := by
+    have hdiff : b - u = (1 - t) * (16 / 1024) := by dsimp [b, u]; push_cast; ring
+    linarith [mul_nonneg (sub_nonneg.mpr ht1) (by norm_num : (0 : ℝ) ≤ 16 / 1024)]
+  have hseg := cosh_le_seg a b u ha_le hu_le hab
+  have hw1 : (b - u) / (b - a) = 1 - t := by
+    dsimp [a, b, u]; push_cast; field_simp; ring
+  have hw2 : (u - a) / (b - a) = t := by
+    dsimp [a, b, u]; push_cast; field_simp; ring
+  rw [hw1, hw2] at hseg
+  have hL := vFunc_w2_grid (by omega : j < 257)
+  have hR := vFunc_w2_grid (by omega : j + 1 < 257)
+  exact hseg.trans (add_le_add (mul_le_mul_of_nonneg_left hL (sub_nonneg.mpr ht1))
+    (mul_le_mul_of_nonneg_left hR ht0))
+
+-- Final Part 3: psi bounds, 2-witness Bessel combination, and C1a >= 131 / 100
+
+lemma psi_supp {t : ℝ} (ht : 1 / 2 < |t|) : psi t = 0 := by
+  unfold psi K1
+  have hn : t ∉ Set.Icc (-1 / 2 : ℝ) (1 / 2) := by
+    simp only [Set.mem_Icc, not_and, not_le]
+    intro _
+    rcases le_or_gt 0 t with h1 | h1
+    · rwa [abs_of_nonneg h1] at ht
+    · rw [abs_of_neg h1] at ht; linarith
+  rw [tentMix_supp ksTent_pos ksTent_le ht, Set.indicator_of_notMem hn, mul_zero, sub_zero]
+
+lemma psi_integrable : Integrable psi := by
+  have hind : Integrable (Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun s => Real.cosh (16 * s))) :=
+    (Real.continuous_cosh.comp (continuous_const.mul continuous_id)).integrableOn_Icc.integrable_indicator
+      measurableSet_Icc
+  exact (tentMix_integrable ksTent_pos).sub (hind.const_mul cCosh)
+
+lemma psi_sq_integrable : Integrable (fun t => psi t ^ 2) := by
+  have heq : (fun t => psi t ^ 2) = Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun t => psi t ^ 2) := by
+    ext t
+    by_cases ht : t ∈ Set.Icc (-1 / 2 : ℝ) (1 / 2)
+    · rw [Set.indicator_of_mem ht]
+    · rw [Set.indicator_of_notMem ht]
+      have hlt : 1 / 2 < |t| := by
+        simp only [Set.mem_Icc, not_and, not_le] at ht
+        by_cases h1 : -1 / 2 ≤ t
+        · exact (ht h1).trans_le (le_abs_self t)
+        · push Not at h1; exact (by linarith : 1 / 2 < -t).trans_le (neg_le_abs t)
+      rw [psi_supp hlt, sq, mul_zero]
+  have h1 : Integrable (fun t => K1 t ^ 2) := tentMix_sq_integrable ksTent_pos ksTent_le
+  have h2 : Integrable (fun t => (Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun s => Real.cosh (16 * s)) t) ^ 2) := by
+    have hp : (fun t => (Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun s => Real.cosh (16 * s)) t) ^ 2) =
+        Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun s => Real.cosh (16 * s) ^ 2) := by
+      ext t; simp only [Set.indicator_apply]; split_ifs <;> simp
+    rw [hp]
+    exact ((Real.continuous_cosh.comp (continuous_const.mul continuous_id)).pow 2).integrableOn_Icc.integrable_indicator
+      measurableSet_Icc
+  have h3 : Integrable (fun t => K1 t * Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun s => Real.cosh (16 * s)) t) := by
+    have hb : ∀ t, ‖Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun s => Real.cosh (16 * s)) t‖ ≤ Real.cosh 8 := by
+      intro t
+      by_cases ht : t ∈ Set.Icc (-1 / 2 : ℝ) (1 / 2)
+      · rw [Set.indicator_of_mem ht, Real.norm_of_nonneg (Real.cosh_pos _).le]
+        apply cosh_le_cosh_of_abs_le
+        rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 16)]
+        linarith [abs_le.mpr ⟨by linarith [ht.1], ht.2⟩]
+      · rw [Set.indicator_of_notMem ht, norm_zero]; exact (Real.cosh_pos 8).le
+    exact (tentMix_integrable ksTent_pos).mul_bdd
+      ((Real.continuous_cosh.comp (continuous_const.mul continuous_id)).measurable.indicator
+        measurableSet_Icc).aestronglyMeasurable
+      (ae_of_all _ hb)
+  have hexp : (fun t => psi t ^ 2) = fun t => K1 t ^ 2 - 2 * cCosh * (K1 t *
+      Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun s => Real.cosh (16 * s)) t) +
+      cCosh ^ 2 * (Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun s => Real.cosh (16 * s)) t) ^ 2 := by
+    ext t; unfold psi; ring
+  rw [hexp]
+  exact (h1.sub (h3.const_mul (2 * cCosh))).add (h2.const_mul (cCosh ^ 2))
+
+lemma integral_K1_sq_eq : ∫ t, K1 t ^ 2 = (K1_sq_num : ℝ) / (K1_sq_den : ℝ) := by
+  have hint_ij : ∀ i ∈ Finset.range 9, ∀ j ∈ Finset.range 9,
+      Integrable (fun t => (lamsTent i * lamsTent j) * (tent (ksTent i) t * tent (ksTent j) t)) := by
+    intro i hi j hj
+    have hi0 := ksTent_pos i (Finset.mem_range.mp hi)
+    have hj0 := ksTent_pos j (Finset.mem_range.mp hj)
+    exact ((tent_integrable hi0).mul_bdd (c := 1 / (2 * ksTent j))
+      (tent_continuous (ksTent j)).measurable.aestronglyMeasurable
+      (ae_of_all _ (fun t => by
+        rw [Real.norm_of_nonneg (tent_nonneg hj0 t)]; exact tent_le_inv hj0 t))).const_mul _
+  have hpt : (fun t => K1 t ^ 2) = fun t => ∑ i ∈ Finset.range 9, ∑ j ∈ Finset.range 9,
+      (lamsTent i * lamsTent j) * (tent (ksTent i) t * tent (ksTent j) t) := by
+    ext t; unfold K1 tentMix
+    rw [sq, Finset.sum_mul]
+    refine Finset.sum_congr rfl (fun i _ => ?_)
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl (fun j _ => by ring)
+  rw [hpt, integral_finsetSum _ (fun i hi => integrable_finsetSum _ (fun j hj => hint_ij i hi j hj))]
+  have hsum : (∑ i ∈ Finset.range 9, ∫ t, ∑ j ∈ Finset.range 9,
+      (lamsTent i * lamsTent j) * (tent (ksTent i) t * tent (ksTent j) t)) =
+      ∑ i ∈ Finset.range 9, ∑ j ∈ Finset.range 9,
+        ((lamsIntList.getD i 0 : ℚ) / 10000 : ℝ) * ((lamsIntList.getD j 0 : ℚ) / 10000 : ℝ) *
+          (1 / (2 * (((max (ksTentList.getD i 1) (ksTentList.getD j 1) : ℕ) : ℝ) / 1024))) *
+          (1 - (((min (ksTentList.getD i 1) (ksTentList.getD j 1) : ℕ) : ℝ) / 1024) /
+            (3 * (((max (ksTentList.getD i 1) (ksTentList.getD j 1) : ℕ) : ℝ) / 1024))) := by
+    refine Finset.sum_congr rfl (fun i hi => ?_)
+    rw [integral_finsetSum _ (fun j hj => hint_ij i hi j hj)]
+    refine Finset.sum_congr rfl (fun j hj => ?_)
+    have hi0 := ksTent_pos i (Finset.mem_range.mp hi)
+    have hj0 := ksTent_pos j (Finset.mem_range.mp hj)
+    rw [integral_const_mul, tent_inner_symm hi0 hj0]
+    unfold lamsTent ksTent
+    rcases le_or_gt (ksTentList.getD i 1) (ksTentList.getD j 1) with h | h
+    · have hle : ((ksTentList.getD i 1 : ℕ) : ℝ) / 1024 ≤ ((ksTentList.getD j 1 : ℕ) : ℝ) / 1024 := by
+        exact_mod_cast div_le_div_of_nonneg_right (by exact_mod_cast h) (by norm_num : (0 : ℝ) ≤ 1024)
+      simp only [hle, ↓reduceIte, max_eq_right h, min_eq_left h]
+      push_cast; ring
+    · have hgt : ¬(((ksTentList.getD i 1 : ℕ) : ℝ) / 1024 ≤ ((ksTentList.getD j 1 : ℕ) : ℝ) / 1024) := by
+        have hlt : ((ksTentList.getD j 1 : ℕ) : ℝ) < ((ksTentList.getD i 1 : ℕ) : ℝ) := by exact_mod_cast h
+        linarith
+      simp only [hgt, ↓reduceIte, max_eq_left h.le, min_eq_right h.le]
+      push_cast; ring
+  have hsum' : (∑ i ∈ Finset.range 9, ∫ t, ∑ j ∈ Finset.range 9,
+      (lamsTent i * lamsTent j) * (tent (ksTent i) t * tent (ksTent j) t)) =
+      ∑ i ∈ Finset.range 9, ∑ j ∈ Finset.range 9,
+        ((lamsIntList.getD i 0 : ℝ) / 10000) * ((lamsIntList.getD j 0 : ℝ) / 10000) *
+          (1 / (2 * (((max (ksTentList.getD i 1) (ksTentList.getD j 1) : ℕ) : ℝ) / 1024))) *
+          (1 - (((min (ksTentList.getD i 1) (ksTentList.getD j 1) : ℕ) : ℝ) / 1024) /
+            (3 * (((max (ksTentList.getD i 1) (ksTentList.getD j 1) : ℕ) : ℝ) / 1024))) := by
+    simpa using hsum
+  rw [hsum']
+  have hq := congrArg ((↑) : ℚ → ℝ) cert_K1_sq_eq
+  simpa using hq
+
+lemma integral_ind_cosh16 :
+    ∫ t, Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun s => Real.cosh (16 * s)) t =
+      (Real.exp 8 - Real.exp (-8)) / 16 := by
+  rw [integral_indicator measurableSet_Icc, integral_Icc_eq_integral_Ioc,
+    ← intervalIntegral.integral_of_le (by norm_num), integral_cosh_alpha 16 (by norm_num)]
+  rw [show (16 : ℝ) / 2 = 8 by norm_num, Real.sinh_eq]
+  ring
+
+lemma integral_ind_cosh16_sq :
+    ∫ t, (Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun s => Real.cosh (16 * s)) t) ^ 2 =
+      (32 + Real.exp 16 - Real.exp (-16)) / 64 := by
+  have hp : (fun t => (Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun s => Real.cosh (16 * s)) t) ^ 2) =
+      Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun s => Real.cosh (16 * s) ^ 2) := by
+    ext t; simp only [Set.indicator_apply]; split_ifs <;> simp
+  rw [hp, integral_indicator measurableSet_Icc, integral_Icc_eq_integral_Ioc,
+    ← intervalIntegral.integral_of_le (by norm_num), integral_cosh_sq_alpha 16 (by norm_num)]
+  rw [Real.sinh_eq]
+  ring
+
+lemma integral_psi_bounds :
+    (mu_lo_num : ℝ) / (D12 : ℝ) ≤ ∫ t, psi t ∧ ∫ t, psi t ≤ (mu_hi_num : ℝ) / (D12 : ℝ) := by
+  have hind : Integrable (Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun s => Real.cosh (16 * s))) :=
+    (Real.continuous_cosh.comp (continuous_const.mul continuous_id)).integrableOn_Icc.integrable_indicator
+      measurableSet_Icc
+  have hval : ∫ t, psi t = 1 - cCosh * ((Real.exp 8 - Real.exp (-8)) / 16) := by
+    unfold psi K1
+    rw [integral_sub (tentMix_integrable ksTent_pos) (hind.const_mul cCosh),
+      integral_tentMix ksTent_pos sum_lamsTent_eq_one, integral_const_mul, integral_ind_cosh16]
+  have h8 := sq_exp8_bounds
+  have hc0 : 0 ≤ cCosh := by norm_num [cCosh, cCoshNum, cCoshDen]
+  have hdiff_hi : Real.exp 8 - Real.exp (-8) ≤
+      ((sqHiList.getD 9 0 : ℝ) - (sqnLoList.getD 9 0 : ℝ)) / (D12 : ℝ) := by
+    linarith [h8.2.1, h8.2.2.1,
+      show ((sqHiList.getD 9 0 : ℝ) - (sqnLoList.getD 9 0 : ℝ)) / (D12 : ℝ) =
+        (sqHiList.getD 9 0 : ℝ) / (D12 : ℝ) - (sqnLoList.getD 9 0 : ℝ) / (D12 : ℝ) by ring]
+  have hdiff_lo : ((sqLoList.getD 9 0 : ℝ) - (sqnHiList.getD 9 0 : ℝ)) / (D12 : ℝ) ≤
+      Real.exp 8 - Real.exp (-8) := by
+    linarith [h8.1, h8.2.2.2,
+      show ((sqLoList.getD 9 0 : ℝ) - (sqnHiList.getD 9 0 : ℝ)) / (D12 : ℝ) =
+        (sqLoList.getD 9 0 : ℝ) / (D12 : ℝ) - (sqnHiList.getD 9 0 : ℝ) / (D12 : ℝ) by ring]
+  have hmul1 : (mu_lo_num : ℝ) * (16 * (cCoshDen : ℝ)) ≤
+      16 * (cCoshDen : ℝ) * (D12 : ℝ) -
+        (cCoshNum : ℝ) * ((sqHiList.getD 9 0 : ℝ) - (sqnLoList.getD 9 0 : ℝ)) := by
+    exact_mod_cast cert_mu_lo_ok
+  have hmul2 : 16 * (cCoshDen : ℝ) * (D12 : ℝ) -
+        (cCoshNum : ℝ) * ((sqLoList.getD 9 0 : ℝ) - (sqnHiList.getD 9 0 : ℝ)) ≤
+      (mu_hi_num : ℝ) * (16 * (cCoshDen : ℝ)) := by
+    exact_mod_cast cert_mu_hi_ok
+  have hcpos : (0 : ℝ) < 16 * (cCoshDen : ℝ) := by norm_num [cCoshDen]
+  have hDpos : (0 : ℝ) < (D12 : ℝ) := by norm_num [D12]
+  rw [hval]
+  constructor
+  · have hstep : 1 - cCosh * (((sqHiList.getD 9 0 : ℝ) - (sqnLoList.getD 9 0 : ℝ)) / (D12 : ℝ) / 16) ≤
+        1 - cCosh * ((Real.exp 8 - Real.exp (-8)) / 16) := by
+      have : ((sqHiList.getD 9 0 : ℝ) - (sqnLoList.getD 9 0 : ℝ)) / (D12 : ℝ) / 16 ≥
+          (Real.exp 8 - Real.exp (-8)) / 16 := by linarith
+      nlinarith
+    refine le_trans ?_ hstep
+    have hdiff_eq : (1 - cCosh * (((sqHiList.getD 9 0 : ℝ) - (sqnLoList.getD 9 0 : ℝ)) / (D12 : ℝ) / 16)) -
+        (mu_lo_num : ℝ) / (D12 : ℝ) =
+        ((16 * (cCoshDen : ℝ) * (D12 : ℝ) - (cCoshNum : ℝ) * ((sqHiList.getD 9 0 : ℝ) - (sqnLoList.getD 9 0 : ℝ))) -
+          (mu_lo_num : ℝ) * (16 * (cCoshDen : ℝ))) / (16 * (cCoshDen : ℝ) * (D12 : ℝ)) := by
+      unfold cCosh
+      have h1 : (cCoshDen : ℝ) ≠ 0 := by norm_num [cCoshDen]
+      have h2 : (D12 : ℝ) ≠ 0 := hDpos.ne'
+      field_simp
+    linarith [div_nonneg (sub_nonneg.mpr hmul1) (mul_pos hcpos hDpos).le, hdiff_eq]
+  · have hstep : 1 - cCosh * ((Real.exp 8 - Real.exp (-8)) / 16) ≤
+        1 - cCosh * (((sqLoList.getD 9 0 : ℝ) - (sqnHiList.getD 9 0 : ℝ)) / (D12 : ℝ) / 16) := by
+      have : ((sqLoList.getD 9 0 : ℝ) - (sqnHiList.getD 9 0 : ℝ)) / (D12 : ℝ) / 16 ≤
+          (Real.exp 8 - Real.exp (-8)) / 16 := by linarith
+      nlinarith
+    refine hstep.trans ?_
+    have hdiff_eq : (mu_hi_num : ℝ) / (D12 : ℝ) -
+        (1 - cCosh * (((sqLoList.getD 9 0 : ℝ) - (sqnHiList.getD 9 0 : ℝ)) / (D12 : ℝ) / 16)) =
+        ((mu_hi_num : ℝ) * (16 * (cCoshDen : ℝ)) -
+          (16 * (cCoshDen : ℝ) * (D12 : ℝ) - (cCoshNum : ℝ) * ((sqLoList.getD 9 0 : ℝ) - (sqnHiList.getD 9 0 : ℝ)))) /
+          (16 * (cCoshDen : ℝ) * (D12 : ℝ)) := by
+      unfold cCosh
+      have h1 : (cCoshDen : ℝ) ≠ 0 := by norm_num [cCoshDen]
+      have h2 : (D12 : ℝ) ≠ 0 := hDpos.ne'
+      field_simp
+    linarith [div_nonneg (sub_nonneg.mpr hmul2) (mul_pos hcpos hDpos).le, hdiff_eq]
+
+lemma cross_num_int_eq_sum :
+    (cross_num_int : ℝ) = ∑ i ∈ Finset.range 9,
+      4 * (cIntList.getD i 0 : ℝ) *
+        ((eLoList.getD (2 * ksTentList.getD i 0) 0 : ℝ) +
+         (eInvLoList.getD (2 * ksTentList.getD i 0) 0 : ℝ) - 2 * (D12 : ℝ)) := by
+  have hzip : List.zip ksTentList cIntList =
+      [(128, 54893475), (96, 42179200), (64, 36073800), (40, 92123136), (24, 155545600),
+       (14, 282931200), (8, 561657600), (4, 1501516800), (1, 18063360000)] := rfl
+  have hlhs : cross_num_int = (List.zip ksTentList cIntList).foldl (fun acc p =>
+      acc + 4 * p.2 * ((eLoList.getD (2 * p.1) 0 : ℤ) + (eInvLoList.getD (2 * p.1) 0 : ℤ) - 2 * D12)) 0 := rfl
+  rw [hlhs, hzip]
+  simp only [List.foldl_cons, List.foldl_nil, zero_add]
+  simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add]
+  norm_num [ksTentList, cIntList]
+
+lemma integral_K1_ind_cosh16_ge :
+    (cross_num_int : ℝ) / ((denK : ℝ) * (D12 : ℝ)) ≤
+      ∫ t, K1 t * Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun s => Real.cosh (16 * s)) t := by
+  have hind_eq : (fun t => K1 t * Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun s => Real.cosh (16 * s)) t) =
+      Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun s => K1 s * Real.cosh (16 * s)) := by
+    ext t; simp only [Set.indicator_apply]; split_ifs <;> ring
+  rw [hind_eq, integral_indicator measurableSet_Icc, integral_Icc_eq_integral_Ioc,
+    ← intervalIntegral.integral_of_le (by norm_num)]
+  have hsum : (∫ t in (-1 / 2 : ℝ)..(1 / 2), K1 t * Real.cosh (16 * t)) =
+      ∑ i ∈ Finset.range 9, lamsTent i *
+        ∫ t in (-1 / 2 : ℝ)..(1 / 2), tent (ksTent i) t * Real.cosh (16 * t) := by
+    have hpt : (fun t => K1 t * Real.cosh (16 * t)) =
+        fun t => ∑ i ∈ Finset.range 9, lamsTent i * (tent (ksTent i) t * Real.cosh (16 * t)) := by
+      ext t; unfold K1 tentMix; rw [Finset.sum_mul]; refine Finset.sum_congr rfl (fun i _ => by ring)
+    rw [hpt, intervalIntegral.integral_finsetSum]
+    · refine Finset.sum_congr rfl (fun i _ => by rw [intervalIntegral.integral_const_mul])
+    · intro i _
+      exact (continuous_const.mul ((tent_continuous (ksTent i)).mul
+        (Real.continuous_cosh.comp (continuous_const.mul continuous_id)))).intervalIntegrable _ _
+  rw [hsum, cross_num_int_eq_sum, Finset.sum_div]
+  refine Finset.sum_le_sum (fun i hi => ?_)
+  have hi9 : i < 9 := Finset.mem_range.mp hi
+  have h1 := integral_tent_cosh_alpha (ksTent_pos i hi9) (ksTent_le i hi9) (by norm_num : (16 : ℝ) ≠ 0)
+  dsimp only [tent] at h1 ⊢
+  rw [h1]
+  have hk_get : ksTentList.getD i 1 = ksTentList.getD i 0 := by interval_cases i <;> rfl
+  have hk_le : ksTentList.getD i 0 ≤ 128 := by interval_cases i <;> norm_num [ksTentList]
+  have hc_nn : 0 ≤ (cIntList.getD i 0 : ℝ) := by interval_cases i <;> norm_num [cIntList]
+  have hcoeff : lamsTent i * (1 / (2 * 16 ^ 2 * ksTent i ^ 2) / 2) =
+      (4 * (cIntList.getD i 0 : ℝ) / (denK : ℝ)) := by
+    unfold ksTent; rw [hk_get]
+    interval_cases i <;> norm_num [lamsTent, lamsIntList, ksTentList, cIntList, denK]
+  set k : ℕ := ksTentList.getD i 0
+  have h2k : 2 * k < 257 := by omega
+  have helo := eLo_bound h2k
+  have heinv := eInvLo_bound h2k
+  have hdenK0 : (denK : ℝ) ≠ 0 := by norm_num [denK]
+  have hD12_0 : (D12 : ℝ) ≠ 0 := by norm_num [D12]
+  have hcosh_eq : Real.cosh (2 * 16 * ksTent i) - 1 =
+      (Real.exp ((2 * k : ℝ) / 64) + Real.exp (-((2 * k : ℝ) / 64)) - 2) / 2 := by
+    unfold ksTent; rw [hk_get, Real.cosh_eq]
+    rw [show 2 * 16 * ((k : ℝ) / 1024) = (2 * k : ℝ) / 64 by ring]; ring
+  rw [hcosh_eq]
+  have hrhs : lamsTent i * (((Real.exp ((2 * k : ℝ) / 64) + Real.exp (-((2 * k : ℝ) / 64)) - 2) / 2) /
+      (2 * 16 ^ 2 * ksTent i ^ 2)) =
+      (4 * (cIntList.getD i 0 : ℝ) / (denK : ℝ)) *
+        (Real.exp ((2 * k : ℝ) / 64) + Real.exp (-((2 * k : ℝ) / 64)) - 2) := by
+    linear_combination (Real.exp ((2 * k : ℝ) / 64) + Real.exp (-((2 * k : ℝ) / 64)) - 2) * hcoeff
+  rw [hrhs]
+  have hsub_le : ((eLoList.getD (2 * k) 0 : ℝ) + (eInvLoList.getD (2 * k) 0 : ℝ) - 2 * (D12 : ℝ)) / (D12 : ℝ) ≤
+      Real.exp ((2 * k : ℝ) / 64) + Real.exp (-((2 * k : ℝ) / 64)) - 2 := by
+    push_cast at helo heinv ⊢
+    have hD : ((eLoList.getD (2 * k) 0 : ℝ) + (eInvLoList.getD (2 * k) 0 : ℝ) - 2 * (D12 : ℝ)) / (D12 : ℝ) =
+        (eLoList.getD (2 * k) 0 : ℝ) / (D12 : ℝ) + (eInvLoList.getD (2 * k) 0 : ℝ) / (D12 : ℝ) - 2 := by
+      field_simp
+    linarith
+  have hcoeff_nn : 0 ≤ 4 * (cIntList.getD i 0 : ℝ) / (denK : ℝ) :=
+    div_nonneg (mul_nonneg (by norm_num) hc_nn) (by norm_num [denK])
+  have hmul_le := mul_le_mul_of_nonneg_left hsub_le hcoeff_nn
+  refine le_trans (le_of_eq ?_) hmul_le
+  field_simp
+
+lemma integral_psi_sq_le : ∫ t, psi t ^ 2 ≤ (N_hi_num : ℝ) / (D12 : ℝ) := by
+  have h1 : Integrable (fun t => K1 t ^ 2) := tentMix_sq_integrable ksTent_pos ksTent_le
+  have h2 : Integrable (fun t => (Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun s => Real.cosh (16 * s)) t) ^ 2) := by
+    have hp : (fun t => (Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun s => Real.cosh (16 * s)) t) ^ 2) =
+        Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun s => Real.cosh (16 * s) ^ 2) := by
+      ext t; simp only [Set.indicator_apply]; split_ifs <;> simp
+    rw [hp]
+    exact ((Real.continuous_cosh.comp (continuous_const.mul continuous_id)).pow 2).integrableOn_Icc.integrable_indicator
+      measurableSet_Icc
+  have h3 : Integrable (fun t => K1 t * Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun s => Real.cosh (16 * s)) t) := by
+    refine (tentMix_integrable ksTent_pos).mul_bdd (c := Real.cosh 8)
+      ((Real.continuous_cosh.comp (continuous_const.mul continuous_id)).measurable.indicator
+        measurableSet_Icc).aestronglyMeasurable
+      (ae_of_all _ (fun t => ?_))
+    by_cases ht : t ∈ Set.Icc (-1 / 2 : ℝ) (1 / 2)
+    · rw [Set.indicator_of_mem ht, Real.norm_of_nonneg (Real.cosh_pos _).le]
+      apply cosh_le_cosh_of_abs_le
+      rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 16)]
+      linarith [abs_le.mpr ⟨by linarith [ht.1], ht.2⟩]
+    · rw [Set.indicator_of_notMem ht, norm_zero]; exact (Real.cosh_pos 8).le
+  have hexp : (fun t => psi t ^ 2) = fun t => K1 t ^ 2 - 2 * cCosh * (K1 t *
+      Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun s => Real.cosh (16 * s)) t) +
+      cCosh ^ 2 * (Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun s => Real.cosh (16 * s)) t) ^ 2 := by
+    ext t; unfold psi; ring
+  rw [hexp,
+    integral_add (f := fun t => K1 t ^ 2 - 2 * cCosh * (K1 t * Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun s => Real.cosh (16 * s)) t))
+      (g := fun t => cCosh ^ 2 * (Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun s => Real.cosh (16 * s)) t) ^ 2)
+      (h1.sub (h3.const_mul (2 * cCosh))) (h2.const_mul (cCosh ^ 2)),
+    integral_sub (f := fun t => K1 t ^ 2)
+      (g := fun t => 2 * cCosh * (K1 t * Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun s => Real.cosh (16 * s)) t))
+      h1 (h3.const_mul (2 * cCosh)),
+    integral_const_mul, integral_const_mul, integral_K1_sq_eq, integral_ind_cosh16_sq]
+  have hc0 : 0 ≤ cCosh := by norm_num [cCosh, cCoshNum, cCoshDen]
+  have h16 := sq_exp16_bounds
+  have h3_ge := integral_K1_ind_cosh16_ge
+  have hmul1 : 2 * cCosh * ((cross_num_int : ℝ) / ((denK : ℝ) * (D12 : ℝ))) ≤
+      2 * cCosh * ∫ t, K1 t * Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun s => Real.cosh (16 * s)) t :=
+    mul_le_mul_of_nonneg_left h3_ge (by positivity)
+  have hmul2 : cCosh ^ 2 * ((32 + Real.exp 16 - Real.exp (-16)) / 64) ≤
+      cCosh ^ 2 * ((32 + (sqHiList.getD 10 0 : ℝ) / (D12 : ℝ) - (sqnLoList.getD 10 0 : ℝ) / (D12 : ℝ)) / 64) := by
+    refine mul_le_mul_of_nonneg_left ?_ (sq_nonneg _)
+    linarith [h16.1, h16.2]
+  have hbound : ((K1_sq_num : ℝ) / (K1_sq_den : ℝ) -
+      2 * cCosh * ∫ a, K1 a * Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun s => Real.cosh (16 * s)) a) +
+      cCosh ^ 2 * ((32 + Real.exp 16 - Real.exp (-16)) / 64) ≤
+      (K1_sq_num : ℝ) / (K1_sq_den : ℝ) -
+      2 * cCosh * ((cross_num_int : ℝ) / ((denK : ℝ) * (D12 : ℝ))) +
+      cCosh ^ 2 * ((32 + (sqHiList.getD 10 0 : ℝ) / (D12 : ℝ) - (sqnLoList.getD 10 0 : ℝ) / (D12 : ℝ)) / 64) :=
+    add_le_add (sub_le_sub_left hmul1 _) hmul2
+  refine hbound.trans ?_
+  have hcert : (K1_sq_num : ℝ) * ((cCoshDen : ℝ) * (cCoshDen : ℝ) * 64 * (denK : ℝ) * (D12 : ℝ)) -
+      2 * (cCoshNum : ℝ) * (cross_num_int : ℝ) * ((K1_sq_den : ℝ) * (cCoshDen : ℝ) * 64) +
+      (cCoshNum : ℝ) * (cCoshNum : ℝ) * (32 * (D12 : ℝ) + (sqHiList.getD 10 0 : ℝ) - (sqnLoList.getD 10 0 : ℝ)) *
+        ((K1_sq_den : ℝ) * (denK : ℝ)) ≤
+      (N_hi_num : ℝ) * ((K1_sq_den : ℝ) * (cCoshDen : ℝ) * (cCoshDen : ℝ) * 64 * (denK : ℝ)) := by
+    exact_mod_cast cert_N_hi_ok
+  have hpos : (0 : ℝ) < (K1_sq_den : ℝ) * (cCoshDen : ℝ) * (cCoshDen : ℝ) * 64 * (denK : ℝ) * (D12 : ℝ) := by
+    norm_num [K1_sq_den, cCoshDen, denK, D12]
+  rw [← sub_nonneg]
+  have hid : (N_hi_num : ℝ) / (D12 : ℝ) -
+      ((K1_sq_num : ℝ) / (K1_sq_den : ℝ) -
+        2 * cCosh * ((cross_num_int : ℝ) / ((denK : ℝ) * (D12 : ℝ))) +
+        cCosh ^ 2 * ((32 + (sqHiList.getD 10 0 : ℝ) / (D12 : ℝ) - (sqnLoList.getD 10 0 : ℝ) / (D12 : ℝ)) / 64)) =
+      ((N_hi_num : ℝ) * ((K1_sq_den : ℝ) * (cCoshDen : ℝ) * (cCoshDen : ℝ) * 64 * (denK : ℝ)) -
+        ((K1_sq_num : ℝ) * ((cCoshDen : ℝ) * (cCoshDen : ℝ) * 64 * (denK : ℝ) * (D12 : ℝ)) -
+          2 * (cCoshNum : ℝ) * (cross_num_int : ℝ) * ((K1_sq_den : ℝ) * (cCoshDen : ℝ) * 64) +
+          (cCoshNum : ℝ) * (cCoshNum : ℝ) * (32 * (D12 : ℝ) + (sqHiList.getD 10 0 : ℝ) - (sqnLoList.getD 10 0 : ℝ)) *
+            ((K1_sq_den : ℝ) * (denK : ℝ)))) /
+        ((K1_sq_den : ℝ) * (cCoshDen : ℝ) * (cCoshDen : ℝ) * 64 * (denK : ℝ) * (D12 : ℝ)) := by
+    unfold cCosh
+    have h1 : (K1_sq_den : ℝ) ≠ 0 := by norm_num [K1_sq_den]
+    have h2 : (cCoshDen : ℝ) ≠ 0 := by norm_num [cCoshDen]
+    have h3 : (denK : ℝ) ≠ 0 := by norm_num [denK]
+    have h4 : (D12 : ℝ) ≠ 0 := by norm_num [D12]
+    field_simp
+  rw [hid]
+  exact div_nonneg (by linarith) hpos.le
+
+lemma sq_integral_le_integral_sq_of_supp {f : ℝ → ℝ} (hf_sq : Integrable (fun t => f t ^ 2))
+    (hf_int : Integrable f) (hf_supp : ∀ t, 1 / 2 < |t| → f t = 0) :
+    (∫ t, f t) ^ 2 ≤ ∫ t, f t ^ 2 := by
+  let ind : ℝ → ℝ := Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun _ => (1 : ℝ))
+  have hind_int : Integrable ind :=
+    (integrableOn_const measure_Icc_lt_top.ne).integrable_indicator measurableSet_Icc
+  have hind_sq : (fun t => ind t ^ 2) = ind := by
+    ext t; simp only [ind, Set.indicator_apply]; split_ifs <;> simp
+  have hf_ind : (fun t => f t * ind t) = f := by
+    ext t
+    by_cases ht : t ∈ Set.Icc (-1 / 2 : ℝ) (1 / 2)
+    · simp only [ind, Set.indicator_of_mem ht, mul_one]
+    · have hlt : 1 / 2 < |t| := by
+        simp only [Set.mem_Icc, not_and, not_le] at ht
+        by_cases h1 : -1 / 2 ≤ t
+        · exact (ht h1).trans_le (le_abs_self t)
+        · push Not at h1; exact (by linarith : 1 / 2 < -t).trans_le (neg_le_abs t)
+      simp only [ind, Set.indicator_of_notMem ht, mul_zero, hf_supp t hlt]
+  have hcs := integral_mul_sq_le hf_sq (by rw [hind_sq]; exact hind_int) (by rw [hf_ind]; exact hf_int)
+  rw [hf_ind, hind_sq, integral_indicator measurableSet_Icc, setIntegral_const,
+    Real.volume_real_Icc_of_le (by norm_num), smul_eq_mul, mul_one] at hcs
+  norm_num at hcs
+  exact hcs
+
+lemma K1_le_const (t : ℝ) : |K1 t| ≤ ∑ i ∈ Finset.range 9, lamsTent i * (1 / (2 * ksTent i)) := by
+  have hk0 : 0 ≤ K1 t := tentMix_nonneg ksTent_pos lamsTent_nonneg t
+  rw [abs_of_nonneg hk0]
+  unfold K1 tentMix
+  refine Finset.sum_le_sum (fun i hi => ?_)
+  exact mul_le_mul_of_nonneg_left (tent_le_inv (ksTent_pos i (Finset.mem_range.mp hi)) t)
+    (lamsTent_nonneg i (Finset.mem_range.mp hi))
+
+lemma schur_coeffs_aux (q11 q12 q22 dQ del cn cd E_lo m1n m1d D12_r : ℝ)
+    (hdQ : 0 < dQ) (hcd : 0 < cd) (hD12 : 0 < D12_r) (hm1d : 0 < m1d)
+    (hDel_eq : del = q11 * q22 - q12 ^ 2) (hdp_Δ : 0 < del)
+    (hdp_cQ : cn * q22 < cd * dQ) (hdp_den : 0 < cd * q11 * dQ - cn * del)
+    (hE_cert : E_lo * (cd * q11 * dQ - cn * del) * (m1d * m1d) ≤
+      D12_r * (cd * dQ - cn * q22) * dQ * (m1n * m1n)) :
+    let Q11 := q11 / dQ
+    let Q12 := q12 / dQ
+    let Q22 := q22 / dQ
+    let c := cn / cd
+    0 < Q11 * Q22 - Q12 ^ 2 ∧
+    0 < Q11 - c * (Q11 * Q22 - Q12 ^ 2) ∧
+    0 ≤ 1 - c * Q22 ∧
+    E_lo / D12_r ≤ ((1 - c * Q22) / (Q11 - c * (Q11 * Q22 - Q12 ^ 2))) * (m1n / m1d) ^ 2 := by
+  intro Q11 Q12 Q22 c
+  have hΔ_eq : Q11 * Q22 - Q12 ^ 2 = del / dQ ^ 2 := by
+    dsimp [Q11, Q12, Q22]; linear_combination -hDel_eq / dQ ^ 2
+  have hΔ : 0 < Q11 * Q22 - Q12 ^ 2 := by rw [hΔ_eq]; positivity
+  have hden_eq : Q11 - c * (Q11 * Q22 - Q12 ^ 2) = (cd * q11 * dQ - cn * del) / (cd * dQ ^ 2) := by
+    rw [hΔ_eq]; dsimp [Q11, c]; field_simp
+  have hden : 0 < Q11 - c * (Q11 * Q22 - Q12 ^ 2) := by
+    rw [hden_eq]; exact div_pos hdp_den (mul_pos hcd (sq_pos_of_pos hdQ))
+  have hcQ_eq : 1 - c * Q22 = (cd * dQ - cn * q22) / (cd * dQ) := by
+    dsimp [Q22, c]; field_simp
+  have hcQ : 0 ≤ 1 - c * Q22 := by
+    rw [hcQ_eq]; exact (div_pos (by linarith) (mul_pos hcd hdQ)).le
+  refine ⟨hΔ, hden, hcQ, ?_⟩
+  have hid : (1 - c * Q22) / (Q11 - c * (Q11 * Q22 - Q12 ^ 2)) =
+      ((cd * dQ - cn * q22) * dQ) / (cd * q11 * dQ - cn * del) := by
+    rw [hcQ_eq, hden_eq]; field_simp
+  rw [hid, div_pow, div_mul_div_comm, div_le_div_iff₀ hD12 (mul_pos hdp_den (sq_pos_of_pos hm1d))]
+  nlinarith
+
+lemma Delta_int_cast_eq : (Delta_int : ℝ) = (Q11_int : ℝ) * (Q22_int : ℝ) - (Q12_int : ℝ) ^ 2 := by
+  unfold Delta_int; push_cast; ring
+
+lemma schur_coeffs_ok :
+    let Q11 : ℝ := (Q11_int : ℝ) / (D_Q_int : ℝ)
+    let Q12 : ℝ := (Q12_int : ℝ) / (D_Q_int : ℝ)
+    let Q22 : ℝ := (Q22_int : ℝ) / (D_Q_int : ℝ)
+    0 < Q11 * Q22 - Q12 ^ 2 ∧
+    0 < Q11 - cCosh * (Q11 * Q22 - Q12 ^ 2) ∧
+    0 ≤ 1 - cCosh * Q22 ∧
+    (E_lo_num : ℝ) / (D12 : ℝ) ≤
+      ((1 - cCosh * Q22) / (Q11 - cCosh * (Q11 * Q22 - Q12 ^ 2))) * ((m1_num : ℝ) / (m1_den : ℝ)) ^ 2 :=
+  schur_coeffs_aux (Q11_int : ℝ) (Q12_int : ℝ) (Q22_int : ℝ) (D_Q_int : ℝ) (Delta_int : ℝ)
+    (cCoshNum : ℝ) (cCoshDen : ℝ) (E_lo_num : ℝ) (m1_num : ℝ) (m1_den : ℝ) (D12 : ℝ)
+    (by norm_num [D_Q_int, denK, D_w]) (by norm_num [cCoshDen]) (by norm_num [D12]) (by norm_num [m1_den])
+    Delta_int_cast_eq (by exact_mod_cast cert_Delta_pos)
+    (by exact_mod_cast cert_cQ22_lt) (by exact_mod_cast cert_denom_pos) (by exact_mod_cast cert_E_lo_ok)
+
+lemma normalized_bound_131_div_100 :
+    ∀ h : ℝ → ℝ, Measurable h → (∀ x, 0 ≤ h x) → (∀ x, 1 / 4 < |x| → h x = 0) →
+      MemLp h 2 → Integrable h → (∫ x, h x = 1) →
+      ∀ M_sup : ℝ, (∀ t ∈ Set.Icc (-1 / 2 : ℝ) (1 / 2), conv h t ≤ M_sup) → (131 / 100 : ℝ) ≤ M_sup := by
+  intro h hh_meas hh0 hh_supp hh_l2 hh_int hh_one M_sup hM_bdd
+  let C_K1 : ℝ := ∑ i ∈ Finset.range 9, lamsTent i * (1 / (2 * ksTent i))
+  have hK1_bdd : ∀ t, ‖K1 t‖ ≤ C_K1 := fun t => by rw [Real.norm_eq_abs]; exact K1_le_const t
+  have hv_int : ∀ w : Fin 257 → ℝ, Integrable (fun x => h x * vFunc w x) := by
+    intro w
+    refine hh_int.mul_bdd (c := ∑ j : Fin 257, |w j| * (2 * C_K1))
+      ((continuous_finsetSum _ (fun j _ => continuous_const.mul
+        ((tentMix_continuous ksTent lamsTent).comp (continuous_id.sub continuous_const) |>.add
+          ((tentMix_continuous ksTent lamsTent).comp (continuous_id.add continuous_const))))).measurable).aestronglyMeasurable
+      (ae_of_all _ (fun x => ?_))
+    rw [Real.norm_eq_abs]
+    unfold vFunc
+    refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum (fun j _ => ?_))
+    rw [abs_mul]
+    refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
+    exact (abs_add_le _ _).trans (by linarith [K1_le_const (x - (j.1 : ℝ) / 1024), K1_le_const (x + (j.1 : ℝ) / 1024)])
+  let X := ∫ x, h x * vFunc w1Vec x
+  let Y1 := ∫ x, h x * vFunc w2Vec x
+  let Y0 := ∫ x, h x * Real.cosh (16 * x)
+  have hcosh_int : Integrable (fun x => h x * Real.cosh (16 * x)) := by
+    refine (hh_int.const_mul (Real.cosh 4)).mono
+      ((hh_meas.mul (Real.continuous_cosh.measurable.comp (measurable_const_mul 16))).aestronglyMeasurable)
+      (ae_of_all _ (fun x => ?_))
+    by_cases hx : |x| ≤ 1 / 4
+    · have hc := cosh_le_cosh_of_abs_le (show |16 * x| ≤ 4 by
+        rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 16)]; linarith)
+      rw [Real.norm_of_nonneg (mul_nonneg (hh0 _) (Real.cosh_pos _).le),
+        Real.norm_of_nonneg (mul_nonneg (Real.cosh_pos _).le (hh0 _))]
+      nlinarith [hh0 x]
+    · push Not at hx; simp [hh_supp x hx]
+  have hX_ge : (m1_num : ℝ) / (m1_den : ℝ) ≤ X := by
+    have hpt : ∀ x, ((m1_num : ℝ) / (m1_den : ℝ)) * h x ≤ h x * vFunc w1Vec x := by
+      intro x
+      by_cases hx : x ∈ Set.Icc (-1 / 4 : ℝ) (1 / 4)
+      · exact (mul_le_mul_of_nonneg_left (vFunc_w1_ge_m1 x hx) (hh0 x)).trans_eq' (mul_comm _ _)
+      · have hlt : 1 / 4 < |x| := by
+          simp only [Set.mem_Icc, not_and, not_le] at hx
+          by_cases h1 : -1 / 4 ≤ x
+          · exact (hx h1).trans_le (le_abs_self x)
+          · push Not at h1; exact (by linarith : 1 / 4 < -x).trans_le (neg_le_abs x)
+        simp [hh_supp x hlt]
+    calc (m1_num : ℝ) / (m1_den : ℝ) = ∫ x, ((m1_num : ℝ) / (m1_den : ℝ)) * h x := by
+          rw [integral_const_mul, hh_one, mul_one]
+      _ ≤ X := integral_mono (hh_int.const_mul _) (hv_int w1Vec) hpt
+  have hY0_nn : 0 ≤ Y0 := integral_nonneg (fun x => mul_nonneg (hh0 x) (Real.cosh_pos _).le)
+  have hY0_le_Y1 : Y0 ≤ Y1 := by
+    refine integral_mono hcosh_int (hv_int w2Vec) (fun x => ?_)
+    by_cases hx : x ∈ Set.Icc (-1 / 4 : ℝ) (1 / 4)
+    · exact mul_le_mul_of_nonneg_left (vFunc_w2_ge_cosh x hx) (hh0 x)
+    · have hlt : 1 / 4 < |x| := by
+        simp only [Set.mem_Icc, not_and, not_le] at hx
+        by_cases h1 : -1 / 4 ≤ x
+        · exact (hx h1).trans_le (le_abs_self x)
+        · push Not at h1; exact (by linarith : 1 / 4 < -x).trans_le (neg_le_abs x)
+      simp [hh_supp x hlt]
+  have hconv_K1 : Integrable (fun t => conv h t * K1 t) :=
+    (conv_integrable hh_meas hh0 hh_supp hh_l2).mul_bdd (tentMix_continuous ksTent lamsTent).measurable.aestronglyMeasurable
+      (ae_of_all _ hK1_bdd)
+  have hcorr_K1 : Integrable (fun t => corr h t * K1 t) :=
+    (corr_integrable hh_meas hh0 hh_supp hh_l2).mul_bdd (tentMix_continuous ksTent lamsTent).measurable.aestronglyMeasurable
+      (ae_of_all _ hK1_bdd)
+  have hcorr_ind_cosh : Integrable (fun t => corr h t *
+      Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun s => Real.cosh (16 * s)) t) := by
+    refine (corr_integrable hh_meas hh0 hh_supp hh_l2).mul_bdd (c := Real.cosh 8)
+      ((Real.continuous_cosh.comp (continuous_const.mul continuous_id)).measurable.indicator
+        measurableSet_Icc).aestronglyMeasurable
+      (ae_of_all _ (fun t => ?_))
+    by_cases ht : t ∈ Set.Icc (-1 / 2 : ℝ) (1 / 2)
+    · rw [Set.indicator_of_mem ht, Real.norm_of_nonneg (Real.cosh_pos _).le]
+      apply cosh_le_cosh_of_abs_le
+      rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 16)]
+      linarith [abs_le.mpr ⟨by linarith [ht.1], ht.2⟩]
+    · rw [Set.indicator_of_notMem ht, norm_zero]; exact (Real.cosh_pos 8).le
+  have hcorr_psi : Integrable (fun t => corr h t * psi t) := by
+    have hp : (fun t => corr h t * psi t) = fun t => corr h t * K1 t - cCosh *
+        (corr h t * Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun s => Real.cosh (16 * s)) t) := by
+      ext t; unfold psi; ring
+    rw [hp]
+    exact hcorr_K1.sub (hcorr_ind_cosh.const_mul cCosh)
+  let Q11 : ℝ := (Q11_int : ℝ) / (D_Q_int : ℝ)
+  let Q12 : ℝ := (Q12_int : ℝ) / (D_Q_int : ℝ)
+  let Q22 : ℝ := (Q22_int : ℝ) / (D_Q_int : ℝ)
+  have hB : ∀ β₁ β₂ : ℝ, 2 * β₁ * X + 2 * β₂ * Y1 - (β₁ ^ 2 * Q11 + 2 * β₁ * β₂ * Q12 + β₂ ^ 2 * Q22) ≤
+      ∫ s, (conv h s + corr h s) * K1 s := by
+    intro β₁ β₂
+    have hw_exp : ∀ w : Fin 257 → ℝ, ∫ x, h x * vFunc w x =
+        ∑ i ∈ Finset.range 9, lamsTent i * ∑ j : Fin 257, w j *
+          ∫ x, h x * (tent (ksTent i) (x - (j.1 : ℝ) / 1024) + tent (ksTent i) (x + (j.1 : ℝ) / 1024)) := by
+      intro w
+      have hint_ij : ∀ i ∈ Finset.range 9, ∀ j : Fin 257,
+          Integrable (fun x => (lamsTent i * w j) * (h x *
+            (tent (ksTent i) (x - (j.1 : ℝ) / 1024) + tent (ksTent i) (x + (j.1 : ℝ) / 1024)))) := by
+        intro i hi j
+        have hi0 := ksTent_pos i (Finset.mem_range.mp hi)
+        refine (hh_int.mul_bdd (c := 1 / ksTent i)
+          (((tent_continuous (ksTent i)).measurable.comp (measurable_sub_const _)).add
+            ((tent_continuous (ksTent i)).measurable.comp (measurable_add_const _))).aestronglyMeasurable
+          (ae_of_all _ (fun x => ?_))).const_mul _
+        simp only [Pi.add_apply, Function.comp_apply]
+        rw [Real.norm_of_nonneg (add_nonneg (tent_nonneg hi0 _) (tent_nonneg hi0 _))]
+        linarith [tent_le_inv hi0 (x - (j.1 : ℝ) / 1024), tent_le_inv hi0 (x + (j.1 : ℝ) / 1024),
+          show (1 / (2 * ksTent i) : ℝ) + 1 / (2 * ksTent i) = 1 / ksTent i by ring]
+      have hpt : (fun x => h x * vFunc w x) = fun x => ∑ i ∈ Finset.range 9, ∑ j : Fin 257,
+          (lamsTent i * w j) * (h x * (tent (ksTent i) (x - (j.1 : ℝ) / 1024) +
+            tent (ksTent i) (x + (j.1 : ℝ) / 1024))) := by
+        ext x; unfold vFunc K1 tentMix
+        simp only [← Finset.sum_add_distrib, Finset.mul_sum]
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl (fun i _ => Finset.sum_congr rfl (fun j _ => by ring))
+      rw [hpt, integral_finsetSum _ (fun i hi => integrable_finsetSum _ (fun j _ => hint_ij i hi j))]
+      refine Finset.sum_congr rfl (fun i hi => ?_)
+      rw [integral_finsetSum _ (fun j _ => hint_ij i hi j), Finset.mul_sum]
+      refine Finset.sum_congr rfl (fun j _ => ?_)
+      rw [integral_const_mul]; ring
+    have hX_eq := hw_exp w1Vec
+    have hY1_eq := hw_exp w2Vec
+    have hL_eq : ∫ s, (conv h s + corr h s) * K1 s =
+        ∑ i ∈ Finset.range 9, lamsTent i * ∫ s, (conv h s + corr h s) * tent (ksTent i) s := by
+      have hint_s : ∀ i ∈ Finset.range 9, Integrable (fun s => lamsTent i * ((conv h s + corr h s) * tent (ksTent i) s)) := by
+        intro i hi
+        have hi0 := ksTent_pos i (Finset.mem_range.mp hi)
+        have hcc : (fun s => lamsTent i * ((conv h s + corr h s) * tent (ksTent i) s)) =
+            fun s => lamsTent i * (conv h s * tent (ksTent i) s + corr h s * tent (ksTent i) s) := by ext s; ring
+        rw [hcc]
+        exact ((conv_tent_integrable hh_meas hh0 hh_supp hh_l2 hi0).add
+          (corr_tent_integrable hh_meas hh0 hh_supp hh_l2 hi0)).const_mul _
+      have hpt : (fun s => (conv h s + corr h s) * K1 s) =
+          fun s => ∑ i ∈ Finset.range 9, lamsTent i * ((conv h s + corr h s) * tent (ksTent i) s) := by
+        ext s; unfold K1 tentMix; rw [Finset.mul_sum]; refine Finset.sum_congr rfl (fun i _ => by ring)
+      rw [hpt, integral_finsetSum _ hint_s]
+      refine Finset.sum_congr rfl (fun i _ => integral_const_mul _ _)
+    rw [show X = ∫ x, h x * vFunc w1Vec x from rfl, show Y1 = ∫ x, h x * vFunc w2Vec x from rfl,
+      hX_eq, hY1_eq, hL_eq]
+    change _ - _ ≤ _
+    rw [show Q11 = (Q11_int : ℝ) / (D_Q_int : ℝ) from rfl, show Q12 = (Q12_int : ℝ) / (D_Q_int : ℝ) from rfl,
+      show Q22 = (Q22_int : ℝ) / (D_Q_int : ℝ) from rfl, Q11_eq, Q12_eq, Q22_eq]
+    have hcomb :
+        (2 * β₁ * (∑ i ∈ Finset.range 9, lamsTent i * ∑ j : Fin 257, w1Vec j *
+            ∫ x, h x * (tent (ksTent i) (x - (j.1 : ℝ) / 1024) + tent (ksTent i) (x + (j.1 : ℝ) / 1024))) +
+         2 * β₂ * (∑ i ∈ Finset.range 9, lamsTent i * ∑ j : Fin 257, w2Vec j *
+            ∫ x, h x * (tent (ksTent i) (x - (j.1 : ℝ) / 1024) + tent (ksTent i) (x + (j.1 : ℝ) / 1024)))) -
+        (β₁ ^ 2 * (∑ i ∈ Finset.range 9, lamsTent i * ∑ j : Fin 257, ∑ k : Fin 257, w1Vec j * w1Vec k *
+            (tent (ksTent i) ((j.1 : ℝ) / 1024 - (k.1 : ℝ) / 1024) + tent (ksTent i) ((j.1 : ℝ) / 1024 + (k.1 : ℝ) / 1024))) +
+         2 * β₁ * β₂ * (∑ i ∈ Finset.range 9, lamsTent i * ∑ j : Fin 257, ∑ k : Fin 257, w1Vec j * w2Vec k *
+            (tent (ksTent i) ((j.1 : ℝ) / 1024 - (k.1 : ℝ) / 1024) + tent (ksTent i) ((j.1 : ℝ) / 1024 + (k.1 : ℝ) / 1024))) +
+         β₂ ^ 2 * (∑ i ∈ Finset.range 9, lamsTent i * ∑ j : Fin 257, ∑ k : Fin 257, w2Vec j * w2Vec k *
+            (tent (ksTent i) ((j.1 : ℝ) / 1024 - (k.1 : ℝ) / 1024) + tent (ksTent i) ((j.1 : ℝ) / 1024 + (k.1 : ℝ) / 1024)))) =
+        ∑ i ∈ Finset.range 9, lamsTent i *
+          ((2 * β₁ * (∑ j : Fin 257, w1Vec j *
+              ∫ x, h x * (tent (ksTent i) (x - (j.1 : ℝ) / 1024) + tent (ksTent i) (x + (j.1 : ℝ) / 1024))) +
+            2 * β₂ * (∑ j : Fin 257, w2Vec j *
+              ∫ x, h x * (tent (ksTent i) (x - (j.1 : ℝ) / 1024) + tent (ksTent i) (x + (j.1 : ℝ) / 1024)))) -
+           (β₁ ^ 2 * (∑ j : Fin 257, ∑ k : Fin 257, w1Vec j * w1Vec k *
+              (tent (ksTent i) ((j.1 : ℝ) / 1024 - (k.1 : ℝ) / 1024) + tent (ksTent i) ((j.1 : ℝ) / 1024 + (k.1 : ℝ) / 1024))) +
+            2 * β₁ * β₂ * (∑ j : Fin 257, ∑ k : Fin 257, w1Vec j * w2Vec k *
+              (tent (ksTent i) ((j.1 : ℝ) / 1024 - (k.1 : ℝ) / 1024) + tent (ksTent i) ((j.1 : ℝ) / 1024 + (k.1 : ℝ) / 1024))) +
+            β₂ ^ 2 * (∑ j : Fin 257, ∑ k : Fin 257, w2Vec j * w2Vec k *
+              (tent (ksTent i) ((j.1 : ℝ) / 1024 - (k.1 : ℝ) / 1024) + tent (ksTent i) ((j.1 : ℝ) / 1024 + (k.1 : ℝ) / 1024))))) := by
+      have hl1 : ∀ c (F : ℕ → ℝ), c * ∑ i ∈ Finset.range 9, lamsTent i * F i =
+          ∑ i ∈ Finset.range 9, lamsTent i * (c * F i) := fun c F => by
+        rw [Finset.mul_sum]; refine Finset.sum_congr rfl (fun _ _ => by ring)
+      rw [hl1 (2 * β₁), hl1 (2 * β₂), hl1 (β₁ ^ 2), hl1 (2 * β₁ * β₂), hl1 (β₂ ^ 2),
+        ← Finset.sum_add_distrib, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl (fun i _ => by ring)
+    rw [hcomb]
+    refine Finset.sum_le_sum (fun i hi => ?_)
+    have hi9 := Finset.mem_range.mp hi
+    exact mul_le_mul_of_nonneg_left (two_witness_bessel_single hh_meas hh0 hh_supp hh_l2 hh_int hh_one
+      (ksTent_pos i hi9) (ksTent_le i hi9) w1Vec w2Vec β₁ β₂) (lamsTent_nonneg i hi9)
+  have ⟨hΔ, hden, hcQ22_nn, hE_step⟩ := schur_coeffs_ok
+  have hschur := schur_2x2 hΔ hden hB
+  have hE_le_schur : (E_lo_num : ℝ) / (D12 : ℝ) ≤
+      ((1 - cCosh * Q22) / (Q11 - cCosh * (Q11 * Q22 - Q12 ^ 2))) * X ^ 2 := by
+    have hm_nn : 0 ≤ (m1_num : ℝ) / (m1_den : ℝ) := by norm_num [m1_num, m1_den]
+    exact hE_step.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hm_nn hX_ge 2)
+      (div_nonneg hcQ22_nn hden.le))
+  have hc0 : 0 ≤ cCosh := by norm_num [cCosh, cCoshNum, cCoshDen]
+  have hcorr_cosh := corr_cosh_le hh_meas hh0 hh_supp hh_l2 hh_int
+  have hY_sq : ∫ t, corr h t * Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun s => Real.cosh (16 * s)) t ≤ Y1 ^ 2 :=
+    hcorr_cosh.trans (pow_le_pow_left₀ hY0_nn hY0_le_Y1 2)
+  have hsplit_RHS : (∫ s, (conv h s + corr h s) * K1 s) - cCosh * ∫ t, corr h t *
+      Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun s => Real.cosh (16 * s)) t =
+      (∫ s, conv h s * K1 s) + (∫ s, corr h s * psi s) := by
+    have hp1 : (fun s => (conv h s + corr h s) * K1 s) = fun s => conv h s * K1 s + corr h s * K1 s := by
+      ext s; ring
+    have hp2 : (fun t => corr h t * psi t) = fun t => corr h t * K1 t - cCosh *
+        (corr h t * Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun s => Real.cosh (16 * s)) t) := by
+      ext t; unfold psi; ring
+    rw [hp1, integral_add hconv_K1 hcorr_K1, hp2, integral_sub hcorr_K1 (hcorr_ind_cosh.const_mul cCosh),
+      integral_const_mul]
+    ring
+  have hE_le_sum : (E_lo_num : ℝ) / (D12 : ℝ) ≤ (∫ s, conv h s * K1 s) + (∫ s, corr h s * psi s) := by
+    have h1 := hE_le_schur.trans hschur
+    have h2 : cCosh * ∫ t, corr h t * Set.indicator (Set.Icc (-1 / 2 : ℝ) (1 / 2)) (fun s => Real.cosh (16 * s)) t ≤
+        cCosh * Y1 ^ 2 := mul_le_mul_of_nonneg_left hY_sq hc0
+    linarith [hsplit_RHS]
+  have heq1 := eq1_bound hh0 hh_supp (tentMix_nonneg ksTent_pos lamsTent_nonneg)
+    (tentMix_integrable ksTent_pos) (integral_tentMix ksTent_pos sum_lamsTent_eq_one) hM_bdd hconv_K1
+  change ∫ t, conv h t * K1 t ≤ M_sup at heq1
+  have heq2 := eq2_bound_psi hh_meas hh0 hh_supp hh_l2 hh_int hh_one psi_integrable psi_sq_integrable rfl
+    (fun _ ht => psi_supp ht) hcorr_psi
+  have hm2_le := integral_conv_sq_le_M_sup hh_meas hh0 hh_supp hh_l2 hh_int hh_one hM_bdd
+  have hm2_ge : 1 ≤ ∫ t, conv h t ^ 2 := by
+    have h1 := sq_integral_le_integral_sq_of_supp (conv_sq_integrable hh_meas hh0 hh_supp hh_l2)
+      (conv_integrable hh_meas hh0 hh_supp hh_l2) (fun t ht => conv_eq_zero_of_lt hh_supp ht)
+    rwa [integral_conv hh_meas hh0 hh_supp hh_l2 hh_int hh_one, one_pow] at h1
+  have hmu_sq_le : (∫ t, psi t) ^ 2 ≤ ∫ t, psi t ^ 2 :=
+    sq_integral_le_integral_sq_of_supp psi_sq_integrable psi_integrable (fun _ ht => psi_supp ht)
+  have hpsi_mu := integral_psi_bounds
+  have hpsi_N := integral_psi_sq_le
+  have hmu_lo_pos : (0 : ℝ) < (mu_lo_num : ℝ) / (D12 : ℝ) :=
+    div_pos (by exact_mod_cast cert_mu_lo_pos) (by norm_num [D12])
+  have hD12_pos : (0 : ℝ) < (D12 : ℝ) := by norm_num [D12]
+  by_contra hlt
+  push Not at hlt
+  have hprod_le : ((∫ t, conv h t ^ 2) - 1) * ((∫ t, psi t ^ 2) - (∫ t, psi t) ^ 2) ≤
+      (31 / 100 : ℝ) * ((N_hi_num : ℝ) / (D12 : ℝ) - ((mu_lo_num : ℝ) / (D12 : ℝ)) ^ 2) := by
+    have ha1 : 0 ≤ (∫ t, conv h t ^ 2) - 1 := sub_nonneg.mpr hm2_ge
+    have ha2 : (∫ t, conv h t ^ 2) - 1 ≤ 31 / 100 := by linarith
+    have hb1 : 0 ≤ (∫ t, psi t ^ 2) - (∫ t, psi t) ^ 2 := sub_nonneg.mpr hmu_sq_le
+    have hb2 : (∫ t, psi t ^ 2) - (∫ t, psi t) ^ 2 ≤
+        (N_hi_num : ℝ) / (D12 : ℝ) - ((mu_lo_num : ℝ) / (D12 : ℝ)) ^ 2 := by
+      have hsq : ((mu_lo_num : ℝ) / (D12 : ℝ)) ^ 2 ≤ (∫ t, psi t) ^ 2 :=
+        pow_le_pow_left₀ hmu_lo_pos.le hpsi_mu.1 2
+      linarith
+    exact mul_le_mul ha2 hb2 hb1 (by norm_num)
+  have hsqrt_le : Real.sqrt (((∫ t, conv h t ^ 2) - 1) * ((∫ t, psi t ^ 2) - (∫ t, psi t) ^ 2)) ≤
+      Real.sqrt ((31 / 100 : ℝ) * ((N_hi_num : ℝ) / (D12 : ℝ) - ((mu_lo_num : ℝ) / (D12 : ℝ)) ^ 2)) :=
+    Real.sqrt_le_sqrt hprod_le
+  have hgap_lin : (0 : ℝ) < (E_lo_num : ℝ) / (D12 : ℝ) - 131 / 100 - (mu_hi_num : ℝ) / (D12 : ℝ) := by
+    have hg : 131 * (D12 : ℝ) + 100 * (mu_hi_num : ℝ) < 100 * (E_lo_num : ℝ) := by exact_mod_cast cert_gap_lin
+    have hD12_0 : (D12 : ℝ) ≠ 0 := hD12_pos.ne'
+    have hmul_eq : 100 * (D12 : ℝ) * ((E_lo_num : ℝ) / (D12 : ℝ) - 131 / 100 - (mu_hi_num : ℝ) / (D12 : ℝ)) =
+        100 * (E_lo_num : ℝ) - (131 * (D12 : ℝ) + 100 * (mu_hi_num : ℝ)) := by field_simp; ring
+    have hpos_prod : 0 < 100 * (D12 : ℝ) * ((E_lo_num : ℝ) / (D12 : ℝ) - 131 / 100 - (mu_hi_num : ℝ) / (D12 : ℝ)) := by
+      linarith
+    exact pos_of_mul_pos_right hpos_prod (by positivity)
+  have hsqrt_gt : (E_lo_num : ℝ) / (D12 : ℝ) - 131 / 100 - (mu_hi_num : ℝ) / (D12 : ℝ) <
+      Real.sqrt ((31 / 100 : ℝ) * ((N_hi_num : ℝ) / (D12 : ℝ) - ((mu_lo_num : ℝ) / (D12 : ℝ)) ^ 2)) := by
+    linarith
+  have hsq_lt : ((E_lo_num : ℝ) / (D12 : ℝ) - 131 / 100 - (mu_hi_num : ℝ) / (D12 : ℝ)) ^ 2 <
+      (31 / 100 : ℝ) * ((N_hi_num : ℝ) / (D12 : ℝ) - ((mu_lo_num : ℝ) / (D12 : ℝ)) ^ 2) := by
+    have h1 := pow_lt_pow_left₀ hsqrt_gt hgap_lin.le (by norm_num : 2 ≠ 0)
+    rwa [Real.sq_sqrt (mul_nonneg (by norm_num) (le_trans (sub_nonneg.mpr hmu_sq_le) (by
+      have hsq : ((mu_lo_num : ℝ) / (D12 : ℝ)) ^ 2 ≤ (∫ t, psi t) ^ 2 :=
+        pow_le_pow_left₀ hmu_lo_pos.le hpsi_mu.1 2
+      linarith)))] at h1
+  have hgap_sq : (3100 : ℝ) * ((N_hi_num : ℝ) * (D12 : ℝ) - (mu_lo_num : ℝ) * (mu_lo_num : ℝ)) <
+      (100 * (E_lo_num : ℝ) - 131 * (D12 : ℝ) - 100 * (mu_hi_num : ℝ)) ^ 2 := by
+    exact_mod_cast cert_gap_sq
+  have hD12_0 : (D12 : ℝ) ≠ 0 := hD12_pos.ne'
+  have hrel : (100 * (D12 : ℝ)) ^ 2 *
+      (((E_lo_num : ℝ) / (D12 : ℝ) - 131 / 100 - (mu_hi_num : ℝ) / (D12 : ℝ)) ^ 2 -
+       (31 / 100 : ℝ) * ((N_hi_num : ℝ) / (D12 : ℝ) - ((mu_lo_num : ℝ) / (D12 : ℝ)) ^ 2)) =
+      (100 * (E_lo_num : ℝ) - 131 * (D12 : ℝ) - 100 * (mu_hi_num : ℝ)) ^ 2 -
+      3100 * ((N_hi_num : ℝ) * (D12 : ℝ) - (mu_lo_num : ℝ) * (mu_lo_num : ℝ)) := by
+    field_simp; ring
+  nlinarith [sq_pos_of_pos (mul_pos (by norm_num : (0 : ℝ) < 100) hD12_pos)]
+
+theorem C1a_ge_131_div_100 : (131 / 100 : ℝ) ≤ Constant1a.C1a :=
+  C1a_ge_of_normalized_bound (by norm_num) normalized_bound_131_div_100
 
 end C1aLower
