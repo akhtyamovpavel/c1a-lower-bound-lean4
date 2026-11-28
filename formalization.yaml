@@ -54,7 +54,9 @@ sources:
   - title: "Lower bound C1a >= 13/10 for the Sidon autocorrelation constant via a 5-tent Bochner-admissible kernel and Fejer-Riesz certificate"
     authors:
       - "Pavel Akhtyamov"
-    type: "original-proof"
+    id: "https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/7260"
+    type: "other"
+    location: "https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/7260"
     relationship: "background"
     author_endorsement: "participated"
     note: >-
