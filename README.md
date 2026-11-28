@@ -4,7 +4,7 @@ Standalone Mathlib-only Lean 4 formalization of the unconditional lower bound
 
 $$C_{1a} \ge \frac{131}{100} = 1.31$$
 
-for Terence Tao's [Optimization Constant 1a](https://teorth.github.io/optimizationproblems/constants/1a.html) (the Sidon-set autocorrelation constant), improving on $1.2748$ (Matolcsi–Vinuesa 2010), $1.2802$ (Boyer–Goh 2025), $1.292$ (Piterbarg–Bajaj–Vincent 2026), and the author's prior $13/10 = 1.30$ bound.
+for Terence Tao's [Optimization Constant 1a](https://teorth.github.io/optimizationproblems/constants/1a.html) (the Sidon-set autocorrelation constant), improving on $1.2748$ (Matolcsi–Vinuesa 2010), $1.2802$ (Ivanisvili–Xie 2026), $1.292$ (Piterbarg–Bajaj–Vincent 2026), and the author's prior $13/10 = 1.30$ bound ([PALOMAR-2026-11-27-000088 v1](https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-27-000088&version=1)).
 
 ## Formal Statement
 
@@ -24,8 +24,8 @@ theorem c1a_ge_131_div_100 : (131 / 100 : ℝ) ≤ C1a
 The proof in [`C1aLowerBound/Proof.lean`](C1aLowerBound/Proof.lean) proves `C1aLower.C1a_ge_131_div_100` using a two-kernel physical-space Schur-complement argument:
 
 1. **Blocks A–B (Tent/box kernels and integral inequalities):** properties of `box` and `tent` kernels, Cauchy–Schwarz bounds, and the autoconvolution/autocorrelation pairings (`eq1_bound`, `eq2_bound_psi`) against compactly supported normalized $L^2$ densities on $[-1/4, 1/4]$.
-2. **Block C (Physical-space 2-witness Bessel & Schur-complement reduction):** pairs $f * f$ and $f \star f$ against a 9-tent Bochner-admissible mixture (`K1 = tentMix`) and a physical-space witness $\psi(t) = K_{\mathrm{tent}}(t) - c_{\mathrm{exp}} \cosh(16 t)$ on $[-1/2, 1/2]$, eliminating the unknown $L^2$ norms of $f * f$ and $f \star f$ via Cauchy–Schwarz (`normalized_bound_131_div_100`) and lifting to all nonnegative `MemLp f 2` functions (`C1a_ge_of_normalized_bound`).
-3. **Block D (Piecewise-linear / convexity knot lifting and $O(m \cdot P)$ kernel certificates):** brackets $\exp$ and $\cosh$ via Taylor lower bounds and squaring upper bounds, bounds the second differences and knot values of $\psi$ and the 9-tent mixture across a $P = 256$ grid (`checkAllDiffs`, `checkSchur`), computes rational bounds on $\int \psi$ and $\int \psi^2$, and discharges all closing pure-`Int` inequalities inside Lean's kernel via `decide +kernel`.
+2. **Block C (Physical-space 2-witness Bessel & Schur-complement reduction):** pairs $f * f$ against the 9-tent Bochner-admissible mixture `K1` (`eq1_bound`) and $f \star f$ against the physical-space witness $\psi(t) = K_1(t) - c_{\mathrm{cosh}} \cdot \mathbf{1}_{[-1/2, 1/2]}(t) \cosh(16 t)$ (`eq2_bound_psi`), combines the two witnesses via the physical-space 2-witness Bessel inequality (`two_witness_bessel_single`) and $2 \times 2$ Schur-complement reduction (`schur_2x2`) inside `normalized_bound_131_div_100`, and lifts to all nonnegative `MemLp f 2` functions (`C1a_ge_of_normalized_bound`).
+3. **Block D (Witness-potential grid certificates, separate Schur-coefficient checks, and closing `decide +kernel` bounds):** verifies the two discrete witness-potential tables `V1Cert` and `V2Cert` on the $P = 256$ knot grid ($x_j = j/1024$) via second-difference stencil checks (`checkD2`, `V1Cert_d2_ok`, `V2Cert_d2_ok`) and tail checks (`V1Cert_tail`, `V2Cert_tail`) linking them to `vFunc w1Vec` and `vFunc w2Vec`, certifies their knotwise lower bounds (`checkV1Ge` / `V1Cert_ge_m1` and `checkV2Ge` / `V2Cert_ge_cosh` using multiplicative and squaring `exp` brackets `checkMulHi`, `checkMulLo`, `checkSqHi`, `checkSqLo`), and lifts those bounds to all $x \in [-1/4, 1/4]$ by piecewise affineness (`vFunc_affine_on_grid`, `vFunc_w1_ge_m1`) and convexity of $\cosh$ (`vFunc_w2_ge_cosh`). Separately verifies the $2 \times 2$ Schur-complement coefficient inequalities (`schur_coeffs_ok` from `cert_Delta_pos`, `cert_cQ22_lt`, `cert_denom_pos`, `cert_E_lo_ok`), rational bounds on $\int K_1^2$, $\int \psi$, and $\int \psi^2$ (`cert_K1_sq_eq`, `cert_mu_lo_pos`, `cert_mu_lo_ok`, `cert_mu_hi_ok`, `cert_N_hi_ok`), and the closing linear and quadratic inequalities (`cert_gap_lin`, `cert_gap_sq`), all inside Lean's kernel via `decide +kernel`.
 
 The proof uses zero `sorry` outside `Challenge.lean` and only Lean's standard axioms (`propext`, `Quot.sound`, `Classical.choice`).
 
@@ -43,8 +43,8 @@ The proof uses zero `sorry` outside `Challenge.lean` and only Lean's standard ax
 ## Provenance and Authorship
 
 - **Author & Maintainer:** Pavel Akhtyamov.
-- **AI Assistance:** Proof development, rational/Fejér–Riesz certificate generation, and Lean 4 formalization were carried out by Pavel Akhtyamov with AI assistance from Antigravity (Gemini 4 Neon).
-- **Prior Formalization:** The author's earlier $13/10 = 1.30$ formalization was merged in [`GuillaumeBAUD-coder/open-math-agents` PR #7260](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/7260) (commit `8213c746fbf208233da35ae66e643dc06034c173`) and submitted to [`teorth/optimizationproblems` PR #442](https://github.com/teorth/optimizationproblems/pull/442).
+- **AI Assistance:** Proof development, witness-potential and Schur-complement certificate generation, and Lean 4 formalization were carried out by Pavel Akhtyamov with AI assistance from Antigravity (Gemini 4 Neon).
+- **Prior Formalization:** The author's earlier $13/10 = 1.30$ formalization was merged in [`GuillaumeBAUD-coder/open-math-agents` PR #7260](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/7260) (commit `8213c746fbf208233da35ae66e643dc06034c173`), registered as [PALOMAR-2026-11-27-000088 v1](https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-27-000088&version=1), and submitted to [`teorth/optimizationproblems` PR #442](https://github.com/teorth/optimizationproblems/pull/442).
 - **Registry Submission:** Prepared for the [Palomar Registry](https://submit.palomar-registry.org/).
 
 ## License

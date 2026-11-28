@@ -26,9 +26,11 @@ Formal proof of `C1aLower.C1a_ge_131_div_100 : (131 / 100 : ℝ) ≤ Constant1a.
   and autoconvolution/autocorrelation upper bounds (`eq1_bound`, `eq2_bound_psi`).
 - **Block C**: physical-space 2-witness Bessel / Cauchy-Schwarz bound against a 9-tent +
   `-c * cosh(16 t)` kernel (`normalized_bound_131_div_100`, `C1a_ge_of_normalized_bound`).
-- **Block D**: `cosh`/`exp` Taylor + squaring lower/upper bounds, $O(m \cdot P)$ sequential
-  discrete second-difference certificate (`checkAllDiffs`), Schur-complement quadratic positivity
-  check (`checkSchur`), and pure-`Int` closing inequalities verified by `decide +kernel`.
+- **Block D**: witness-potential grid certificates (`V1Cert`, `V2Cert`) verified by discrete
+  second-difference stencil checks (`checkD2`) and knotwise lower-bound checks (`checkV1Ge`,
+  `checkV2Ge` with multiplicative/squaring `exp` brackets `checkMulHi`/`checkMulLo`/`checkSqHi`/
+  `checkSqLo`), separate $2 \times 2$ Schur-complement coefficient checks (`schur_coeffs_ok`),
+  and pure-`Int` integral and closing inequalities verified by `decide +kernel`.
 -/
 
 @[expose] public section

@@ -32,13 +32,13 @@ commit `9097e2f90e66`), using only canonical Mathlib (`MeasureTheory`, `Set`, `�
   https://teorth.github.io/optimizationproblems/constants/1a.html
 - Máté Matolcsi and Carlos Vinuesa, *Improved bounds on the supremum of autoconvolutions*,
   J. Math. Anal. Appl. 372(2) (2010), 439–447, https://arxiv.org/abs/0907.1379 ($C_{1a} \ge 1.2748$)
+- Paata Ivanisvili and Xinyuan Xie, *Grokability in five inequalities*, 2026,
+  https://arxiv.org/abs/2605.05193 ($C_{1a} \ge 1.2802$)
 - Andrei Piterbarg, Jai Bajaj, and Derrick Vincent, *A multi-scale arcsine lower bound for
   the Sidon autocorrelation constant $C_{1a}$*, 2026,
   https://github.com/AndreiPiterbarg/sidon-autocorrelation ($C_{1a} \ge 1.292$)
-- Hugo Boyer and Joshua Goh, *An explicit lower bound of 1.2802 on the Sidon autocorrelation
-  constant*, 2025 ($C_{1a} \ge 1.2802$)
 - Pavel Akhtyamov, *Lower bound $C_{1a} \ge 13/10$ via 5-tent Bochner-admissible kernel*, 2026,
-  prior version of this formalization ($C_{1a} \ge 1.30$)
+  https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-27-000088&version=1 ($C_{1a} \ge 1.30$)
 -/
 
 @[expose] public section

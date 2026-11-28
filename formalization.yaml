@@ -7,20 +7,22 @@ project:
     Unconditional Lean 4 formalization proving the lower bound C1a >= 131/100 = 1.31
     for Terence Tao's Optimization Constant 1a (the Sidon-set autocorrelation
     constant C1a), improving on 1.2748 (Matolcsi-Vinuesa 2010), 1.2802
-    (Boyer-Goh 2025), 1.292 (Piterbarg-Bajaj-Vincent 2026), and the author's
-    earlier Lean 4 bound 13/10 = 1.30. The statement surface in Challenge.lean
-    uses only canonical Mathlib and reproduces verbatim the L^2 definition of
-    Constant1a.C1a from FormalConjectures
+    (Ivanisvili-Xie 2026), 1.292 (Piterbarg-Bajaj-Vincent 2026), and the author's
+    earlier Lean 4 bound 13/10 = 1.30 (PALOMAR-2026-11-27-000088 v1). The statement
+    surface in Challenge.lean uses only canonical Mathlib and reproduces verbatim
+    the L^2 definition of Constant1a.C1a from FormalConjectures
     (FormalConjectures/OptimizationConstants/1a.lean, commit 9097e2f90e66).
     The proof reduces an arbitrary nonnegative square-integrable function to a
-    normalized density supported on [-1/4, 1/4], pairs its autoconvolution and
-    autocorrelation against a physical-space 9-tent + (-c * cosh(16 t)) kernel,
-    applies a 2-witness Bessel / Cauchy-Schwarz bound and Schur-complement
-    positivity elimination, lifts convexity and second-difference bounds across
-    dyadic/uniform knot grids, and discharges the O(m*P) sequential integer
-    second-difference, Taylor/squaring exp, and closing quadratic certificates
-    inside Lean's kernel via decide +kernel using only standard axioms (propext,
-    Quot.sound, Classical.choice).
+    normalized density supported on [-1/4, 1/4], pairs its autoconvolution against
+    a 9-tent mixture K1 and its autocorrelation against psi(t) = K1(t) - c * cosh(16 t)
+    on [-1/2, 1/2], applies a physical-space 2-witness Bessel inequality and 2x2
+    Schur-complement reduction, certifies two discrete witness-potential tables
+    (V1Cert, V2Cert) on the P = 256 grid via second-difference stencil checks
+    (checkD2) and knotwise lower-bound checks (checkV1Ge, checkV2Ge with exp
+    step/squaring brackets), and separately verifies the Schur-complement
+    coefficient, integral, and closing linear/quadratic inequalities inside Lean's
+    kernel via decide +kernel using only standard axioms (propext, Quot.sound,
+    Classical.choice).
   authors:
     - "Pavel Akhtyamov"
   license: "Apache-2.0"
@@ -48,8 +50,9 @@ sources:
     note: >-
       Original proof formalized in Lean 4 establishing C1a >= 131/100 = 1.31
       via a 9-tent + (-c * cosh(16 t)) physical-space kernel, 2-witness Bessel /
-      Schur-complement bound, and pure-Int decide +kernel certificates, improving
-      on 1.2748 (Matolcsi-Vinuesa 2010), 1.2802 (Boyer-Goh 2025), 1.292
+      Schur-complement bound, witness-potential grid certificates, and separate
+      Schur-coefficient and integral decide +kernel checks, improving on 1.2748
+      (Matolcsi-Vinuesa 2010), 1.2802 (Ivanisvili-Xie 2026), 1.292
       (Piterbarg-Bajaj-Vincent 2026), and the author's prior 13/10 = 1.30 bound.
   - title: "Lower bound C1a >= 13/10 for the Sidon autocorrelation constant via a 5-tent Bochner-admissible kernel and Fejer-Riesz certificate"
     authors:
@@ -141,9 +144,10 @@ automation:
       prompting_notes: >-
         Human-directed iterative proof engineering: designing the 9-tent +
         (-c * cosh(16 t)) physical-space kernel, formulating the 2-witness Bessel /
-        Schur-complement reduction and knot-lifting lemmas, and discharging the
-        O(m*P) sequential discrete second-difference and Taylor/squaring exp
-        certificates via pure-Int decide +kernel checks in Lean 4.
+        Schur-complement reduction and piecewise-affine / convexity knot-lifting
+        lemmas, and certifying the witness-potential grid tables (V1Cert, V2Cert)
+        plus separate Schur-complement coefficient, integral, and closing
+        inequalities via decide +kernel checks in Lean 4.
   notes: >-
     Pavel Akhtyamov directed the mathematical strategy, certificate design, and
     Lean 4 formalization with AI assistance from Antigravity (Gemini 4 Neon), and
