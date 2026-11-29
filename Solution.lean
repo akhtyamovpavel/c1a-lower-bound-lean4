@@ -20,8 +20,8 @@ public import C1aLowerBound
 /-!
 # Proved Solution (`Solution`)
 
-Proves `Constant1a.c1a_ge_131_div_100`, matching the statement in `Challenge.lean`, from
-`C1aLower.C1a_ge_131_div_100` in `C1aLowerBound/Proof.lean` using only Lean's standard
+Proves `Constant1a.c1a_ge_13115_div_10000`, matching the statement in `Challenge.lean`, from
+`C1aLower.C1a_ge_13115_div_10000` in `C1aLowerBound/Proof.lean` using only Lean's standard
 axioms (`propext`, `Quot.sound`, `Classical.choice`).
 -/
 
@@ -29,9 +29,9 @@ axioms (`propext`, `Quot.sound`, `Classical.choice`).
 
 namespace Constant1a
 
-/-- Unconditional lower bound $C_{1a} \ge 131/100 = 1.31$ for the Sidon autocorrelation
+/-- Unconditional lower bound $C_{1a} \ge 13115/10000 = 1.3115$ for the Sidon autocorrelation
 constant `Constant1a.C1a`. -/
-theorem c1a_ge_131_div_100 : (131 / 100 : ℝ) ≤ C1a :=
-  C1aLower.C1a_ge_131_div_100
+theorem c1a_ge_13115_div_10000 : (13115 / 10000 : ℝ) ≤ C1a :=
+  C1aLower.C1a_ge_13115_div_10000
 
 end Constant1a

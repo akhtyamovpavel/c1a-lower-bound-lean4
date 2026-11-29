@@ -2,22 +2,24 @@
 version: "v0.4"
 
 project:
-  name: "Unconditional lower bound C1a >= 131/100 for Tao's Sidon autocorrelation constant"
+  name: "Unconditional lower bound C1a >= 13115/10000 for Tao's Sidon autocorrelation constant"
   description: >-
-    Unconditional Lean 4 formalization proving the lower bound C1a >= 131/100 = 1.31
+    Unconditional Lean 4 formalization proving the lower bound C1a >= 13115/10000 = 1.3115
     for Terence Tao's Optimization Constant 1a (the Sidon-set autocorrelation
     constant C1a), improving on 1.2748 (Matolcsi-Vinuesa 2010), 1.2802
-    (Ivanisvili-Xie 2026), 1.292 (Piterbarg-Bajaj-Vincent 2026), and the author's
-    earlier Lean 4 bound 13/10 = 1.30 (PALOMAR-2026-11-27-000088 v1). The statement
-    surface in Challenge.lean uses only canonical Mathlib and reproduces verbatim
-    the L^2 definition of Constant1a.C1a from FormalConjectures
+    (Ivanisvili-Xie 2026), 1.292 (Piterbarg-Bajaj-Vincent 2026), the author's
+    earlier Lean 4 bounds 13/10 = 1.30 (PALOMAR-2026-11-27-000088 v1) and
+    131/100 = 1.31, and the Python-certified 13113/10000 = 1.3113* bound
+    (teorth/optimizationproblems PR #463). The statement surface in Challenge.lean
+    uses only canonical Mathlib and reproduces verbatim the L^2 definition of
+    Constant1a.C1a from FormalConjectures
     (FormalConjectures/OptimizationConstants/1a.lean, commit 9097e2f90e66).
     The proof reduces an arbitrary nonnegative square-integrable function to a
     normalized density supported on [-1/4, 1/4], pairs its autoconvolution against
-    a 9-tent mixture K1 and its autocorrelation against psi(t) = K1(t) - c * cosh(16 t)
+    a 19-tent mixture K1 and its autocorrelation against psi(t) = K1(t) - c * cosh(16 t)
     on [-1/2, 1/2], applies a physical-space 2-witness Bessel inequality and 2x2
     Schur-complement reduction, certifies two discrete witness-potential tables
-    (V1Cert, V2Cert) on the P = 256 grid via second-difference stencil checks
+    (V1Cert, V2Cert) on the P = 1024 grid via second-difference stencil checks
     (checkD2) and knotwise lower-bound checks (checkV1Ge, checkV2Ge with exp
     step/squaring brackets), and separately verifies the Schur-complement
     coefficient, integral, and closing linear/quadratic inequalities inside Lean's
@@ -41,19 +43,20 @@ classification:
     - "05B10"
 
 sources:
-  - title: "Lower bound C1a >= 131/100 for the Sidon autocorrelation constant via a 9-tent + cosh(16t) Schur-complement physical-space kernel"
+  - title: "Lower bound C1a >= 13115/10000 for the Sidon autocorrelation constant via a 19-tent + cosh(16t) Schur-complement physical-space kernel"
     authors:
       - "Pavel Akhtyamov"
     type: "original-proof"
     relationship: "other"
     author_endorsement: "participated"
     note: >-
-      Original proof formalized in Lean 4 establishing C1a >= 131/100 = 1.31
-      via a 9-tent + (-c * cosh(16 t)) physical-space kernel, 2-witness Bessel /
-      Schur-complement bound, witness-potential grid certificates, and separate
-      Schur-coefficient and integral decide +kernel checks, improving on 1.2748
-      (Matolcsi-Vinuesa 2010), 1.2802 (Ivanisvili-Xie 2026), 1.292
-      (Piterbarg-Bajaj-Vincent 2026), and the author's prior 13/10 = 1.30 bound.
+      Original proof formalized in Lean 4 establishing C1a >= 13115/10000 = 1.3115
+      via a 19-tent + (-c * cosh(16 t)) physical-space kernel on a P = 1024 grid,
+      2-witness Bessel / Schur-complement bound, witness-potential grid certificates,
+      and separate Schur-coefficient and integral decide +kernel checks, improving on
+      1.2748 (Matolcsi-Vinuesa 2010), 1.2802 (Ivanisvili-Xie 2026), 1.292
+      (Piterbarg-Bajaj-Vincent 2026), 13/10 = 1.30, 131/100 = 1.31, and the
+      Python-certified 13113/10000 = 1.3113* bound (teorth/optimizationproblems PR #463).
   - title: "Lower bound C1a >= 13/10 for the Sidon autocorrelation constant via a 5-tent Bochner-admissible kernel and Fejer-Riesz certificate"
     authors:
       - "Pavel Akhtyamov"
@@ -109,8 +112,8 @@ related_formalizations:
     relationship: "adapts"
     note: >-
       Prior merged Lean 4 proof of C1a >= 13/10 by Pavel Akhtyamov (PR #7260,
-      commit 8213c746fbf208233da35ae66e643dc06034c173), now superseded by the
-      C1a >= 131/100 proof in this repository.
+      commit 8213c746fbf208233da35ae66e643dc06034c173), later improved to
+      131/100 and now superseded by the C1a >= 13115/10000 proof in this repository.
   - id: "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66/FormalConjectures/OptimizationConstants/1a.lean"
     relationship: "adapts"
     note: >-
@@ -120,8 +123,8 @@ related_formalizations:
 
 status:
   scope: >-
-    Complete unconditional proof of the lower bound Constant1a.c1a_ge_131_div_100
-    ((131 / 100 : ℝ) ≤ Constant1a.C1a) in C1aLowerBound/Proof.lean and exported
+    Complete unconditional proof of the lower bound Constant1a.c1a_ge_13115_div_10000
+    ((13115 / 10000 : ℝ) ≤ Constant1a.C1a) in C1aLowerBound/Proof.lean and exported
     by Solution.lean, with zero sorry outside Challenge.lean and only Lean's
     standard axioms (propext, Quot.sound, Classical.choice).
   sorry_count: 0
@@ -142,12 +145,12 @@ automation:
         Lean 4 + Mathlib formalization directed by Pavel Akhtyamov using
         Antigravity with Gemini 4 Neon.
       prompting_notes: >-
-        Human-directed iterative proof engineering: designing the 9-tent +
-        (-c * cosh(16 t)) physical-space kernel, formulating the 2-witness Bessel /
-        Schur-complement reduction and piecewise-affine / convexity knot-lifting
-        lemmas, and certifying the witness-potential grid tables (V1Cert, V2Cert)
-        plus separate Schur-complement coefficient, integral, and closing
-        inequalities via decide +kernel checks in Lean 4.
+        Human-directed iterative proof engineering: designing the 19-tent +
+        (-c * cosh(16 t)) physical-space kernel on P = 1024, formulating the
+        2-witness Bessel / Schur-complement reduction and piecewise-affine /
+        convexity knot-lifting lemmas, and certifying the witness-potential grid
+        tables (V1Cert, V2Cert) plus separate Schur-complement coefficient,
+        integral, and closing inequalities via decide +kernel checks in Lean 4.
   notes: >-
     Pavel Akhtyamov directed the mathematical strategy, certificate design, and
     Lean 4 formalization with AI assistance from Antigravity (Gemini 4 Neon), and
@@ -172,16 +175,16 @@ review:
 alignment:
   namespace: "Constant1a"
   statements:
-    - source: "Tao's Optimization constant 1a: unconditional lower bound C1a >= 131/100 = 1.31"
-      lean: "Constant1a.c1a_ge_131_div_100"
+    - source: "Tao's Optimization constant 1a: unconditional lower bound C1a >= 13115/10000 = 1.3115"
+      lean: "Constant1a.c1a_ge_13115_div_10000"
       module: "Solution"
       status: "proved"
-      note: "Proves (131 / 100 : ℝ) ≤ Constant1a.C1a from C1aLower.C1a_ge_131_div_100 in C1aLowerBound/Proof.lean."
-    - source: "Internal physical-space lower bound theorem C1a >= 131/100"
-      lean: "C1aLower.C1a_ge_131_div_100"
+      note: "Proves (13115 / 10000 : ℝ) ≤ Constant1a.C1a from C1aLower.C1a_ge_13115_div_10000 in C1aLowerBound/Proof.lean."
+    - source: "Internal physical-space lower bound theorem C1a >= 13115/10000"
+      lean: "C1aLower.C1a_ge_13115_div_10000"
       module: "C1aLowerBound.Proof"
       status: "proved"
-      note: "Main theorem in C1aLowerBound/Proof.lean proving (131 / 100 : ℝ) ≤ Constant1a.C1a."
+      note: "Main theorem in C1aLowerBound/Proof.lean proving (13115 / 10000 : ℝ) ≤ Constant1a.C1a."
 
 acknowledgements: >-
   Lean 4, Mathlib, FormalConjectures (google-deepmind/formal-conjectures),
