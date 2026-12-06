@@ -1,0 +1,530 @@
+module
+
+public import C1aLowerBound.A1.Cert1365V3.TileGeom_367
+
+set_option Elab.async false
+set_option maxRecDepth 20000
+
+@[expose] public section
+
+namespace C1aLower.A1.Cert1365V3
+
+open C1aLower.A1
+
+
+def gridW_367_c0_q0 : BTree (Int × Int × Int × Int × Int) :=
+  (BTree.node
+    (BTree.node
+      (BTree.node
+        (BTree.node
+          (BTree.leaf (980611731777, -141829079728, 990815248350, 149000000000000, 3257892515423))
+          (BTree.leaf emptyW5))
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5)))
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5))
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5))))
+    (BTree.node
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5))
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5)))
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5))
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5)))))
+def gridW_367_c0 : BTree (Int × Int × Int × Int × Int) := BTree.of4 gridW_367_c0_q0 emptyW5_16 emptyW5_16 emptyW5_16
+def gridW_367_c2_q0 : BTree (Int × Int × Int × Int × Int) :=
+  (BTree.node
+    (BTree.node
+      (BTree.node
+        (BTree.node
+          (BTree.leaf (964329450959, -265455148069, 1000198843050, 74000000000000, 1012805993072))
+          (BTree.leaf emptyW5))
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5)))
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5))
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5))))
+    (BTree.node
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5))
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5)))
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5))
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5)))))
+def gridW_367_c2 : BTree (Int × Int × Int × Int × Int) := BTree.of4 gridW_367_c2_q0 emptyW5_16 emptyW5_16 emptyW5_16
+def gridW_367_c4_q1 : BTree (Int × Int × Int × Int × Int) :=
+  (BTree.node
+    (BTree.node
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5))
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5)))
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5))
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5))))
+    (BTree.node
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5))
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5)))
+      (BTree.node
+        (BTree.node
+          (BTree.leaf (944981085430, -242358976931, 975565028861, 68000000000000, 4870815516655))
+          (BTree.leaf emptyW5))
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5)))))
+def gridW_367_c4_q2 : BTree (Int × Int × Int × Int × Int) :=
+  (BTree.node
+    (BTree.node
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5))
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5)))
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5))
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5))))
+    (BTree.node
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5))
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5)))
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf (941270668773, -243095766394, 972155349487, 59000000000000, 6094205575705)))
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5)))))
+def gridW_367_c4_q3 : BTree (Int × Int × Int × Int × Int) :=
+  (BTree.node
+    (BTree.node
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5))
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5)))
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf (939599073544, -243702277793, 970689043525, 60000000000000, 6712307312293)))
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5))))
+    (BTree.node
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5))
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5)))
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5))
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5)))))
+def gridW_367_c4 : BTree (Int × Int × Int × Int × Int) := BTree.of4 emptyW5_16 gridW_367_c4_q1 gridW_367_c4_q2 gridW_367_c4_q3
+def gridW_367_c5_q2 : BTree (Int × Int × Int × Int × Int) :=
+  (BTree.node
+    (BTree.node
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5))
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5)))
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5))
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5))))
+    (BTree.node
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5))
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5)))
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5))
+        (BTree.node
+          (BTree.leaf (930475608994, -252049669495, 964009281507, 65782983780044, 10442445552366))
+          (BTree.leaf emptyW5)))))
+def gridW_367_c5 : BTree (Int × Int × Int × Int × Int) := BTree.of4 emptyW5_16 emptyW5_16 gridW_367_c5_q2 emptyW5_16
+def gridW_367_c6_q0 : BTree (Int × Int × Int × Int × Int) :=
+  (BTree.node
+    (BTree.node
+      (BTree.node
+        (BTree.node
+          (BTree.leaf (988532743860, -66485198651, 990766000289, 252312008451311, 10749784706299))
+          (BTree.leaf emptyW5))
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5)))
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5))
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5))))
+    (BTree.node
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5))
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5)))
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5))
+        (BTree.node
+          (BTree.leaf emptyW5)
+          (BTree.leaf emptyW5)))))
+def gridW_367_c6 : BTree (Int × Int × Int × Int × Int) := BTree.of4 gridW_367_c6_q0 emptyW5_16 emptyW5_16 emptyW5_16
+def gridW_367 : BTree (Int × Int × Int × Int × Int) := BTree.of8 gridW_367_c0 emptyW5_64 gridW_367_c2 emptyW5_64 gridW_367_c4 gridW_367_c5 gridW_367_c6 emptyW5_64
+def tgGrid_367_k0 : PackedPtGrid :=
+  ⟨256, (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x5b32f99f1fbf005b2e485e2a0e005b28444e7b84005b210745e792005b18b21dcfde005b0f6c250e3f005b05626cb5e9005afac6f2b863005aefcfae3fbd005ae4b582437900 768) 0x5ad9b31b7cf7005acf03bf66ce005ac4e2125da6005abb86db455e005ab327cb412a005aabf65016aa005aa61e77baa4005aa1c5eb490d005a9f0b074aff005a9e0416ac64005a9ebeb523d4005aa13f5d12a6005aa581240e73005aab75a85a) 1536) (Nat.add (Nat.shiftLeft 0xe7005ab30530a04c005abc0efe24d5005ac669d0c234005ad1e49ac368005ade4761ce2f005aeb5448fd03005af8c8bf6020005b065ecd42bb005b13ce79d24c005b20cf4224fc005b2d199a1e40005b38686f57c7005b427aa60525005b4b14 768) 0x87c207005b52011c5fec005b57136517e0005b5a2772feec005b5b23523e06005b59f7c45692005b56a0c4a690005b5125d36842005b499a048a19005b401bd0f0ee005b34d4a9f87b005b27f8504f84005b19c3f09637005b0a7d096837005a)) 3840) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0xfa701fb07f005ae9ef4746ae005ad95086dae6005ac8ec1f1b71005ab91abdbe75005aaa33a5af35005a9c8ad60417005a906f399778005a8628e91dd7005a7df7896077005a7810cedad1005a749f2f5dda005a73c0c98f10005a7586891f21 768) 0x5a79f38d7007005a80fcd71adc005a8a893f5ff7005a9671bb0fa4005aa481e8edb2005ab478e9feef005ac60a809d2a005ad8e071a53e005aec9c219b09005b00d86641b6005b152b83ea6d005b29294ca877005b3c6556b5c4005b4e753e) 2304) (Nat.add (Nat.shiftLeft 0xa3f5005b5ef2e9807e005b6d7ebada77005b79c1b29faa005b836f670e56005b8a47cf80ba005b8e18d59e2d005b8ebfa37f33005b8c29a68b75005b865540435a005b7d521fbd4a005b714140581c005b62548bf8d4005b50ce210fa4005b3c 1536) (Nat.add (Nat.shiftLeft 0xff3e8e86005b2746d9e6cc005b100fe50245005af7cf4bf43f005adf01b3c626005ac629053ff3005aadc9cfd6cd005a966891fac8005a8086f4ca87005a6ca109b930005a5b2a98ee9b005a4c8c8f1643005a412298f027005a3938fa461d00 768) 0x5a350aacec20005a34bfd32d31005a386c877f27005a4010119413005a4b9486e90f005a5acedad0d5005a6d7f5fb822005a8352b90ced005a9be33ad4fc005ab6bab1a802005ad3548b7aab005af120577e39005b0f849158d5005b2de1aa30)))) 7680) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0xb005b4b9540740f005b67fd7618d6005b827c53f980005b9a7b288a01005baf6dcfbed0005bc0d5d235ec005bce454a30a3005bd7617dd137005bdbe51f5000005bdba2257405005bd6833082eb005bcc8c720f6e005bbddc1079c3005baaaa 768) 0x19818005b93475ac209005b781d175642005b59aa59b5c7005b38822d8ca9005b1548d505d6005af0b0ad26c2005acb76b7fae3005aa65edd5e12005a822ff50db0005a5fafae2568005a3f9e694592005a22b31b4d7f005a09974eced90059) 2304) (Nat.add (Nat.shiftLeft 0xf4e35a24690059e51adf66350059daa9aa4ef80059d5e0fe911b0059d6f56718630059ddfd14538d0059eaeed4e7bf0059fda1b12d25005a15cd2e95e7005a330a3cb80a005a54d4ca306c005a7a8dfc0bb6005aa37efee435005acedc658445 1536) (Nat.add (Nat.shiftLeft 0x5afbca05ae89005b295f40c1f1005b56aba357db005b82bbc4c676005bac9e4dade6005bd3690b6fb2005bf63df5ae49005c14500abd0c005c2ce7e84353005c3f68063fda005c4b507c130b005c50423938f7005c4e019ddef5005c447862 768) 0x7a3d005c33b6c0e5ea005c1bf3d548c4005bfd8d31022c005bd9059e0f11005baf0315a4ef005b804bf114b7005b4dc3604941005b1865354f38005ae141182f4a005aa97539ea34005a7228a08332005a3c8528a778005a09b15b968e0059da))) 3840) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0xca396bca0059b0dd18bfe700598ce1bcc53a00596fb4c27ba300595a128463c000594c9292351e005947a3d7915a00594b8989875c00595858ef055e00596df814264e00598c1d73ac350059b2509d0bc00059dfebd845f7005a141ec386d400 768) 0x5a4df1e1358c005a8c4b07f22a005acdf2a0ff7a005b11999cec68005b55e0020ec0005b995bf4a3cf005bdaa11547e9005c184810002f005c50f6345a55005c8364ee3937005cae68f6cbea005cd0f915eb81005cea344db291005cf9674c8b) 2304) (Nat.add (Nat.shiftLeft 0xb3005cfe11052940005cf7e64fca95005ce6d47cd108005ccb02c5daa6005ca4d2904a45005c74de7a368e005c3bf8310eb6005bfb2517ba16005bb399c86ee5005b66b484d01a005b15f6acf20b005ac2fd5b8d52005a6f794ac9d0005a1d26 1536) (Nat.add (Nat.shiftLeft 0x2987d80059cdc18ccb3300598301abd0e000593e8c1753ef005901ec9d863c0058ce8c8c3fb60058a5aa81dad500588852fb225500587759c99e7b0058735499858700587c96a9a24f0058932dd1c5070058b6e0edde9f0058e72fbcdf070059 768) 0x23543af3fa00596a4576ff0c0059babbdb2eb7005a1336d8c04a005a7203df3ae0005ad5468016fe005b3b0198ed7c005ba12158188b005c0585ea5073005c660e9b5a94005cc0a5307988005d1349410710005d5c1b508e83005d99676deab3))))), (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x5b130c14bfd8005b1c3e966cdd005b24c0e70565005b2c6246970b005b32f5beb680005b385324d067005b3c5807a8ea005b3ee882b19f005b3feff24fde005b3f6184bbf700 768) 0x5b3d38a3ca7f005b397934afee005b342faba199005b2d70f21892005b255a1f67c4005b1c100448fd005b11be8af885005b0697ee6662005afad3cbeb55005aeeae13c807005ae265dd7aec005ad63c25a7c0005aca727bdee3005abf49a706) 1536) (Nat.add (Nat.shiftLeft 0xda005ab500477cbc005aabd17e2e25005aa3f39ff769005a9d96fc71d5005a98e4bf186b005a95fdf13d47005a94faa2b9d3005a95e93e90ce005a98ce0fe781005a9da2facdfb005aa4576b49e1005aacd07c013c005ab6e954bfce005ac273 768) 0xbfe83a005acf38f4b850005adcfa932387005aeb73ccee5d005afa5ab6aeba005b0961ba66df005b1839249eab005b2690c42fc9005b3419946ff7005b40876905bf005b4b92928163005b54f972d00e005b5c81f8cb16005b61fafa808c005b)) 3840) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x653d665be3005b662d440c30005b64ba7ee4f9005b60e1747c58005b5aab436f4b005b522dd776f6005b478bb15037005b3af36a5c4d005b2c9ef54d80005b1cd29e9efa005b0bdbd0fb08005afa0fa307de005ae7c9355083005ad567e81fd0 768) 0x5ac34d721e77005ab1dbe15641005aa17390ddd4005a92711dde26005a852b66d8e9005a79f1a014ad005a710987d640005a6aadc497c4005a670c76be1f005a6646066798005a686c34d657005a6d8177b3fe005a7578a2fec5005a8034e4) 2304) (Nat.add (Nat.shiftLeft 0xe325005a8d8a151ec0005a9d3d57d2cf005aaf0611edbf005ac28f2b9713005ad7789b569c005aed5933125f005b03c0a67db6005b1a39c13962005b304cc1b6d1005b4581ccf85e005b59636e8ab2005b6b811795e4005b7b718fab18005b88 1536) (Nat.add (Nat.shiftLeft 0xd54a0007005b9358921da1005b9ab583a1d1005b9eb5c19429005b9f33e2eec9005b9c1c8b5ade005b956f28b523005b8b3e4fb2ae005b7dafb3e921005b6cfbb9850d005b596ca11407005b435d4fea4d005b2b37b9cb3c005b1172f28c0300 768) 0x5af690f05ea5005adb1c09446b005abfa437c929005aa4bc349146005a8af6736c19005a72e2137a08005a5d07d2858c005a49e713e989005a39f30b455f005a2d901accd0005a25117439e4005a20b70a4a25005a20abdf44bf005a2504bb51)))) 7680) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x5e005a2dbf537060005a3ac1e7b50d005a4bdb5d04fc005a60c3d41ff8005a791dbd1ecf005a947763fa49005ab24cf014ae005ad20ace3cbb005af3107a4000005b14b39aeb3b005b364361708f005b570c1b5aea005b765ae50070005b9381 768) 0x694135005badd99acd5c005bc4c952ed6e005bd7c5c1f635005be6569e2a98005bf018fed070005bf4c1d2a641005bf41fe2b127005bee1d547cb2005be2c0a157c1005bd22cface64005bbca2178c2b005ba27b66e51a005b842eac6eb8005b) 2304) (Nat.add (Nat.shiftLeft 0x624a084518005b3d7173c12c005b165bbd7437005aedcf122008005ac49d230b2f005a9b9efc6e0e005a73b0a0b970005a4dac7f16c9005a2a66dcb0fe005a0aa9490c160059ef2e35ea510059d89ccaf4580059c7850c8e130059bc5c6bf515 1536) (Nat.add (Nat.shiftLeft 0x59b77ad4fc380059b9184b79d80059c14b27d4640059d006ff10530059e51c3f692c005a003886e593005a20e7b58e9f005a4695b90fcc005a70910b9b9e005a9e0ddc15d6005ace29d1cbea005afff05a83c3005b325f6e739b005b646cb2 768) 0xde3c005b950ae1a64c005bc32f5a4058005bedd7bf0ab1005c140f8145b7005c34f53db637005c4fbfcc695f005c63c2e71fea005c70734b9128005c756a40f8e8005c72686b339f005c6757d8fdf9005c544d3eb133005c398852f9d2005c17))) 3840) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x734776c3005beea15bd4a4005bbfcc8ebcb8005b8bd274b745005b53b041d577005b187e177c16005adb69abe778005a9db064e021005a60990281d7005a256cf9d6360059ed71a1482c0059b9e1528e0200598be4a68a640059648befc78500 768) 0x5944c917902700592d6a0046ae00591f138d77ec00591a3d6f4c3e00591f2ecb734300592dfbd9833e0059468484194d005968741ae88f005993421c6e2c0059c6341849d9005a0060a56387005a40b3612e28005a85f1e79be4005acec1add8) 2304) (Nat.add (Nat.shiftLeft 0xe0005b19aea4bd5a005b6532833bd4005bafbc94f6e6005bf7b9e5bd98005c3b9da00124005c79e9727f18005cb135d0636d005ce039df1964005d05d2e5e45d005d210b152aef005d311f7e1937005d358516d93f005d2decac0aaf005d1a45 1536) (Nat.add (Nat.shiftLeft 0xa54994005cfabf885f45005ccfca2d0c46005c9a149a172d005c5a8a8b50f1005c1250a766c3005bc2bf737e4f005b6d5d19963c005b13d61d51e1005ab7f5211145005a5b99e2d886005a00af9d74620059a922fe5d28005956d7e3fe5f0059 768) 0xb9f1a282c0058c92c4b7a7a0058910c5e836b0058649c7410a400584501b9d44e0058332241044100582f9f040f7400583acf410024005854bd47b7a600587d24d402de0058b37303b5320058f6c7f0ab85005945f9edfa9200599f9a5ec87c))))), (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x477775f7d6000048210ecadb000048cc3a160600004978fb947000004a27570a0c00004ad75043bd00004b88eb176b00004c3c2b641800004cf11511f500004da7ac127900 768) 0x4e5ff4607700004f19f2003300004fd5a8ff7a000050931d75b80000515253840d000052134f5567000052d6151e980000539aa91e6d000054610f9dc6000055294cefad000055f3657171000056bf5d8abc0000578d39adac0000585cfe56) 1536) (Nat.add (Nat.shiftLeft 0xeb0000592eb00dc900005a0253645600005ad7ecf77a00005baf816f1000005c89157e0000005d64ade25600005e424f656200005f21fedbce00006003c125bb000060e79b2edc000061cd91ee92000062b5aa68060000639fe9aa470000648c 768) 0x54d0650000657af1018e0000666bc3712a0000675ed15ef9000068542017300000694bb4f29500006a459556a000006b41c6b59700006c404e8eac00006d41326e1d00006e4477ed5200006f4a24b2fd000070523e73390000715ccaefa90000)) 3840) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x7269cff79b000073795368250000748b5b2c480000759fed3d0f000076b70fa1b4000077d0c86fbd000078ed1dcb2000007a0c15e66800007b2db702d200007c5207707400007d790d8e6000007ea2cfcac600007fcf54a318000080fea2a430 768) 0x8230c06a7200008365b4a1f30000849d86069e000085d83b645700008715db9725000088566d8b5500008999f83da300008ae082bb5e00008c2a14229300008d76b3a23200008ec6687a370000901939fbd30000916f2f8993000092c850) 2304) (Nat.add (Nat.shiftLeft 0x978c00009424a4ab8200009584335d13000096e70455e20000984d1f51c1000099b68c1edc00009b23529de400009c937ac23e00009e070c922c00009f7e1026fa0000a0f88dad2e0000a2768d64b20000a3f817a1050000a57d34c9680000a7 1536) (Nat.add (Nat.shiftLeft 0x5ed590d0000a89249df460000aa2252ffb50000abb611727e0000ad4d8e04740000aee8d1974e0000b087e521d60000b22ad1b01c0000b3d1a063a70000b57c5a73ab0000b72b092d390000b8ddb5f3750000ba946a3fcb0000bc4f2fa22100 768) 0xbe0e0fc10f0000bfd1145a150000c1984741ce0000c363b2642a0000c5335fc4a60000c707597e810000c8dfa9c4f50000cabc5ae3730000cc9d773dd80000ce830950aa0000d06d1bb1510000d25bb90e540000d44eec2f920000d646bff6)))) 7680) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x810000d8433f5e670000da44757c9b0000dc4a6d80c00000de5532b5060000e064d07e680000e279525ce90000e492c3ebd80000e6b130e2100000e8d4a512370000eafd2c6b020000ed2ad2f7770000ef5da4df310000f195ae66a20000f3d2 768) 0xfbef590000f61599f8470000f85d951e050000faaafa1b180000fcfdd5c83c0000ff56351ca7000101b4252e5600010417b3325200010680ec7cfc000108efde825800010b6496d65600010ddf232d1f0001105f915b62000112e5ef569e0001) 2304) (Nat.add (Nat.shiftLeft 0x15724b357500011804b32ff600011a9d359fef00011d3be1013b00011fe0c3f2170001228bed336d0001253d6ba92d000127f54e5a9c00012ab3a472a800012d787d403f00013043e836a200013315f4edbd000135eeb3227c000138ce32b726 1536) (Nat.add (Nat.shiftLeft 0x13bb483b3b100013ea1b6462000014195dac2db0001449101a50b000147933b8ef400014a9c994a5400014dad2bc8c0000150c5042403000153e4339e7c0001570acba38000015a38ddc7b900015d6e7bc98b000160abb79176000163f0a3 768) 0x32770001673d50ea7200016a91d3229300016dee3c6fb8000171529f92d7000174bf0f7967000178339f3dca00017bb06227b800017f356baca8000182c2cf704000018658a144c2000189f6f52b7700018d9ddf55230001914d742274000195))) 3840) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x5c82474000198c6f01cfa00019c9100ff200001a0640fefb70001a4403245be0001a8257d8ad70001ac14077bc10001b00be608d00001b40d2f56690001b817f9bd7c0001bc2c5bcc010001c04a6c45780001c4724223640001c8a3f495ce00 768) 0x1ccdf9b03c60001d1254d0be60001d5752284d40001d9cf337dc90001de33983f150001e2a2694aaa0001e71bbf5ca10001eb9fb36bc70001f02e5eaa260001f4c7da85920001f96c40a8390001fe1baaf92f000202d6339d010002079bf4f6) 2304) (Nat.add (Nat.shiftLeft 0x4700020c6d09a634000211498c8d2f0002163198cb6600021b2549c16600022024bb10b400022530089c6700022a474e89c400022f6aa940db0002349a356d25000239d60ffe2400023f1e56280500024473256442000249d49b724900024f42 1536) (Nat.add (Nat.shiftLeft 0xd6581e000254bdf4630500025a4614282c00025fdb5485530002657dd4a17b00026b2db3ed91000270eb12251f000276b60f4efd00027c8ecbbe05000282756811c40002886a05373400028e6cc469700002947dc7327000029a9d2f6bc20002 768) 0xa0cb1f3f4b0002a707b928000002ad531ff2aa0002b3ad76bea80002ba16e0feb30002c08f8279a10002c7177f4b300002cdaefbe4cf0002d4561d0e670002db0d07e72b0002e1d3e1e6650002e8aad0dc490002ef91faf2c70002f68986ae5f))))), 136497, 34390834878456⟩
+def tileGrid_367_c0_q0 : BTree PackedPtGrid :=
+  (BTree.node
+    (BTree.node
+      (BTree.node
+        (BTree.node
+          (BTree.leaf tgGrid_367_k0)
+          (BTree.leaf emptyGrid0))
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0)))
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0))
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0))))
+    (BTree.node
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0))
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0)))
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0))
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0)))))
+theorem tileGrid_367_c0_q0_ok : tileGrid_367_c0_q0.allIdxAux (fun k g => g.checkOptV3 (tileGeom_367.get9 k) (gridW_367.get9 k)) 4 0 = true := by
+  decide +kernel
+
+def tileGrid_367_c0 : BTree PackedPtGrid := BTree.of4 tileGrid_367_c0_q0 emptyGrid16 emptyGrid16 emptyGrid16
+theorem tileGrid_367_c0_ok : tileGrid_367_c0.allIdxAux (fun k g => g.checkOptV3 (tileGeom_367.get9 k) (gridW_367.get9 k)) 6 0 = true :=
+  BTree.allIdxAux_of4 tileGrid_367_c0_q0_ok (emptyGrid16_ok tileGeom_367 gridW_367 16) (emptyGrid16_ok tileGeom_367 gridW_367 32) (emptyGrid16_ok tileGeom_367 gridW_367 48)
+
+def tgGrid_367_k128 : PackedPtGrid :=
+  ⟨128, (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x5ade931322c2005aa0fa2ab8da005a694a78865d005a3b81aa4912005a1ae73ea788005a09d0 768) 0x646d0b005a097540370f005a19daa7327d005a39d1e5aad1005a670e934b0c005a9e50e2159e005adba15d4c93005b1a99cdb636005b56b607c58f005b8ba6d76f4d005bb5a117330a005bd1a346d0c9005bddaca522ce005bd8e1db0c5c005b) 2304) (Nat.add (Nat.shiftLeft 0xc39c9839c2005b9f65053ac4005b6ed5858b53005b356ad23662005af743de56ca005ab8d61ffc84005a7e9bac9c4a005a4cc108f865005a26d89154c1005a0f98f7798b005a08ab87f804005a128dc6034e005a2c8889cff6005a54bd4254da 1536) (Nat.add (Nat.shiftLeft 0x5a884864ce77005ac3768fb32c005b02088fb849005b3f8164b2d0005b7778ad0c82005ba5eb8e4e1d005bc7864d98cb005bd9e151bedd005bdbad304959005bccca9e7675005bae4c90b9c7005b826463fd4e005b4c397f1225005b0faf53 768) 0x8033005ad11de8321a005a95020f2e6f005a5faafffd3e005a34eb3f9f02005a17d281bce5005a0a75896ac7005a0dc80e55a2005a218b600e5e005a4453040fc6005a739ef77f95005aac09b071ee005ae986901f95005b27ac4a024d005b62))) 3840) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x5e8c003005b9464a0e20b005bbb2c932afb005bd396fded85005bdbe51f5000005bd38023ebe1005bbb03d98762005b943363a55d005b61d8c3892a005b279189df37005ae98c61d517005aac3c3b2b72005a740696d9f7005a44f2d29c8700 768) 0x5a22603ce112005a0ec83d7237005a0b9100e924005a18f3e562e1005a35f97bf890005a608b661baf005a959ac4a7e8005ad15875025e005b0f7b120aa4005b4b8db258de005b8141bd57b7005bacbdf8a56b005bcae522c9cc005bd98f0bf8) 2304) (Nat.add (Nat.shiftLeft 0xda005bd7b01615a6005bc56c489d63005ba4149c54a2005b760eb29396005b3ea8b8312a005b01dc9fe5d4005ac407117c96005a89974c6604005a56bdbd220f005a2f1f1c42f4005a159199e7bf005a0be8df83d5005a12d4a0ebeb005a29d4 1536) (Nat.add (Nat.shiftLeft 0x20889a005a4f3f89b8ba005a80667376e2005ab9c159002d005af7327a5eaa005b34517c4526005b6cbc59d72c005b9c67d9db80005bbfe9c25dcb005bd4b77933bc005bd95494e0cf005bcd6e08a171005bb1dffac4d7005b88a5dc588b005b 768) 0x54b5e86311005b19caaae477005adc1e7970a4005aa01dc8dcca005a6a15f2b221005a3de63df221005a1eb8d494f4005a0ec8bd1cbf005a0f3900219e005a1fffe611a3005a3fe7c82f40005a6ca5639f77005aa30212833a005adf16e1f5ea)))), (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x5bddfc196a38005bd013f6b2bb005bb253e94fa0005b86dfb44dcd005b50d6751cd6005b1419 768) 0x3bf409005ad503c19658005a981c589972005a61c0d8c393005a35d679fcb0005a17825dcf76005a08efe67f34005a0b28fccd96005a1e031bec4a005a40227d6e95005a6f1328c0da005aa77617dda2005ae53f3278c4005b23ffac1307005b) 2304) (Nat.add (Nat.shiftLeft 0x5f376e79a9005b92a7b95ade005bbaa10a06a2005bd446b5aa89005bddc35e0c11005bd66a7f5196005bbec4b0cc98005b9885b9ffae005b666d3433bf005b2c13faa8c4005aedaa0b8a40005aafa99914fe005a7684d05a72005a46543b9e4e 1536) (Nat.add (Nat.shiftLeft 0x5a228b9a8838005a0dba933298005a095dc51647005a15c3999e56005a3206c371a1005a5c1ecf4212005a910593c69d005acceecf7aea005b0b8df54cdb005b4865256811005b7f17a76fd2005babb9fbb06f005bcb19c5aad2005bdaf868 768) 0x94d3005bda34232eb6005bc8dcba0b1f005ba83236ffe5005b7a8dd6f7c1005b4336cfe5da005b06260a7547005ac7bd23b3b2005a8c75f40369005a5890616642005a2fc461ece2005a14fdc599a7005a0a26aaef2b005a100473a33d005a26))) 3840) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x29bae9ed005a4afe4cea1a005a7bdc8ade1b005ab5421e23b1005af3107a4000005b30d88c0089005b6a2c273536005b9aef5b8b71005bbfa3db82c7005bd5a90dd85f005bdb6c326b86005bd08528679b005bb5bdc7713d005b8d03471e9300 768) 0x5b5942c2e933005b1e33682542005ae0122be2c7005aa353efd7d5005a6c53ac909f005a3f027f9e30005a1e9f592ee4005a0d7b77f64a005a0ccff6ac8f005a1ca774a646005a3bdd719c84005a68336636ba005a9e7a13d9a4005adacc1347) 2304) (Nat.add (Nat.shiftLeft 0xb0005b18d56d55f9005b54231a06ba005b8874b1d918005bb20a7561ee005bcdea131831005bda153dc1d5005bd5ae2ad67c005bc1075cbd61005b9d9d99232c005b6dfc7c7764005b358fa4302e005af863cd9795005abadc6d1a51005a8163 1536) (Nat.add (Nat.shiftLeft 0x154119005a5016758f9d005a2a7ec0646d005a134ce33129005a0c29352b28005a1595243f34005a2ee20b0a42005a563dd5ebc4005a88d48cd7c9005ac304581761005b00a0432310005b3d3cf28005005b7481cb6038005ba278babdf9005b 768) 0xc3d6e38add005bd638fe6987005bd84f17dd52005bc9f48b9ab7005bac3286bab9005b812ce4f372005b4bfaca54a8005b106dcee274005ad2cbd11904005a97807904ff005a62cc0da70d005a38756ef2ef005a1b84cc6f82005a0e0c0f8827)))), (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0xebcff106020000ebc3f0acee0000ebb7f0f0360000ebabf1cfd40000eb9ff34bbf0000eb93 768) 0xf563ef0000eb87f8185c0000eb7bfb68fe0000eb6fff55cd0000eb6403dec20000eb580903d40000eb4c0ec4fb0000eb401522300000eb341c1b6a0000eb2823b0a20000eb1c2be1cf0000eb1034aeea0000eb043e17eb0000eaf8481cca0000) 2304) (Nat.add (Nat.shiftLeft 0xeaec52bd7f0000eae05dfa020000ead469d24b0000eac87646520000eabc83560f0000eab091017a0000eaa49f488c0000ea98ae2b3c0000ea8cbda9830000ea80cdc3580000ea74de78b40000ea68efc98e0000ea5d01b5df0000ea51143d9f 1536) (Nat.add (Nat.shiftLeft 0xea452760c60000ea393b1f4c0000ea2d4f792a0000ea21646e570000ea1579fecb0000ea09902a7f0000e9fda6f16a0000e9f1be53850000e9e5d650c80000e9d9eee92b0000e9ce081ca60000e9c221eb310000e9b63c54c40000e9aa57 768) 0x59570000e99e72f8e30000e9928f335f0000e986ac08c40000e97ac9790a0000e96ee784280000e963062a170000e957256ad00000e94b45464a0000e93f65bc7d0000e93386cd620000e927a878f00000e91bcabf200000e90fed9fea0000e9))) 3840) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x4111b460000e8f835312c0000e8ec59e1940000e8e07f2c770000e8d4a511cc0000e8c8cb918c0000e8bcf2abaf0000e8b11a602d0000e8a542aefe0000e8996b981a0000e88d951b7a0000e881bf39150000e875e9f0e40000e86a1542df00 768) 0xe85e412efe0000e8526db5390000e8469ad5880000e83ac88fe40000e82ef6e4450000e82325d2a20000e817555af40000e80b857d340000e7ffb639590000e7f3e78f5b0000e7e8197f330000e7dc4c08d90000e7d07f2c450000e7c4b2e9) 2304) (Nat.add (Nat.shiftLeft 0x6f0000e7b8e7404f0000e7ad1c30de0000e7a151bb130000e79587dee70000e789be9c520000e77df5f34d0000e7722de3cf0000e766666dd10000e75a9f914b0000e74ed94e340000e74313a4860000e7374e94380000e72b8a1d430000e71f 1536) (Nat.add (Nat.shiftLeft 0xc63f9e0000e71402fb420000e7084050270000e6fc7e3e460000e6f0bcc5960000e6e4fbe6100000e6d93b9fac0000e6cd7bf2620000e6c1bcde2b0000e6b5fe62fe0000e6aa4080d40000e69e8337a50000e692c687690000e6870a70190000 768) 0xe67b4ef1ac0000e66f940c1b0000e663d9bf5e0000e658200b6e0000e64c66f0420000e640ae6dd30000e634f684190000e6293f330c0000e61d887aa50000e611d25adb0000e6061cd3a70000e5fa67e5020000e5eeb38ee30000e5e2ffd143)))), 10119, 29946159887508⟩
+def tileGrid_367_c2_q0 : BTree PackedPtGrid :=
+  (BTree.node
+    (BTree.node
+      (BTree.node
+        (BTree.node
+          (BTree.leaf tgGrid_367_k128)
+          (BTree.leaf emptyGrid0))
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0)))
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0))
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0))))
+    (BTree.node
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0))
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0)))
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0))
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0)))))
+theorem tileGrid_367_c2_q0_ok : tileGrid_367_c2_q0.allIdxAux (fun k g => g.checkOptV3 (tileGeom_367.get9 k) (gridW_367.get9 k)) 4 128 = true := by
+  decide +kernel
+
+def tileGrid_367_c2 : BTree PackedPtGrid := BTree.of4 tileGrid_367_c2_q0 emptyGrid16 emptyGrid16 emptyGrid16
+theorem tileGrid_367_c2_ok : tileGrid_367_c2.allIdxAux (fun k g => g.checkOptV3 (tileGeom_367.get9 k) (gridW_367.get9 k)) 6 128 = true :=
+  BTree.allIdxAux_of4 tileGrid_367_c2_q0_ok (emptyGrid16_ok tileGeom_367 gridW_367 144) (emptyGrid16_ok tileGeom_367 gridW_367 160) (emptyGrid16_ok tileGeom_367 gridW_367 176)
+
+def tgGrid_367_k284 : PackedPtGrid :=
+  ⟨128, (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x5ac652d9d45b005ac25aef145f005ac158bbcfe5005ac383706adc005ac8e0486c2c005ad13f 768) 0xaae3ee005adc3d933742005ae9456624e1005af7991fc970005b065b8ed2ea005b149d1a87a2005b216a606bdf005b2bdbce9ef3005b332544877a005b36a4b67e41005b35eed46b80005b30d8c756cf005b277e3e4bee005b1a43362528005b) 2304) (Nat.add (Nat.shiftLeft 0x9d127353f005af70f8bf02e005ae3180055c6005acf26864514005abc86c20a7e005aac7f3f8b3e005aa03bfeec7a005a98b9a3ba97005a96b2a8a313005a9a8fea42f8005aa45db538b5005ab3c647e90a005ac8126a047a005ae0305efad9 1536) (Nat.add (Nat.shiftLeft 0x5afac112772f005b162af4e01f005b30b1985abb005b4890c3b517005b5c19665aaa005b69cea4b3bc005b70811b9255005b6f667e8c67005b662bd98a83005b5501009c3b005b3c9c1783d9005b1e348fa9bb005afb7580cf8a005ad667cf 768) 0x1794005ab1551ef6b8005a8ea51c37a6005a70b70b3d7f005a59b9f2dcd8005a4b85e26682005a4778e5b31e005a4e5a1d3976005a60452a2909005a7c9fb08c12005aa21a20b67a005acebc4d61a4005afffd96900b005b32e7ae1576005b64))) 3840) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x423dc79b005b90c50d7bca005bb54dbc0d7d005bcf15bd4cb2005bdbe51f5000005bda3ea1d63f005bc981ec7ae3005baa012b0964005b7d08054fa5005b44d2c08546005b04754fffad005abfb322db47005a7ac984408b005a3a2f5ad14300 768) 0x5a024de8b6c40059d736d12fd30059bc5c0d40a50059b44e958fe30059c0885606ec0059e1457fbae9005a1570834bbc005a5aa2f2a1c0005aad3c4ad1c5005b088e47ffcc005b671cfa7a4b005bc2ef74e88f005c15ecaea81e005c5a3f31a5) 2304) (Nat.add (Nat.shiftLeft 0xff005c8ab973e15d005ca334621b82005ca0e1ad9815005c828be6a41a005c48bf4e8ff1005bf5d78c9a38005b8df00203ed005b16b644335a005a97202d9953005a1708e0c38900599eb9e4dc980059366710644a0058e5a52935140058b2e3 1536) (Nat.add (Nat.shiftLeft 0xdf72c30058a2f401882b0058b8a26f6ca10058f46f69692a005954686245e20059d4288f50f4005a6d0223f27a005b164f9bdad6005bc5e9d563ac005c70bd3000a4005d0b75940bb2005d8b376356c4005de659f9940a005e1517b65b35005e 768) 0x12279c42be005ddb3569b9bd005d712ead0f10005cd85da47fb1005c184d9fed60005b3b77eb8203005a4ebbd762aa005960a800b7070058809e58a4dc0057bddf4c0e610057268aaced6e0056c6a66647bd0056a73b73b6060056cd98f978d8)))), (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x5b03e4b9884b005af861803cc6005aebf0766e07005adf543fd6d1005ad35c2cd335005ac8d7 768) 0x6aac06005ac0878fcf46005abb135b213d005ab8fa852b56005aba8b7b7425005abfdbc97550005ac8c3d00f16005ad4de3d92c7005ae38b7fefde005af3f92b679c005b052d0e2c26005b1613689e2c005b258f86ba88005b328dc5d68e005b) 2304) (Nat.add (Nat.shiftLeft 0x3c15edb9cf005b415cb07ad3005b41d3235e73005b3d331559b3005b33874d88a9005b252ef37b3a005b12dba9ee2b005afd8a369339005ae675ea2cef005acf07561059005ab8bf315211005aa51e9abb06005a958e1fb8ef005a8b45173550 1536) (Nat.add (Nat.shiftLeft 0x5a8732ee07b1005a89ebf7687e005a939b2dca67005aa3fa10ed39005aba4f77aacc005ad575c35ff6005af3e86dc46e005b13d86f7d0e005b3346856016005b5021ec2f1e005b6869ce200e005b7a4f59d4b0005b845654fc8a005b8571f9 768) 0xc616005b7d1c0f6b70005b6b64733b8c005b50f7adda18005b2f1bb3199a005b07a282c157005adcd304fba6005ab1492407ae005a87cec36713005a632fc065ad005a460b9681e2005a32a78b3f45005a2ac461a633005a2f7a82052d005a41))) 3840) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x1f3d4680005a5f355e50f9005a886a9ca0e9005abaa2c1be2b005af3107a4000005b2e5ae79199005b68ce27e882005b9e943c6fde005bcbf3090988005bed8ba9cda4005c00971367be005c031bebec5b005bf419c584f6005bd3a662e03a00 768) 0x5ba2fa69de30005b646bda5c4f005b1b55b857ee005acbed899a11005a7b087d2f1f005a2dd33a31600059e98057fd9c0059b2f251192300598e664bb9b300597f254a8b9600598741363ba60059a762b21a700059deabd7684f005a2ab2ccf1) 2304) (Nat.add (Nat.shiftLeft 0x65005a8795caa3d7005af02886b5d5005b5e39639f48005bcaeb15fe4f005c2f1dfac767005c83e3136c15005cc2f1aee898005ce7183fabf3005ceca0cd12e2005cd1a1dacd97005c9635885a7d005c3c92060641005bc9003aeea1005b41af 1536) (Nat.add (Nat.shiftLeft 0x8066cf005aae678cd2b7005a181be826c40059886669da31005908f0263c980058a2d1b5022300585df4be522e005840812759c600584e5ffca4de005888dd52ae400058ee70ca6ac500597ab2495196005a267dde3d85005ae846e35ebd005b 768) 0xb4975d76d8005c7eb592ab3c005d39670a18e0005dd7c5ca5c7b005e4e1aed2c84005e92b09ddd25005e9e8d728f4c005e6e0bd16bbe005e0141bbd1bb005d5c2fd8f8ff005c86b1d19434005b8c2dd26719005a7b052507ad005963cbfc5c5b)))), (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x2fcd18fbfc000030ff99a03f00003239c7922d0000337bd40b5b000034c5f1810100003618 768) 0x53abe0000037732f905d000038d6bb86d000003a432f440800003bb8c3e20300003d37b3e8e300003ec03b58190000405297afcb000041ef07fa7600004395ccd6d1000045472881ea000047035ee18a000048cab58ed500004a9d73e1330000) 2304) (Nat.add (Nat.shiftLeft 0x4c7be2f97e00004e664dcd770000505d013383000052604beeb8000054707ebb310000568dec5ab6000058b8e9a1b200005af1cd848000005d38f1250800005f8eafe0b7000061f3675ed100006467779f1a000066eb4308e40000697f2e7a78 1536) (Nat.add (Nat.shiftLeft 0x6c23a158e500006ed905a0320000719fc7f3f90000747857b06d0000776326fbcc00007a60aad84300007d715b364200008095b30746000083ce30511d0000871b5441a500008a7da3430900008df5a5108000009183e4cb9100009528f1 768) 0x11e0000098e55c138600009cb9bba9f90000a0a6a96f840000a4acc2d75b0000a8cca946450000ad07022be60000b15c771ca80000b5cdb5ec510000ba5b70c93c0000bf065e58440000c3cf39d1630000c8b6c31d070000cdbdbef2220000d2))) 3840) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0xe4f6f4fe0000d82d39d6d40000dd975b762d0000e3243500160000e8d4a512260000eea98fdd5f0000f4a3df49ee0000fac4831bd20001010c71186c0001077ca52d0200010e16219636000114d9ef087d00011bc91cd998000122e4c12b1600 768) 0x12a2df915ea000131a5e8d7130001394dbbfd6800014126a5988600014931e068ed00015170af1150000159e45c49220001628e3b106500016b6fa6e4ca0001748a03f82100017ddebf68290001876f4f77c20001913d33c99500019b49f59c) 2304) (Nat.add (Nat.shiftLeft 0x2a0001a5972807890001b026683c600001baf95dc4c10001c611bac67c0001d1713c47270001dd19aa71d50001e90cd8de910001f54ca6dba0000201daffb89900020eb9db136000021beb3d270e00022971371cd20002374de75edb00024583 1536) (Nat.add (Nat.shiftLeft 0x79ed520002541428b578000263023beaf1000272500a634d000281fff9f3d9000292147fd1cf0002a29020f4e60002b375727c650002c4c71a16b50002d687ce6b8e0002e8ba5788d00002fb618f521100030e8061f2f800032219ce54780003 768) 0x3630e694f700034ac8d0837900035fe4c61de00003758816125700038bb62443fb0003a2726a52d20003b9c07827310003d1a3f4809a0003ea209d88320004033a4966df00041cf4e6df2b000437547deafe0004525d305d5300046e133a87ef)))), 56062, 26412300541005⟩
+def tileGrid_367_c4_q1 : BTree PackedPtGrid :=
+  (BTree.node
+    (BTree.node
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0))
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0)))
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0))
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0))))
+    (BTree.node
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0))
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0)))
+      (BTree.node
+        (BTree.node
+          (BTree.leaf tgGrid_367_k284)
+          (BTree.leaf emptyGrid0))
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0)))))
+theorem tileGrid_367_c4_q1_ok : tileGrid_367_c4_q1.allIdxAux (fun k g => g.checkOptV3 (tileGeom_367.get9 k) (gridW_367.get9 k)) 4 272 = true := by
+  decide +kernel
+
+def tgGrid_367_k301 : PackedPtGrid :=
+  ⟨128, (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x5ad0f5292820005accaacb38d7005acaab1f9fe2005acb3a19f903005ace744dbc6a005ad44a 768) 0xc0696e005adc815f6c1c005ae6b05b15b9005af2487ac14e005afe9a4d088e005b0adfe4ca20005b1648a3f36d005b20066ad315005b275b614b5a005b2ba779468e005b2c74c170c3005b2981a5ca4d005b22c851940f005b18828ad35b005b) 2304) (Nat.add (Nat.shiftLeft 0xb2991a3b3005afb71ca392a005aea423c6fa0005ad8a83af878005ac7c7ca222d005ab8c99e205c005aacc7be12af005aa4b9ffa967005aa163a3c4ac005aa3435c60c5005aaa86ee5a62005ab7037642cc005ac8331837e1005add389287ad 1536) (Nat.add (Nat.shiftLeft 0x5af4e8ce2545005b0dda2404ff005b2678a98b1a005b3d1e76f109005b502e878468005b5e30931c80005b65ec176f79005b6680bb23d1005b5f7a460c4c005b50de9a8712005b3b346a121b005b1f81c75c2f005aff423508dc005adc545a 768) 0xf7bf005ab8e01bc1b6005a9736501445005a79abec1c74005a6272bb29e1005a537226e55e005a4e22a3444b005a536e523e8f005a63994031eb005a7e333c8c91005aa214cd7cee005acd68177be9005afdbdd3a0e1005b302da4f7b0005b61))) 3840) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x8052348a005b8e61ab8aa5005bb397416a3a005bce3894d5f1005bdbe51f5000005bdaf47ee54c005bca9d3f0f3d005bab0f21b806005b7d7e711f60005b441ebc3eb0005b020c602c0e005abb255b37b8005a73d308e0f5005a30c77d864800 768) 0x59f6b232c1de0059c9f07f6d800059ae3ee02a590059a67052239e0059b430e919880059d7d8583bc6005a10505d524b005a5b11e75ee7005ab43a7b1ff9005b16b9d39db5005b7c96223c96005bdf43ba90d3005c380b7d8648005c807a1813) 2304) (Nat.add (Nat.shiftLeft 0x1a005cb2d13c0f5f005cca73726be5005cc44313c31b005c9eed5f24de005c5b1b8f3bbe005bfb852b6826005b84e094dd49005afdb0df388d005a6df2420aa70059dea8ba0f38005959569f4b9c0058e762e27871005891782b87ed00585ee7 1536) (Nat.add (Nat.shiftLeft 0x14f8a50058551623217f00587709cbf3350058c50de5a35800593c8827b6630059d7f9242058005a8f2e5b37a1005b57a4f47d9c005c25196748ed005cea3d2de91d005d9988b2cca3005e261d36ffb5005e84a8ac790a005eac3c8d03b8005e 768) 0x9708b470c7005e42ec4026a1005db1d06d3681005ce9c44e2fc1005bf4d3d7c6ac005ae098fcc4ef0059bd8a1f99ef00589e0dba07c40057955f748e770056b656b1f0840056122186ec460055b708f495900055af53d4cb400056005d1f145c)))), (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x5b0447a5b49b005afb6ffaadb9005af186ed4739005ae7248125b3005adcf197562e005ad39d 768) 0xbc0de2005acbd3ebc4be005ac62efe8bf8005ac32e789c0d005ac32c837b9f005ac655cada0a005acca3e314d2005ad5dabe054a005ae18986a335005aef0f078cd0005afda18698b5005b0c59c3bede005b1a408fbca4005b265e3ace4e005b) 2304) (Nat.add (Nat.shiftLeft 0x2fcaf177ff005b35befffda3005b37a1e788c2005b351733e478005b2e0816ee4a005b22a8f6f589005b137a55a584005b0144baf7d4005aed0f9f33de005ad813a37c77005ac3a8bc8d73005ab131417ba9005aa20313041f005a9750422739 1536) (Nat.add (Nat.shiftLeft 0x5a9210ba2901005a92ee777225005a9a35c0754c005aa7caa78416005abb24d5f503005ad352456044005aef011fe44c005b0c908a84f8005b2a27a4093c005b45d18f0de0005b5d9cf74a75005b6fbd2fcd0f005b7aaad0dbae005b7d41a5 768) 0x7051005b76d9c548a9005b6759ea7be4005b4f41674e97005b2fa896f62c005b0a37343a7c005ae110a360bd005ab6b6e7d49b005a8de5a6c9af005a696733427c005a4be6227c7d005a37be479f25005a2ed02a5a99005a325a0fe240005a42))) 3840) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0xd97d46bd005a5ff7b5cdce005a8883232562005aba76d73a4b005af3107a4000005b2ef407e8ff005b6a5bcbc191005ba15225d8f0005bcff1d6916f005bf2a8f16281005c067a2fc844005c09383982c6005bf9b69bedb2005bd7ec996a6200 768) 0x5ba506b08bf0005b6364b0fe97005b16835d67fd005ac2d1e504b0005a6d74d99ffd005a1bf9989d400059d3fe51544200599ad3d1d9b60059751ef986a4005966800de3df0059714627b3a6005996347d4cb70059d45e76a6f4005a291e3ea4) 2304) (Nat.add (Nat.shiftLeft 0xa1005a9027fb6b2d005b03ba125ffa005b7ce8f62044005bf40313d3f2005c6107a9bb06005cbc29c2ee3e005cfe5761e3c8005d21bc25fb70005d223683754d005cfdb7043139005cb481fcb9fb005c494da4ec63005bc13884a41f005b2396 1536) (Nat.add (Nat.shiftLeft 0x888af9005a7995b6b9730059cdbe35440d00592b53f9376f00589da2d4d77500582f3f8bff880057e949ede7990057d2bc94b9ed0057efd6bfff62005841abbdf1540058c5e185d077005976a59528d6005a4adbf3ccc3005b3688a2fc83005c 768) 0x2b6fe27464005d19e5dfca8c005df1c2d2da76005ea36d7d650f005f20ebb7f2f8005f5ee75c807e005f55959d82b5005f016fc20341005e63ae57d7fa005d827b216d40005c68d22f69b9005b260f7f5be60059cd2bd77d44005873b118483a)))), (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x26348b39240000274cae11ba0000286cd6fc260000299540cdaa00002ac6280aec00002bff 768) 0xcaf44e00002d426992a800002e8e45c45900002fe3a34ab800003142c7d7eb000032abfb1d230000341f86d93e0000359db6e7d400003726d950b6000038bb3e57dc00003a5b388dc700003c071ce05e00003dbf42ac4400003f8403ceaf0000) 2304) (Nat.add (Nat.shiftLeft 0x4155bcb7c000004334cc7d620000452194eeb50000471c7aa80700004925e5275c00004b3e3ee19200004d65f5581b00004f9d792f5a000051e53e45a10000543dbbcadb000056a76c58e000005922ce0c7d00005bb0629f3500005e50af81bc 1536) (Nat.add (Nat.shiftLeft 0x61043df735000063cb9b313b000066a7586cb2000069980b0f6e00006c9e4cc6b700006fbabba6a5000072edfa4a6900007638aff57f0000799b88b5d500007d173586eb000080ac6c75f50000845be8c708000088266b1b5400008c0cb9 768) 0x98790000900fa010fc0000942ff02de30000986e81998500009ccc322b910000a149e616580000a5e88815670000aaa9099d710000af8c630d9d0000b49393e23b0000b9bfa2e8ed0000bf119e76500000c48a9c9d2d0000ca2bbb673e0000cf))) 3840) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0xf6210f960000d5eafc3eb20000dc0b8448460000e258f96aca0000e8d4a510e10000ef7fda14950000f65bf5048b0000fd6a5c6b29000104ac8117cc00010c23de6a14000113d1fa9f5800011bb8672255000123d8c0dd2100012c34b08d7800 768) 0x134cdeb1b7700013da631f2cc000146bf535e7a0001501b2ae73d000159bba1b49e000163a2aef0d300016dd2582f7b0001784cb1d74700018313df8eb000018e2a14abc70001999194a7360001a54cb392930001b15dd692110001bdc77459) 2304) (Nat.add (Nat.shiftLeft 0xad0001ca8c15adf80001d7ae55e8870001e530e380360001f31680954f000201620381b600021016576d3400021f367ce60200022ec58a7db500023ec6ad6aa600024f3d2a2dfa0002602c5d3e6b00027197bbb7f600028382d41092000295f1 1536) (Nat.add (Nat.shiftLeft 0x4ed2130002a8e6ef595f0002bc67949b1f0002d07739ee110002e519f7db250002fa5404f39400031029b6ad100003269f82444e00033db9fda6030003557de05e9400036df004909f0003871567f2970003a0f32cd3a10003bb8e9b27ed0003 768) 0xd6ed219cbc0003f31456b44d00041009f9e9ee00042dd3f4de6c00044c785c8d1900046bfd7289b200048c69a647580004adc39668f10004d012121b200004f35c1a7830000517a8e3f62b00053cffd7df6c0005636895d60000058aeaf56219)))), 67416, 26841021761673⟩
+def tileGrid_367_c4_q2 : BTree PackedPtGrid :=
+  (BTree.node
+    (BTree.node
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0))
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0)))
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0))
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0))))
+    (BTree.node
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0))
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0)))
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf tgGrid_367_k301))
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0)))))
+theorem tileGrid_367_c4_q2_ok : tileGrid_367_c4_q2.allIdxAux (fun k g => g.checkOptV3 (tileGeom_367.get9 k) (gridW_367.get9 k)) 4 288 = true := by
+  decide +kernel
+
+def tgGrid_367_k309 : PackedPtGrid :=
+  ⟨128, (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x5ad533982024005ad0b8907b67005ace436d8adf005ace1e0670ce005ad06f22546f005ad535 768) 0xb9f53a005adc469891a7005ae54ca9fa8f005aefcc1a9b0c005afb28403083005b06ac11aefd005b1194c5718c005b1b1e0197df005b228ee6750f005b2747211397005b28cb266860005b26ceb884ce005b213ce6be85005b183cd83a73005b) 2304) (Nat.add (Nat.shiftLeft 0xc32dc6d61005afdbd74da7a005aedae4b99fb005adcff4f3a9e005accc4720a5e005abe1acc2183005ab216180be6005aa9adad4fb1005aa5aa36a02b005aa6956878d2005aacacee7cb2005ab7d9a1f14d005ac7abe316e3005adb5da481a7 1536) (Nat.add (Nat.shiftLeft 0x5af1da5ed1ce005b09ccc14ee8005b21b18efa60005b37eeb635f6005b4aed59d92a005b59353bfad0005b6187ca889d005b62f8f89ed0005b5d04187f78005b4f9b124bde005b3b2e9a739d005b20ae6d50db005b01810eb8c3005adf7315 768) 0xad2c005abc9e9da1a0005a9b4c06af9c005a7dcdb2ec85005a6658df4790005a56de092031005a50e37fcfe3005a5564c5561b005a64b9385b84005a7e842bd652005aa1b010bb55005acc75b251a8005afc6fc6b358005b2eba45e119005b60))) 3840) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x1c27715f005b8d395f2bfb005bb2ca41d709005bcdd4f2512f005bdbe51f5000005bdb3e3c9fb8005bcb0485165d005bab5976453e005b7d69197c46005b4366481584005b00751fe2e1005ab884013774005a7014a09810005a2bf7deff5e00 768) 0x59f100287c720059c3aef612060059a7e2ab68b80059a08a54b1850059af64bb08ae0059d4cfd931a9005a0facf11bd4005a5d5c640b85005ab9d30977dd005b1fc9273dde005b890178ee8a005beea4ff4468005c49aeb96e6e005c93610ce8) 2304) (Nat.add (Nat.shiftLeft 0xf3005cc5bd98fe5a005cdbf7979edf005cd2d8cf11ab005ca91180c28d005c5f6cb2647d005bf8e3a001ac005b7a8d06898f005aeb672da3f2005a53fe045dbc0059bdf12067770059335fd179ea0058be43979ef1005867c2fb2a8b00583787 1536) (Nat.add (Nat.shiftLeft 0xe488b70058332504908e00585d959189530058b6e18ae3fc00593beee413e70059e6857956db005aad88a7bbea005b8565f7c265005c60b4b40e9f005d30febea6d0005de7a7bc4464005e76e4fa8182005ed2b68197c4005ef1d0ba2986005e 768) 0xce66134cf6005e66c134f648005dbda285135b005cda57055978005bc882ad4e90005a979d269a1a00595a24f1bb330058249224d8d400570c16d5a1f40056253f7a01c100558288cf3d0d00553302dcd6c5005541193a31fd0055b197bac5f6)))), (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x5b04b60ca1d7005afcf01c8c4b005af40713316f005aea81b42da3005ae0f97baae0005ad811 768) 0x7f6459005ad06c1c19d8005acaa00d63bc005ac72da189e1005ac674c403c2005ac8ac965cbc005acddd3fd37d005ad5dc8072e3005ae04d6dae43005aeca38ea3a4005afa2957b003005b0809cb3a55005b155ccc2ab4005b21357949dc005b) 2304) (Nat.add (Nat.shiftLeft 0x2ab1bb9298005b310a0fd7d1005b33a080fbc3005b320dc57b11005b2c2b827129005b221ad78b8a005b1446897d74005b0360611b49005af059a0e49a005adc56c50cbb005ac89f15e96f005ab688e493d3005aa7638fe189005a9c60a76171 1536) (Nat.add (Nat.shiftLeft 0x5a967da617c3005a966fcbb677005a9c938eb7c8005aa8e0fb56b5005abae613dddb005ad1c7f0dd71005aec4af7ed5c005b08e20b89ef005b25c41d5da7005b410715b443005b58be96fc1f005b6b1ccb01e5005b7693281446005b79f0fc 768) 0x4d3e005b747d90ee39005b660be0fca6005b4f062ca795005b3070237de7005b0bdeecaf82005ae366f6cc15005ab980261d74005a90e1a6f12c005a6c574c43c1005a4e92efb1b6005a39fcb28c90005a3085403fe3005a337d40e858005a43))) 3840) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x750416f4005a60270e85e6005a886fa4eab8005aba52b09923005af3107a4000005b2f48c08b4c005b6b2ab30f97005ba2af660488005bd1db7a0cb2005bf504049272005c09124f916d005c0bc1d64152005bfbd3fe87f6005bd935783d1b00 768) 0x5ba511e0ec83005b61d3456c05005b130c4dc290005abd4d3a6a80005a65e5472a2b005a12937045140059c92ae2404000598f3072e602005969774dc17200595bc36cb9080059687879aa160059905b49211c0059d26b40de8e005a2bd7b6ac) 2304) (Nat.add (Nat.shiftLeft 0xe0005a9813b48ab0005b1108aca47c005b8f669e3967005c0b0e1cce8d005c7b8eb7ee1d005cd8b28e41e5005d1b0e842c70005d3c8dc0b02a005d38eed16de4005d0e29353dfd005cbcb30fe60b005c47a0696d39005bb49786614b005b0b98 1536) (Nat.add (Nat.shiftLeft 0x7f5d2f005a56991f98780059a0f90f4ba80058f6d535cc8000586443dd5e010057f485467cc30057b135d5cad80057a18fbaef8e0057c9c9bf64f100582a9fcf8ecd0058c10fcb1428005986524fa541005a7013a6eafa005b70ecf721e9005c 768) 0x79198b362d005d775fc09267005e5a212fb99d005f108241fc1c005f8b96dd5921005fbf8058aedc005fa468af9fa6005f3748065dca005e7a63fbe5df005d757bf861ef005c359a6a0a1d005acc887c373d00594fe7efa1ac0057d7fcf7565c)))), (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x22afe76f63000023bc0aba0c000024d046c5fa000025ecda29f50000271205609600002840 768) 0xad6e6000029772efb6a00002ab7b84da500002c01ef6e1000002d561f2e8f00002eb494a3660000301d9f34ad0000319190b05300003310bd5ca10000349b7c0b5700003632262d56000037d517e6e300003984b0248a00003b4150b09e0000) 2304) (Nat.add (Nat.shiftLeft 0x3d0b5e496200003ee340b7dc000040c962e75a000042be32fdac000044c2227416000046d5a6310b000048f936a2a500004b2d4fd9f000004d7271a70900004fc91fb61000005231e1acfe000054ad434a640000573bd48513000059de29acb9 1536) (Nat.add (Nat.shiftLeft 0x5c94db8b7e00005f608788a100006241cfcc24000065395b638700006847d667a500006b6df223ae00006eac653d5800007203ebde3d0000757547de7f0000790140f0b400007ca8a4cf260000806c476a6d0000844d0319780000884bb8 768) 0xcb0400008c69503892000090a6b81aeb00009504e6603300009984d863a600009e279326fc0000a2ee238d900000a7d99e994a0000aceb21a9630000b223d2bb0f0000b784e0ac190000bd0f837f830000c2c4fca4360000c8a6973dd90000ce))) 3840) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0xb5a86fd70000d4f38faaac0000db61b6fb840000e201935e440000e8d4a5120e0000efdc77f04f0000f71aa3c6730000fe90ccb24700010640a3812c00010e2be61229000116545fbaee00011ebbe9afe9000127646b6f7e0001304fdb307b00 768) 0x139803e53e4000142f7a9da2d00014cb842dbfb000156c43f06930001611de51c0200016bc78d7728000176c3a293c200018214a19a8800018dbd1af18e000199bfb2d0fe0001a61f21dc4f0001b2de35c01c0001bfffd1d4c10001cd86efc5) 2304) (Nat.add (Nat.shiftLeft 0xe10001db76a03ef80001e9d20b9d280001f89c72a65f000207d92f46080002178bb54f70000227b793460400023860732ba20002498a1b552000025b386f453f00026d6f708e3a000280333fba29000293881d3a610002a7726a5e140002bbf6 1536) (Nat.add (Nat.shiftLeft 0xaa50610002d119831e120002e6dfbec33f0002fd4e4c41160003146a40bc0800032c38d8a296000344bf78dd0b00035e03b0065d0003780b37ae81000392dbf5a67e0003ae7bfd56840003caf1911e570003e84323c0620004067759d7bb0004 768) 0x25950b5977000445a34521a1000466a94a8c27000488ae971a280004abbae023f60004cfd61698360004f50868c87d00051b5a4443d8000542d457bfa700056b7f950f3d00059565332ab20005c08eb045620005ed05d3f49000061ad4b166a5)))), 74619, 27095040718514⟩
+def tileGrid_367_c4_q3 : BTree PackedPtGrid :=
+  (BTree.node
+    (BTree.node
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0))
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0)))
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf tgGrid_367_k309))
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0))))
+    (BTree.node
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0))
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0)))
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0))
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0)))))
+theorem tileGrid_367_c4_q3_ok : tileGrid_367_c4_q3.allIdxAux (fun k g => g.checkOptV3 (tileGeom_367.get9 k) (gridW_367.get9 k)) 4 304 = true := by
+  decide +kernel
+
+def tileGrid_367_c4 : BTree PackedPtGrid := BTree.of4 emptyGrid16 tileGrid_367_c4_q1 tileGrid_367_c4_q2 tileGrid_367_c4_q3
+theorem tileGrid_367_c4_ok : tileGrid_367_c4.allIdxAux (fun k g => g.checkOptV3 (tileGeom_367.get9 k) (gridW_367.get9 k)) 6 256 = true :=
+  BTree.allIdxAux_of4 (emptyGrid16_ok tileGeom_367 gridW_367 256) tileGrid_367_c4_q1_ok tileGrid_367_c4_q2_ok tileGrid_367_c4_q3_ok
+
+def tgGrid_367_k366 : PackedPtGrid :=
+  ⟨128, (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x5aeb72f18998005ae5c17e8e83005ae09bd06365005adc6d772e75005ad997ffcda6005ad86b 768) 0x3cd19005ad91cf0d8c2005adbc51d99f2005ae057b4d24a005ae6a3e755fb005aee54b337f9005af6f463cc03005afff2bd95c7005b08ad95f128005b107b63c713005b16b728c20d005b1accece80e005b1c45eca88e005b1ad38e19bf005b) 2304) (Nat.add (Nat.shiftLeft 0x1658373d45005b0eed3594e2005b04e50ebb4e005af8c9c8832c005aeb56fa6f4e005add6fc62dde005ad011242bd8005ac4413ec6f7005abafcdc3f82005ab5240f9b6f005ab3678e07fb005ab63814c3d6005abdb9406b11005ac9b9107ea7 1536) (Nat.add (Nat.shiftLeft 0x5ad9ad11f493005aecb5d43ec7005b01a8e22cfb005b172101ba37005b2b9402fe84005b3d6cefd253005b4b29043ebc005b5375845ff6005b554c4eb541005b500cf8328e005b439055cd57005b3034971669005b16e07d3134005af8fcc4 768) 0x8778005ad8637e68fe005ab745d03321005a98094b678c005a7d1ec7b89e005a68d5478756005a5d2beb31bd005a5ba6440e05005a65266bcc22005a79d01a6fcd005a98f78a8a2c005ac11e53c46b005aefff86daeb005b22ab500d0d005b55))) 3840) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0xb145e697005b8557655d06005baddaa6a085005bcbb5254b70005bdbe51f5000005bdc2fa1fa40005bcb59a946fb005ba952c3c9ed005b774cfe282a005b37bee7283f005aee4ddbded3005a9fa066d294005a511a3b7ae4005a08851b0a8000 768) 0x59cbab97371c00599fec1254d6005989cb6a578f00598c8f5331a60059a9e8706c730059e1b3b24605005a31d956e361005a964e3e20fe005b093a13577e005b83424ba8d8005bfbf741b82c005c6a5e005b92005cc58ec7e93a005d055e387f) 2304) (Nat.add (Nat.shiftLeft 0x2f005d23057ed266005d19bd112ac2005ce73d94dfaf005c8c1b79c30b005c0bf3b83bd7005b6d62d6ec63005ab9c2caea780059fcb03708210059435bc32f1b00589bb07244190058135bb438710057b6c723fa4b005790162519d80057a63a 1536) (Nat.add (Nat.shiftLeft 0xae769b0057fc3452aeca0058908aeecbad00595d13574d6d005a570801960a005b6f7a3ca513005c941a6164c5005db04ede00f4005eae8b94cc5f005f79d530e924005fff574a7ba600602ff0e83ae50060019977be91005f7080f83b8a005e 768) 0x7fd0e92f22005d39f88d42a6005bb076056c680059fb16543637005836affb2d3700568365fc9c200055028ae4a8120053d4445881a900531516ce7ada0052db85d694ac005335f738782100542905c626e20055ae6bf4cc1b0057b4a62f14c7)))), (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x5b080525672e005b05fb18e975005b02651ad0e1005afd6894ebe9005af74829659b005af061 768) 0x4e801005ae92608c15c005ae218fe1f0d005adbc22c2baf005ad6a6d01610005ad33f14bbeb005ad1ec3d23c4005ad2efbed558005ad66405dc19005adc378b1111005ae42ac6651b005aedd15b8552005af896a996a0005b03c5aa15de005b) 2304) (Nat.add (Nat.shiftLeft 0xe93cb13d6005b182e327dad005b1fc89f9cde005b24acf213ec005b264a3e8527005b24424c316a005b1e745e8a6a005b15044aef25005b085d0d0dbb005af92e519c5f005ae864c39b70005ad71d4710e1005ac693aef6b2005ab80ddbf711 1536) (Nat.add (Nat.shiftLeft 0x5aacc487417d005aa5cb4131a1005aa3f9585150005aa7d56d5b96005ab18568f0c5005ac0c4565f01005ad4df5556e3005aecba6624ab005b06dd4f00fa005b2188454e08005b3acf6cdf47005b50bbac9493005b616ed5df0e005b6b48b7 768) 0xc9d005b6d0a70145b005b65f54ea594005b55e29540d2005b3d51e3acc9005b1d6c7aff84005af7fc46c53e005acf5665f0a7005aa639d4650e005a7fa3c1bc00005a5e9c027c02005a45fcccec0f005a38398970b9005a3728d96420005a43))) 3840) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0xd60b64ff005a5e5dfa4a8e005a85daca982c005ab861258256005af3107a4000005b323685fb5a005b7184fc9fa4005bac56c0f6ae005bde00c390fe005c0229785ecf005c1520f43e1f005c143343dfeb005bfdee7cee3e005bd25672fa3f00 768) 0x5b9300dcf190005b43160e4870005ae734203e66005a85346ab269005a23d5589dd60059ca4cd4b7fc00597fc996088400594aeb50f9e80059313b192011005936adf15d3a00595d3b8adf180059a4927a19fc005a09f1b2c1a4005a882cf5f1) 2304) (Nat.add (Nat.shiftLeft 0x91005b17df235577005bafca374221005c45615f686c005ccd7631573a005d3cfef0f18d005d89e938f117005dabea777669005d9d3ebe24e2005d5b4684422a005ce6f53c4d28005c450503f38e005b7de7262cca005a9d6d771b730059b22d 1536) (Nat.add (Nat.shiftLeft 0x7fe85f0058cca3ad4bf60057fe21e1369000575799845f090056e8551d9bb60056bcb8311bb00056dd1d6e740700574ceacd8e31005809f10ee19000590c282971e2005a45d4b0928e005ba41b6d198b005d1000b045a4005e6fc8c9b73f005f 768) 0xa8a71665aa0060a0a1ed53120061408bd623e6006175ee7df3d7006134c2371ae4006078cdc54177005f468de8fb1d005dab8a7ce511005bbe07be185300599c0d1437e9005769c6b65f9600554f54188b7b005376213e6421005205f3f806e9)))), (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x164beb8b5800001721059d19000017fe146d53000018e364066d000019d143499300001ac8 768) 0x409d700001bc7fb285600001cd180b16d00001de4effb0100001f02a7c3e80000202b0a54840000215e7da0900000229d6b6a31000023e84166590000253f716282000026a3716bd600002814bbf7c800002993d00e3400002b213175140000) 2304) (Nat.add (Nat.shiftLeft 0x2cbd68ddd100002e6904144900003024962f97000031f0b7c4aa000033ce071ac2000035bd2861e3000037bec5eb4e000039d390641800003bfc3f11ef00003e399012270000408c489b1e000042f5354013000045752a37850000480d03a432 1536) (Nat.add (Nat.shiftLeft 0x4abda5e0d100004d87fdce9e0000506d0126d70000536daecf420000568b0f31d9000059c63497c300005d203b87a90000609a4b27990000643595a28a000067f35891b000006bd4dd69b900006fdb79ec2300007408909cc90000785d91 768) 0x3bda00007cdbf9445300008185546f3d0000865b3d3bcc00008b5f5d7c90000090936ee9f3000095f93bba2900009b929f3ece0000a1618688690000a767f110040000ada7f1671f0000b423adee300000badd6191f70000c1d75c8fe10000c9))) 3840) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x140541c10000d095d8f1240000d85f6cb2880000e0736e48c30000e8d4a510e80000f185f2f6f90000fa8a5573bd000103e4e6941000010d98de0a06000117a99248430001221a79a7e500012cef2b996a0001382b61e0f2000143d2f9de5800 768) 0x14fe9f5e18500015c747e8b7800016976e43c7f000176f5a0901a000184f557e70f0001937adb002f0001a28b28a0670001b22b6f4a9c0001c2610f07fa0001d3319b414b0001e4a2dca9f60001f6bad33d5a0002097fb84f2500021cf800af) 2304) (Nat.add (Nat.shiftLeft 0x6a0002312a5ee32d0002461dc5722800025bd9694a9200027264c43bc4000289c79788890002a209ee92040002bb34219c170002d54ed8ac3c0002f0630e83c800030c7a13b6ad0003299d91dfb8000347d78ef3770003673270b2dd000387b9 1536) (Nat.add (Nat.shiftLeft 0x3edd0003a9766dce350003cc765486ac0003f0c4be7b1a0004166e28cf9800043d7f880545000466064c6f1c0004901066d15b0004bbac4d2d230004e8e8ffb9e4000517d60e0e57000548839c7acc00057b0269969c0005af63d402b00005 768) 0xe5b9e0631600061e173f91ab0006588f550c0b000695363d9eea0006d420d6513500071564c3914b0007591878a6d200079f533f6bb00007e82d404ed8000833bf8aa3a1000882241d408f0008d375ef707e000927d0fa394100097f5241faee)))), 143759, 29599429035338⟩
+def tileGrid_367_c5_q2 : BTree PackedPtGrid :=
+  (BTree.node
+    (BTree.node
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0))
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0)))
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0))
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0))))
+    (BTree.node
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0))
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0)))
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0))
+        (BTree.node
+          (BTree.leaf tgGrid_367_k366)
+          (BTree.leaf emptyGrid0)))))
+theorem tileGrid_367_c5_q2_ok : tileGrid_367_c5_q2.allIdxAux (fun k g => g.checkOptV3 (tileGeom_367.get9 k) (gridW_367.get9 k)) 4 352 = true := by
+  decide +kernel
+
+def tileGrid_367_c5 : BTree PackedPtGrid := BTree.of4 emptyGrid16 emptyGrid16 tileGrid_367_c5_q2 emptyGrid16
+theorem tileGrid_367_c5_ok : tileGrid_367_c5.allIdxAux (fun k g => g.checkOptV3 (tileGeom_367.get9 k) (gridW_367.get9 k)) 6 320 = true :=
+  BTree.allIdxAux_of4 (emptyGrid16_ok tileGeom_367 gridW_367 320) (emptyGrid16_ok tileGeom_367 gridW_367 336) tileGrid_367_c5_q2_ok (emptyGrid16_ok tileGeom_367 gridW_367 368)
+
+def tgGrid_367_k384 : PackedPtGrid :=
+  ⟨512, (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x5af12eb16bd3005aefb52c5b9e005aee38917bfc005aecba95d13e005aeb3cf83197005ae9c1 768) 0x7f61c1005ae849f81f36005ae6d83319d6005ae56e02df3f005ae40d39b9e1005ae2b7a78641005ae16f1780a1005ae0354e0dba005adf0c0680de005addf4f0e246005adcf1afb80a005adc03d5d492005adb2ce42d1b005ada6e47bb24005a) 1536) (Nat.add (Nat.shiftLeft 0xd9c9576b53005ad93f521cb3005ad8d15cb2d9005ad880803dae005ad84da83954005ad839a0e8dc005ad84515ce13005ad8709040f0005ad8bc7628b2005ad92908d90b005ad9b6641536005ada647d3af1005adb332296ff005adc21fae4e8 768) 0x5add3084fb37005ade5e17a597005adfa9e1adaa005ae112ea139b005ae2981076f6005ae4380db035005ae5f1749b2e005ae7c2b3126f005ae9aa131b33005aeba5bc4188005aedb3b523db005aefd1e52d0b005af1fe167bc9005af435f7)) 3840) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0xf5ea005af6771f85e6005af8bf0c80d7005afb0b2a32b1005afd58d28e8f005affa5510060005b01ede55d71005b042fc6f0bd005b066827a00f005b089437268b005b0ab1266159005b0cbc2aaab4005b0eb2813fd4005b109172adab005b12 768) 0x565640b3005b13fe9573ae005b1587af5944005b16ef3bfc5e005b1832efb30b005b19509e5fbc005b1a463e9cb5005b1b11eccd5e005b1bb1ee118a005b1c24b31678005b1c68dac1a9005b1c7d34b19b005b1c60c390b2005b1c12bf36aa00) 2304) (Nat.add (Nat.shiftLeft 0x5b1b92969525005b1adff16c01005b19fab1c270005b18e2f521f4005b1799159099005b161daa4810005b1471882796005b1295c1dec7005b108ba7cfef005b0e54c7a872005b0bf2ebaea3005b096819c435005b06b6921d4a005b03e0cdab 1536) (Nat.add (Nat.shiftLeft 0xff005b00e97c4121005afdd38262b9005afaa1f6d9b4005af7581ff812005af3f97099b0005af08984e1bf005aed0c1eb7ad005ae98522064d005ae5f890c0b5005ae26a86b050005adedf35103d005adb5addfa05005ad7e1cfa882005ad478 768) 0x5f9590005ad122e577c9005acde5b62585005acac51e62cf005ac7c55d9fff005ac4eaa0aefe005ac238fc752f005abfb468a06c005abd60ba653a005abb419f4cc5005ab95a981903005ab7aef3c584005ab641caab5f005ab515f9ceb9005a)))) 7680) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0xb42e1e5c23005ab38c915c38005ab33363a36b005ab3245a042d005ab360e9c8ef005ab3ea357bc7005ab4c10a00ca005ab5e5dc0845005ab758c5dd4c005ab919859535005abb277ba3bf005abd81a9d79d005ac026b2c271005ac314d98f0a 768) 0x5ac64a02480b005ac9c3b290ea005acd7f12d251005ad178efdae9005ad5adbcf4a6005ada19966e55005adeb844988d005ae3853f34b6005ae87bb1541a005aed967da49b005af2d04327e5005af82362519e005afd8a02885c005b02fe18) 2304) (Nat.add (Nat.shiftLeft 0x4b6005b08796a093c005b0df5996da0005b136c2776d8005b18d67cf58d005b1e2df1a3aa005b236bd3b990005b28896fb2e5005b2d80183ab1005b32492e3625005b36de28e505005b3b389e0e82005b3f524a310d005b432518ab66005b46 1536) (Nat.add (Nat.shiftLeft 0xab2bd535005b49dee4fd28005b4cbaec42a5005b4f3a384112005b51581582b5005b53102db13e005b545e8e7a59005b553fb01e67005b55b07ba04d005b55ae508cf9005b55370a51ef005b5449051a5a005b52e3222aa4005b5104cbb2e200 768) 0x5b4eadf81122005b4bdf2c7cd5005b48997f158e005b44de984f83005b40b0b3b941005b3c12a01661005b3707becc10005b3194029cb3005b2bbbedb101005b25848eed54005b1ef37e9347005b180eda3004005b10dd3fd8e6005b0965c8b8))) 3840) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x9d005b01b002f032005af9c3eacfbc005af1a9e36beb005ae96aae95e6005ae10f643c4d005ad8a1693c9a005ad02a65ad3d005ac7b43aa943005abf48f7a780005ab6f2cf6778005aaebc0c7f78005aa6af059748005a9ed6115c58005a973b 768) 0x7a3bfd005a8fe971f17d005a88ea04f5aa005a82470dde92005a7c0a28bdcd005a763ca68c8b005a70e780b453005a6c134cc41c005a67c83060db005a640dd5813b005a60eb5f039a005a5e675dadcc005a5c87c5a573005a5b51e46fe6005a) 2304) (Nat.add (Nat.shiftLeft 0x5aca5787d1005a5af50396ca005a5bd50c6021005a5d6ccd6a04005a5fbdd3710a005a62c8d6b1ef005a668db61417005a6b0b733ef6005a70402fa342005a76292a8026005a7cc2bfeb75005a840868e2e6005a8bf4bc6b29005a948171c0ac 1536) (Nat.add (Nat.shiftLeft 0x5a9da7639c7f005aa75e948ea5005ab19e346de2005abc5ca6dbbd005ac78f8ada25005ad32bc36edf005adf25814f82005aeb704d8f7d005af7ff154852005b04c43632d5005b11b18c270e005b1eb87f76f5005b2bca14172c005b38d6f9 768) 0x8781005b45cf9b6bfc005b52a432c607005b5f44d7bc4c005b6ba193dec9005b77aa74d3cc005b834f9f5998005b8e816287cb005b99304b3ab9005ba34d3792a9005bacc96a6ff7005bb5969ed51d005bbda71b16fc005bc4edc3c3cd005bcb))))) 14592) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x5e2e28d3005bd0ecb25f15005bd58e7cc756005bd9399eddec005bdbe51f5000005bdd89093681005bde1e7a6fd6005bdd9fb0e9ad005bdc0816df73005bd9544deaa3005bd58238d73c005bd091042a11005bca812d488e005bc3548832de00 768) 0x5bbb0e43c2e7005bb1b2ec63c3005ba7486d376a005b9bd60fa175005b8f64792fef005b81fda7dccd005b73aceca4a0005b647ee470da005b54816f5636005b43c3a6294f005b3255ce6e39005b20494ca92c005b0db0951902005afa9f1ae5) 1536) (Nat.add (Nat.shiftLeft 0xcd005ae7293dd055005ad3643670ca005abf66011586005aab454753f2005a971948606b005a82f9c042f1005a6efece00f2005a5b40d8d588005a47d87493cd005a34de454fac005a226ae26bc0005a1096b92b360059ff79eee8e00059ef2c 768) 0x4314a70059dfc4f11a440059d15a92542f0059c403002f1a0059b7d336a1e40059acdf371f100059a339ec241900599af50d8bc50059942105c7a100598eccd8250c00598b0608410f005988d882ce2b0059884e87cdb400598970965dcd0059)) 3840) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x8c455a3b40005990d19b15b4005997182dd26600599f19e7d8760059a8d5947f5d0059b447ecb6900059c16b90faaa0059d03905aa840059e0a6b1cbc90059f2a8e04c55005a0631c3caaf005a1b317ced53005a3196234d72005a494bd0f705 768) 0x5a623cb07ce2005a7c510d9c71005a976f68699c005ab37c8af843005ad05ba17587005aedee549fe6005b0c14e68a32005b2aae519224005b4998697072005b68affe4510005b87d1017fcc005ba6d6ac8206005bc59ba8d43d005be3fa39) 2304) (Nat.add (Nat.shiftLeft 0xc705005c01cc675509005c1eec2a18eb005c3b3398284e005c567d12a2c2005c70a373c22f005c89823d382f005ca0f5c6a302005cb6db6be329005ccb11bb1a55005cdd78a21b28005cedf19b116d005cfc5fd829c1005d08a86e006d005d12 1536) (Nat.add (Nat.shiftLeft 0xb27c9ec3005d1a6756cfcd005d1fb2a79565005d228295887d005d22c7e3f063005d2076115ef8005d1b8373a18d005d13e950d84b005d09a3f588f9005cfcb2c78443005ced185577dc005cdada630b23005cc601f16744005cae9b440f8900 768) 0x5c94b5e1f287005c786492a09b005c59bd5798be005c38d961a0ac005c15d502224b005bf0cf988c57005bc9eb7bb99e005ba14ddf6636005b771eb5bfc7005b4b888d21a3005b1eb86a13d4005af0dd9da79d005ac2299851f0005a92cfb968)))) 7680) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x30005a63051b692a005a33005d3fc5005a02f968b2910059d3293636210059a3c98e5e0d00597514c92a9b005947458b765300591a9682c8d30058ef421fd8dc0058c58250091400589d90362efe005877a3e2f481005853f40d2800005832b5 768) 0xca4eed0058141c47d1a90057f8588516db0057df990ee67d0057ca09bc6b750057b7d36e2bcb0057a91bcf4d2a00579e05197c2b005796addbc98400579330c4cfd0005793a47070f80057981b3978bf0057a0a30f6da30057ad4550d6930057) 2304) (Nat.add (Nat.shiftLeft 0xbe06aa37530057d2e6fa019c0057ebe139b3cc005808eb6c5960005829f6929b7f00584eeea48abf005877ba9144b50058a43c4491f00058d450b2924c005907cfe986c300593e8d29c1050059785703b9c60059b4f77c47ac0059f43436e916 1536) (Nat.add (Nat.shiftLeft 0x5a35cea60be4005a798441363b005abf0ec0ece8005b0624602ae0005b4e782337a1005b97ba23a18c005be197e11b2c005c2bbc96f24c005c75d195d213005cbf7ea1796d005d086a520a76005d503a788f85005d9694864ee5005ddb1df6 768) 0x7f31005e1d7cb9eb1f005e5d57a40d43005e9a56d92a41005ed4243cea93005f0a6be0f400005f3cdc72fe64005f6b27a9df99005f9502b10738005fba2691e412005fda509aab3c005ff542c1fb0600600ac406d3bf00601aa0cc639d006024))) 3840) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0xab3123eb006028bb60ca62006026afe093fc00601e6dd5744200600fe143b7cf005ffafd47af96005fdfbc470020005fbe201a36ac005f96322e4e41005f68039dd5e4005f33ad417216005ef94fb77c98005eb913628ece005e73285eccd400 768) 0x5e27c66dd1f9005dd72cd928ff005d81a24b4683005d27749f05c0005cc8f8a5b44c005c6689e3c3d4005c008a444576005b9761c35cb7005b2b7e0fe55b005abd52249058005a4d55d8cb080059dc0569cb68005969e0fc2a480058f76c167c) 2304) (Nat.add (Nat.shiftLeft 0x840058852d156965005813ac99c3a80057a374f13730005735117a231c0056c90e0344a300565ff627db070055fa54a8f7e7005598b2c4b28900553b978bfe2b0054e38737e529005491027ef25200544485eb92080053fe89343b210053bf7e 1536) (Nat.add (Nat.shiftLeft 0x962d81005387d2339890005357e975f85b00533022757a78005310d36636540052fa4a0c04900052eccb35b9ed0052e89240888a0052edd0a440fd0052fcad89285d00531545680e1b005337a9b545c6005363e0971cf8005399e4a85c440053 768) 0xd9a4c755ca00542303f1f79c005475d92f4b120054d1ef86bc3c005537060575980055a4cfd20d7700561af44eb24c0056990f49f28f00571eb13e2cd40057ab5f9fa26f00583e953916ce0058d7c296d2940059764e7fd148005a19967cccb0)))))), (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x5b08a43c5ca8005b08aa84e8d1005b089746fe4f005b086a1f159e005b0822c68d2b005b07c1 768) 0x1487ad005b0744feab60005b06ae99c091005b05fe1a2e3a005b0533d4535f005b04503cbc31005b0353e831ec005b023f8ba4ce005b0113fbef6d005affd22d7313005afe7b338cbd005afd103fe2ce005afb92a18b68005afa03c40bca005a) 1536) (Nat.add (Nat.shiftLeft 0xf8652e3112005af6b880c326005af4ff751279005af33bdb61ce005af16f992d1a005aef9ca74ef7005aedc510062f005aebeaecdd32005aea10647547005ae837a837ae005ae662f1eedd005ae494814a4c005ae2ce994f52005ae1137db9ce 768) 0x5adf65704f5d005addc6ae281f005adc396ceff0005adabfd8235d005ad95c0e4b5f005ad8101e3b49005ad6de045406005ad5c7a7d03a005ad4ced81c74005ad3f54a3ef7005ad33c96525b005ad2a6351678005ad2337d9ad6005ad1e5a3)) 3840) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x5f5005ad1bdb27c7e005ad1bc912b97005ad1e2fa7935005ad2317e5d68005ad2a87fe72f005ad34833efa2005ad4109ffda2005ad501995c73005ad61ac4672e005ad75b940af2005ad8c349815b005ada50f444be005adc03723f24005add 768) 0xd9703510005adfd16a6c8e005ae1e9ad90ff005ae42057d3a2005ae6735a48b6005ae8e07a80b1005aeb65545ccb005aedff5c1dc8005af0abe0abaa005af3680e14aa005af630f04184005af90375dce3005afbdc736b6f005afeb8a691bf00) 2304) (Nat.add (Nat.shiftLeft 0x5b0194b98520005b046d46a3ea005b073edc31e7005b0a060034f7005b0cbf346e0a005b0f66fa6a2f005b11f9d7a768005b147459c8a1005b16d31ad433005b1912c577fc005b1b30194e2f005b1d27ef1dc1005b1ef73d1159005b209b1adf 1536) (Nat.add (Nat.shiftLeft 0x88005b2210c5df29005b2355a5029c005b24674cb4bc005b2543829254005b25e840fb13005b2653ba74f6005b26845cdd42005b2678d46263005b26300e4210005b25a93b4757005b24e3d20479005b23df90c488005b229c7f3149005b211a 768) 0xefa9d0005b1f5b8046eb005b1d5f1b8a74005b1b26f8b74d005b18b49bcfce005b1609d5392b005b1328c10251005b1013c5cd9b005b0ccd935cae005b095920bea4005b05b9aa20cc005b01f2ae42f0005afe07eb904e005af9fd5cdf30005a)))) 7680) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0xf5d735d90e005af199df0e24005aed49f1b758005ae8ec332a12005ae4859001db005ae01b170441005adbb1f3c395005ad74f6905dd005ad2f8caf547005aceb3792038005aca84d84ef8005ac6724c35b3005ac281310975005abeb6d4ff53 768) 0x5abb1871bcfc005ab7ab25c24d005ab473edd376005ab1779e6baa005aaebadd402d005aac421adbd8005aaa118c5b01005aa82d254ffe005aa69891d819005aa55730e908005aa46c0ede99005aa3d9e05063005aa3a2fd36d3005aa3c95c) 2304) (Nat.add (Nat.shiftLeft 0x66f6005aa44e8f6bd3005aa533bec437005aa679a68b18005aa8209390b3005aaa2860e9c4005aac9075fa26005aaf57c4ff51005ab27cca1efa005ab5fd8afd4e005ab9d796ddee005abe08075202005ac28b817552005ac75e37bb80005acc 1536) (Nat.add (Nat.shiftLeft 0x7bec4e0f005ad1dff3fb01005ad78539b364005add6642983b005ae37d3293b7005ae9c3d17be3005af03390bb37005af6c5917ae7005afd72ab4a02005b0433733bd9005b0b0043776d005b11d1433114005b189e6f06ce005b1f5fa1b74400 768) 0x5b260c9d2abf005b2c9d13c4ed005b3308b1f5be005b394727ff34005b3f5033e579005b451bab7e52005b4aa1869479005b4fd9e9134d005b54bd2d2edd005b5943ed7c33005b5d670eed9b005b611fcaa682005b6467b79a81005b6738d3eb))) 3840) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x25005b698d8df82e005b6b60cd15fa005b6cadf9de28005b6d71060e99005b6da673eb6c005b6d4b5d18c6005b6c5d78e1c8005b6adb21e270005b68c35b0acb005b6615d3f251005b62d2ec731f005b5efbb78520005b5a91fd5263005b5598 768) 0x3c7e46005b5011aa9a23005b4a0233c30a005b436e7964ef005b3c5bd020b0005b34d03cd351005b2cd270bdb6005b2469c4cd60005b1b9e34076d005b1278551882005b0901530cf6005aff42e53611005af5474641d4005aeb192a8c3a005a) 2304) (Nat.add (Nat.shiftLeft 0xe0c3b5b176005ad6526f6a4b005acbd137bc03005ac14c3a8711005ab6cfe27fe2005aac68cb9ebf005aa223b51418005a980d72cfc2005a8e32deaa14005a84a0c93efb005a7b63ea8b51005a7288d25dc7005a6a1bd8acc8005a62290de3b0 1536) (Nat.add (Nat.shiftLeft 0x5a5abc2b3992005a53e0832486005a4da0f1fc4f005a4807cedfa4005a431edcef1d005a3eef3cf11f005a3b815f7185005a38dcf77014005a3708edb003005a360b54bad4005a35e95da7e1005a36a74db9e1005a384874e279005a3acf25 768) 0x3ba5005a3e3cab8575005a429148b62a005a47cc2ca93e005a4deb71f938005a54ec1b0eaa005a5cca106dbc005a6580204a30005a6f07ff6884005a795a4b5160005a846e8ddb09005a903b420b10005a9cb5da50e4005aa9d2c81852005ab7))))) 14592) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x8584b16e005ac5c09b89b6005ad475b5b095005ae395a69fdc005af3107a4000005b02d584169f005b12d36fa75b005b22f851d6f8005b3331bb637d005b436ccc4bce005b5396481b16005b639aab0347005b73663fb173005b82e535c59900 768) 0x5b9203b8d63b005ba0ae07e727005baed08d3997005bbc57f65b3a005bc9314c589d005bd54a0bf70f005be0903dd933005beaf28e715c005bf46065a432005bfcc9fdfe33005c04207b5e57005c0a5600f875005c0f5dc69205005c132c2cdc) 1536) (Nat.add (Nat.shiftLeft 0x6f005c15b6d0d06f005c16f49deed2005c16dddf4b9c005c156c4f4985005c129b25ece1005c0e6725ae2d005c08cea6b5cf005c01d1a06c27005bf971b14a7f005befb224db3f005be497f7d99c005bd829da62ba005bca70302c92005bbb75 768) 0xeb8b8005bab44397b9b005b99eb1bf2dc005b8778c1a80a005b73fdcc1f14005b5f8c66b2ab005b4a383862bf005b3416539c74005b1d3d2404c9005b05c45a5242005aedc4d643f9005ad5588ec775005abc9a786095005aa3a669e9f9005a)) 3840) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x8a98ffc5d3005a718f7d9a65005a58a7aeb6a2005a3fffc53e6e005a27b6383f3e005a0fe9a0d0770059f8b896640d0059e2418a6e340059cca2a38bac0059b7f99850790059a46389e91c005991fcdeba2c005980e11d2a3d0059712ac6c388 768) 0x5962f333da43005956526fe5b900594b5f16b9630059422e32cbe500593ad31cb8a70059355f5c28d9005931e28a4f210059306a3620f500593101ca7692005933b27639b30059388316c8de00593f7824b3cc00594893a2f2d5005953d510) 2304) (Nat.add (Nat.shiftLeft 0xb957005961395e003f005970bae2e38e0059825159ea72005995f1dd4ed20059ab8ee755ef0059c31855c8470059dc7b7093a90059f7a2f39ecc005a14771bd1f2005a32ddb7549d005a52ba38fc67005a73edcee51a005a96577c269f005ab9 1536) (Nat.add (Nat.shiftLeft 0xd43598e0005ade3f019264005b03711a8a07005b29421480b4005b4f880513e8005b7617ae1659005b9cc4aa87ff005bc3619dc3f3005be9c064b62e005c0fb248e8fc005c35083535ee005c5992ebe408005c7d233df953005c9f8a43845800 768) 0x5cc099949ee1005ce02382ea5d005cfdfb53434a005d19f57768cc005d33e7c7533a005d4ba9b9f49b005d61149d1c52005d7403cc3803005d8454e5aacd005d91e7fe752f005d9c9fd3e7cc005da461fb1cfd005da9170df5e9005daaaad55a)))) 7680) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x24005da90c707a2a005da42e78d811005d9c0722dc0e005d90905abdb0005d81c7dd8dc1005d6faf4e30a4005d5a4c461cc0005d41a861b4dc005d25d1481a9e005d06d8ae5a2e005ce4d455d537005cbfde05d79f005c9813804766005c6d96 768) 0x7164c9005c408c5a96d5005c111e784572005bdf79a2c899005babce2a79a2005b764faefa6a005b3f34f1cb24005b06b7a44ee3005acd143163b2005a928982ba27005a5758c21d1b005a1bc516e1240059e0135fb7c10059a489e928fa0059) 2304) (Nat.add (Nat.shiftLeft 0x697020f9a200592f0e46cb9f0058f5ad1a48190058bd958729b9005887104f7fab00585265b4877d00581fdd1e7dad0057efbcc3c9900057c2494fe9c6005797c58a8b0a00577071ff32a400574c8ca5e8f300572c508d4fb100570ff58691a4 1536) (Nat.add (Nat.shiftLeft 0x56f7afd397920056e3afd7ef210056d421cccdd10056c92d7899ce0056c2f5ea5ef10056c1993994aa0056c5304a95170056cdce9823340056db820258650056ee52a34e0c00570642a9d1960057234e3a6cbe0057456b5704b900576c89cd 768) 0x4d1e005798932c43d40057c96ac0e47f0057feed9a39c9005838f294eaef0058774a6e5c200058b9bfdf6eb600590017bee69b00594a112b704e00599765bd3a820059e7c9bf0c72005a3aec6eb981005a907844c84b005ae813431b7a005b41))) 3840) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x5f4a5fa3005b9bfa75fa13005bf77f7e29d9005c5386200508005cafa38af202005d0b6ad33601005d666d692844005dc03b9493e8005e1864f3c888005e6e78fdd5d5005ec207876595005f12a149a400005f5fd86a9f0c005fa9410682e500 768) 0x5fee71b913a300602f0426c3a400606a9584c0510060a0c71f50450060d13eddda1a0060fba7c3ed0800611fb26ea2ae00613d158db4a70061538e57a0ca006162e0f83b4500616ad8f90fd500616b49a2f9420061640e585a030061550ae768) 2304) (Nat.add (Nat.shiftLeft 0x6700613e2bd405c300611f6698a1170060f8b9ddacc70060ca2da738be006093d3784b43006055c66b9d940060102b416bf9005fc330621498005f6f0dd54c3b005f14052dbc97005eb26168ed69005e4a76c364f0005ddca280fd35005d694a 1536) (Nat.add (Nat.shiftLeft 0xa97616005cf0ddb95cc9005c73d2476dff005bf2a69ea7d4005b6de04d4d53005ae60ba92df7005a5bbb498ed30059cf877724d20059420d92999f0058b3ef72258e005825d2b6d314005798601a101300570c42b43a48005682273ce33b0055 768) 0xfabb458eae005576ac6fbe1d0054f6a79f1fed00547b5828c63c00540567004cd500539579e3e0db00532c32881e690052ca2dc4c12a00527002c3245200521e422f960b0051d5756e7ec80051961dd661ae005160b3efb654005135a6bb9e11)))))), (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x15a8baab46000015dc68093c0000161090b39d0000164535d0980000167a588919000016af 768) 0xfa08d1000016e61b7e3d0000171cbe1aaa00001753e3123f0000178b8b9c00000017c3b8f1da000017fc6c50a500001835a6f82d0000186f6a2b3a000018a9b72f95000018e48f4e110000191ff3d2920000195be60c1300001998674caf0000) 1536) (Nat.add (Nat.shiftLeft 0x19d578e9a700001a131c3b6b00001a51529da000001a901d6f2800001acf7e122c00001b0f75ec2000001b500665cf00001b9130eb5e00001bd2f6ec5a00001c1559dbbb00001c585b2fee00001c9bfc62de00001ce03ef1fc00001d25245e46 768) 0x1d6aae2c5200001db0dde45400001df7b5122800001e3f35455b00001e8760113300001ed0370cb700001f19bbd2bc00001f63f001e800001faed53cc000001ffa6d29b000002046b9731300002093bbc73e000020e175d8870000212fe9)) 3840) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x5d530000217f18101a000021cf03af760000221fadfe2a0000227118c32c000022c345c9b00000231636e13100002369eddd7d000023be6c96bc00002413b4e97f00002469c8b6c7000024c0a9e410000025185a5b5e00002570dc0b44000025 768) 0xca30e6f3000026245ae6410000267f5c05b9000026db3646a000002737ebaf06000027957e49ce000027f3f026bc00002853435a7d000028b379feb60000291496320f000029769a183f000029d987da1700002a3d61a59000002aa229add500) 2304) (Nat.add (Nat.shiftLeft 0x2b07e22b5200002b6e8d5bbe00002bd62d822900002c3ec4e70a00002ca855d84900002d12e2a94e00002d7e6db30e00002deaf9541700002e5887f09e00002ec71bf28e00002f36b7c99400002fa75deb2c0000301910d2b10000308bd301 1536) (Nat.add (Nat.shiftLeft 0x6a000030ffa6fe97000031748f5781000031ea8e9f8700003261a7702e000032d9dc692f00003353303085000033cda5727d000034493ee1c5000034c5ff377a00003543e9333a000035c2ff9b3000003643453c25000036c4bce99200003747 768) 0x697dae000037cb4dd97d000038506ce4e3000038d6c98eb10000395e66ccb9000039e7479bdc00003a716f001c00003afce004ae00003b899dbc0a00003c17ab3ffc00003ca70bb1b500003d37c239e000003dc9d208af00003e5d3e55f00000)))) 7680) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x3ef20a612000003f8839717a0000401fced60d000040b8cde5cb0000415339ffa0000041ef168a820000428c66f5840000432b2eb7ec000043cb7151440000446d32496f000045107530bd000045b53d9fff0000465b8f3899000047036da49b 768) 0x47acdc96d200004857dfcadd000049047b0545000049b2b2138f00004a6288cc5300004b14030f5200004bc724c58b00004c7bf1e15000004d326e5e6000004dea9e41f900004ea4859af200004f602881cf0000501d8b18db000050dcb1) 2304) (Nat.add (Nat.shiftLeft 0x8c3f0000519da01216000052605aea8900005324e65fe5000053eb46c6b3000054b3807dd20000557d97ee8d00005649918cb60000571771d6c0000057e73d55d5000058b8f89df20000598ca84e0000005a62510ff000005b39f798d100005c 1536) (Nat.add (Nat.shiftLeft 0x13a0a8f000005cef510bed00005dcd0d98dc00005eacdb325c00005f8ebec6b300006072bd4fed00006158dbd3f3000062411f64ac0000632b8d2018000064182a306b00006506fbcc2d000065f8073655000066eb51be69000067e0e0c09a00 768) 0x68d8b9a5e3000069d2e1e42700006acf5efe5100006bce36847300006ccf6e13e300006dd30b575e00006ed914072600006fe18de921000070ec7ed0fd000071f9eca04f00007309dd46b40000741c56c1f2000075315f1e1a00007648fc75))) 3840) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0xad0000776334f1ba000078800eca030000799f90452000007ac1bfb8a300007be6a3893a00007d0e422ad500007e38a220c800007f65c9fdf200008095c064e1000081c88c07f9000082fe33a99600008436be1c360000857232429d000086b0 768) 0x970fff000087f1f38823000089364ebf8d00008a7dafdba600008bc81e12e400008d15a0acf100008e663f02d800008fba007f2a00009110ec9e2c0000926b0aedfd000093c8630ec300009528fcb2d60000968cdf9eec000097f413aa430000) 2304) (Nat.add (Nat.shiftLeft 0x995ea0becf00009acc8ed96400009c3de609e700009db2ae737800009f2af04ca10000a0a6b3df860000a226018a100000a3a8e1be210000a52f5d01bf0000a6b97bef480000a84747359f0000a9d8c798600000ab6e05f00f0000ad070b2a4c 1536) (Nat.add (Nat.shiftLeft 0xaea3e04a040000b0448e67a40000b1e91eb14c0000b3919a6b040000b53e0aeeef0000b6ee79ad810000b8a2f02db30000ba5b780d3a0000bc181b00bb0000bdd8e2d4040000bf9dd96a420000c16708be3a0000c3347ae2810000c5063a 768) 0x1b20000c6dc505eac0000c8b6c854c90000ca95ac58180000cc7906f59a0000ce60e2d37c0000d04d4ab1530000d23e49685a0000d433e9ebad0000d62e37488a0000d82d3ca68b0000da310547ea0000dc399c89bb0000de470de4310000e0))))) 14592) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x5964eadc0000e270ad4cea0000e48cf2d56b0000e6ae416b920000e8d4a512f80000eb0029ebe00000ed30dc337c0000ef66c844310000f1a1fa95de0000f3e27fbe220000f6286470a10000f873b57f4f0000fac47fdab60000fd1ad0923e00 768) 0xff76b4d47a000101d839ef700001043f6d50e4000106ac5c86a50001091f153ed800010b97a5484700010e161a92ad0001109a832f0500011324ed4fdb000115b56749990001184bff92db00011ae8c4c4bf00011d8bc59b380001203510f5) 1536) (Nat.add (Nat.shiftLeft 0x5f000122e4b5d5c90001259ac362dc0001285748e72400012b1a55d1a700012de3f9b63f000130b4444df10001338b457745000136690d36a00001394dabb69f00013c3931487000013f2bae64300001422533a94900014525d1decc0001482d 768) 0x99f3d200014b3c9cffdd00014e52ec43340001517099274a00015495b53f1b000157c252479200015af68227ec00015e3256f21d00016175e2e338000164c13863d2000168146a086e00016b6f8a91e200016ed2acedc20001723de436ce0001)) 3840) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x75b143b5580001792cdedfb600017cb0c95aac0001803d16f9dd000183d1dbc03a0001876f2be07300018b151bbd6900018ec3bfeaa10001927b2d2cb70001963b7879d600019a04b6fa2b00019dd6fe085e0001a1b26332090001a596fc3835 768) 0x1a984df0fd00001ad7c21e22d0001b17cdb0d7e0001b5872125540001b99b0af31d0001bdb8af76a50001c1e025e6990001c61185b1090001ca4ce67bea0001ce9260259f0001d2e20ac57e0001d73bfeac580001dba05465010001e00f24) 2304) (Nat.add (Nat.shiftLeft 0xb4db0001e488889c640001e90c9957c10001ed9b705f4a0001f23527681f0001f6d9d864b50001fb899d8569000200449139150002050ace2da3000209dc6f50a700020eb98fcff2000213a24b1a3000021896bcdf8000021d97011210000222 1536) (Nat.add (Nat.shiftLeft 0xa333e6bc000227bb71d5ad00022cdfd79af8000232108237430002374d8ef06400023c971b520b000241ed452e66000247502a9ec900024cbfea04590002523ca208b7000257c6719eac00025d5d7802d800026301d4bc64000268b3a79db100 768) 0x26e7310c50d00027440309d6700027a1b27df090002800417904c000285fb21065600028c0065e5d4000292140823b8000298362a05f900029e66ee24550002a4a67769110002aaf4e911c30002b15266b0140002b7bf142a8b0002be3b15bd)))) 7680) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0x570002c4c68ffb1b0002cb61a7cdbd0002d20c8277370002d8c74592660002df921713e10002e66d1d4ace0002ed587ee1bb0002f45462df760002fb60f0a7ec0003027e4ffd04000309aca8ff82000310ec242fe70003183cea6f5700031f9f 768) 0x25008000032712fd888100032e989e0fd70003363031034700033dd9e134d000034595d9dc9b00034d644699f10003554553742e00035d392cdbbb0003653fffab0800036d59f9278b000375874702bc00037dc8175b190003861c98bd290003) 2304) (Nat.add (Nat.shiftLeft 0x8e84fa2484000397016afcdb00039f921b23020003a8373ae6020003b0f0fb08240003b9bf8cc00a0003c2a321b9bf0003cb9bec17d30003d4aa1e74740003ddcdebe28d0003e70787eee30003f05726a13a0003f9bcfc7d7b000403393e84db 1536) (Nat.add (Nat.shiftLeft 0x40ccc22370600041675dd934e00042036a719d900042a0eb5ccd7000433fe4131b600043e0581525e00044824aebe6a0004525c028c6a00045cabb65b21000467140452cf0004719527267400047c2f5a1520000486e2d8eb3c000491afe0 768) 0x3e000049c96ac4a240004a7977b3a790004b2b28ae4050004bde819e9fe0004c93867850e0004d4a3b384b60004e02a3e50b70004ebcc48ea7c0004f78a14ee8b00050363e495f300050f59fab7c600051b6c9aca8f0005279c08e5cf000533))) 3840) (Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 0xe889c37e0005405262c18e00054cd9d9e3720005597f35d3aa00056642bde55000057324ba15ac00058025730dc700058d4532240a00059a84415dd50005a7e2eb71270005b5617bc63f0005c3003e79470005d0bf805c000005de9f8ef77600 768) 0x5eca0b88db20005fac34c1b76000609079959f90006176df0c0a9000625f6a386f0000634a203a6010006437063daa30006526217a70500066177735495000670b0cbf5dc0006800e77685d00068f90cc567900069f382239580006af04d15a) 2304) (Nat.add (Nat.shiftLeft 0xd70006bef732d77a0006cf0fa0a0620006df4e757d490006efb40d0e8000070040c3cef6000710f4f71642000721d1051aae000732d54cf34f000744022e9a1a000755580aee02000766d743b51b000778803b9ec200078a535645c700079c50 1536) (Nat.add (Nat.shiftLeft 0xf832a20007ae7986dda80007c0cd68b1480007d34d050c4d0007e5f8c444230007f8d10fa72700080bd6517ef500081f08f512c20008326966a9b9000845f8138d5d000859b56a0bf100086da1d97ae8000881bdd2395500089609c5b26a0008 768) 0xaa86265ff50008bf3367cce40008d411fe97d30008e92260759e0008fe650433f7000913da61bc0600092982f2150d00093f5f2f67100009556f94fd8a00096bb49f4a210009822ecbe766000998de999b990009afc4885b740009c6e1194cfb)))))), 1595778, 30517603287817⟩
+def tileGrid_367_c6_q0 : BTree PackedPtGrid :=
+  (BTree.node
+    (BTree.node
+      (BTree.node
+        (BTree.node
+          (BTree.leaf tgGrid_367_k384)
+          (BTree.leaf emptyGrid0))
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0)))
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0))
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0))))
+    (BTree.node
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0))
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0)))
+      (BTree.node
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0))
+        (BTree.node
+          (BTree.leaf emptyGrid0)
+          (BTree.leaf emptyGrid0)))))
+theorem tileGrid_367_c6_q0_ok : tileGrid_367_c6_q0.allIdxAux (fun k g => g.checkOptV3 (tileGeom_367.get9 k) (gridW_367.get9 k)) 4 384 = true := by
+  decide +kernel
+
+def tileGrid_367_c6 : BTree PackedPtGrid := BTree.of4 tileGrid_367_c6_q0 emptyGrid16 emptyGrid16 emptyGrid16
+theorem tileGrid_367_c6_ok : tileGrid_367_c6.allIdxAux (fun k g => g.checkOptV3 (tileGeom_367.get9 k) (gridW_367.get9 k)) 6 384 = true :=
+  BTree.allIdxAux_of4 tileGrid_367_c6_q0_ok (emptyGrid16_ok tileGeom_367 gridW_367 400) (emptyGrid16_ok tileGeom_367 gridW_367 416) (emptyGrid16_ok tileGeom_367 gridW_367 432)
+
+def tileGrid_367 : BTree PackedPtGrid := BTree.of8 tileGrid_367_c0 emptyGrid64 tileGrid_367_c2 emptyGrid64 tileGrid_367_c4 tileGrid_367_c5 tileGrid_367_c6 emptyGrid64
+theorem tileGrid_367_ok : tileGrid_367.allIdx (fun k g => g.checkOptV3 (tileGeom_367.get9 k) (gridW_367.get9 k)) = true :=
+  BTree.allIdx_of8 tileGrid_367_c0_ok (emptyGrid64_ok tileGeom_367 gridW_367 64) tileGrid_367_c2_ok (emptyGrid64_ok tileGeom_367 gridW_367 192) tileGrid_367_c4_ok tileGrid_367_c5_ok tileGrid_367_c6_ok (emptyGrid64_ok tileGeom_367 gridW_367 448)
+theorem tileValid_367 : PackedTileValid tile_367 tileGeom_367 tileGrid_367 :=
+  packedTileValid_of_checks tileGeom_367_ok tileGrid_367_ok
+
+end C1aLower.A1.Cert1365V3

@@ -2,29 +2,28 @@
 version: "v0.4"
 
 project:
-  name: "Unconditional lower bound C1a >= 13115/10000 for Tao's Sidon autocorrelation constant"
+  name: "Unconditional lower bound C1a >= 1365/1000 for Tao's Sidon autocorrelation constant"
   description: >-
-    Unconditional Lean 4 formalization proving the lower bound C1a >= 13115/10000 = 1.3115
+    Unconditional Lean 4 formalization proving the lower bound C1a >= 1365/1000 = 1.365
     for Terence Tao's Optimization Constant 1a (the Sidon-set autocorrelation
     constant C1a), improving on 1.2748 (Matolcsi-Vinuesa 2010), 1.2802
     (Ivanisvili-Xie 2026), 1.292 (Piterbarg-Bajaj-Vincent 2026), the author's
-    earlier Lean 4 bounds 13/10 = 1.30 (PALOMAR-2026-11-27-000088 v1) and
-    131/100 = 1.31, and the Python-certified 13113/10000 = 1.3113* bound
-    (teorth/optimizationproblems PR #463). The statement surface in Challenge.lean
-    uses only canonical Mathlib and reproduces verbatim the L^2 definition of
-    Constant1a.C1a from FormalConjectures
+    earlier Lean 4 bounds 13/10 = 1.30 (PALOMAR-2026-11-27-000088 v1),
+    131/100 = 1.31, and 13115/10000 = 1.3115, and the Python-certified
+    13113/10000 = 1.3113* bound (teorth/optimizationproblems PR #463). The statement
+    surface in Challenge.lean uses only canonical Mathlib and reproduces verbatim
+    the L^2 definition of Constant1a.C1a from FormalConjectures
     (FormalConjectures/OptimizationConstants/1a.lean, commit 9097e2f90e66).
     The proof reduces an arbitrary nonnegative square-integrable function to a
-    normalized density supported on [-1/4, 1/4], pairs its autoconvolution against
-    a 19-tent mixture K1 and its autocorrelation against psi(t) = K1(t) - c * cosh(16 t)
-    on [-1/2, 1/2], applies a physical-space 2-witness Bessel inequality and 2x2
-    Schur-complement reduction, certifies two discrete witness-potential tables
-    (V1Cert, V2Cert) on the P = 1024 grid via second-difference stencil checks
-    (checkD2) and knotwise lower-bound checks (checkV1Ge, checkV2Ge with exp
-    step/squaring brackets), and separately verifies the Schur-complement
-    coefficient, integral, and closing linear/quadratic inequalities inside Lean's
-    kernel via decide +kernel using only standard axioms (propext, Quot.sound,
-    Classical.choice).
+    normalized density nu on [-1/2, 1/2], maps the autoconvolution bound to an
+    argument-principle zero-crossing problem for G_nu(z) = (1/M) F(z)^2 on an
+    elliptic contour T1, and closes all regions via a compositional winding-number
+    and 224-bit SWAR dual-separator branch-and-bound certificate
+    (C1aLowerBound/A1/Cert1365V3/Main.lean: 100 root arcs = 12 Type E + 88 Type H,
+    43,704 witness nodes, 40 empty nodes, 9,831 adaptive windings across 954 tiles,
+    76,545 precomputed off-512 PackedDynPt entries in 968 buckets, and 2,082,972
+    separators across 5,419 files) checked in Lean's kernel via decide +kernel using
+    only standard axioms (propext, Quot.sound, Classical.choice).
   authors:
     - "Pavel Akhtyamov"
   license: "Apache-2.0"
@@ -43,20 +42,22 @@ classification:
     - "05B10"
 
 sources:
-  - title: "Lower bound C1a >= 13115/10000 for the Sidon autocorrelation constant via a 19-tent + cosh(16t) Schur-complement physical-space kernel"
+  - title: "Lower bound C1a >= 1365/1000 for the Sidon autocorrelation constant via complex-analytic contour winding and dual-separator certificates"
     authors:
       - "Pavel Akhtyamov"
     type: "original-proof"
     relationship: "other"
     author_endorsement: "participated"
     note: >-
-      Original proof formalized in Lean 4 establishing C1a >= 13115/10000 = 1.3115
-      via a 19-tent + (-c * cosh(16 t)) physical-space kernel on a P = 1024 grid,
-      2-witness Bessel / Schur-complement bound, witness-potential grid certificates,
-      and separate Schur-coefficient and integral decide +kernel checks, improving on
-      1.2748 (Matolcsi-Vinuesa 2010), 1.2802 (Ivanisvili-Xie 2026), 1.292
-      (Piterbarg-Bajaj-Vincent 2026), 13/10 = 1.30, 131/100 = 1.31, and the
-      Python-certified 13113/10000 = 1.3113* bound (teorth/optimizationproblems PR #463).
+      Original proof formalized in Lean 4 establishing C1a >= 1365/1000 = 1.365
+      via holomorphic G_nu(z) = S(z) - h_nu(z) = (1/M) F(z)^2 winding-number
+      contradictions and 224-bit SWAR dual-separator kernel checks
+      (100 root arcs = 12 Type E + 88 Type H, 43,704 witness nodes, 40 empty nodes,
+      9,831 adaptive windings across 954 tiles, 76,545 off-512 PackedDynPt entries,
+      2,082,972 separators across 5,419 files) via decide +kernel,
+      improving on 1.2748 (Matolcsi-Vinuesa 2010), 1.2802 (Ivanisvili-Xie 2026),
+      1.292 (Piterbarg-Bajaj-Vincent 2026), 13/10 = 1.30, 131/100 = 1.31, 1.3115,
+      and the Python-certified 13113/10000 = 1.3113* bound (teorth/optimizationproblems PR #463).
   - title: "Lower bound C1a >= 13/10 for the Sidon autocorrelation constant via a 5-tent Bochner-admissible kernel and Fejer-Riesz certificate"
     authors:
       - "Pavel Akhtyamov"
@@ -123,10 +124,10 @@ related_formalizations:
 
 status:
   scope: >-
-    Complete unconditional proof of the lower bound Constant1a.c1a_ge_13115_div_10000
-    ((13115 / 10000 : ℝ) ≤ Constant1a.C1a) in C1aLowerBound/Proof.lean and exported
-    by Solution.lean, with zero sorry outside Challenge.lean and only Lean's
-    standard axioms (propext, Quot.sound, Classical.choice).
+    Complete unconditional proof of the lower bound Constant1a.c1a_ge_1365_div_1000
+    ((1365 / 1000 : ℝ) ≤ Constant1a.C1a) in C1aLowerBound/A1/Cert1365V3/Main.lean
+    and exported by Solution.lean, with zero sorry outside Challenge.lean and
+    only Lean's standard axioms (propext, Quot.sound, Classical.choice).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -145,12 +146,15 @@ automation:
         Lean 4 + Mathlib formalization directed by Pavel Akhtyamov using
         Antigravity with Gemini 4 Neon.
       prompting_notes: >-
-        Human-directed iterative proof engineering: designing the 19-tent +
-        (-c * cosh(16 t)) physical-space kernel on P = 1024, formulating the
-        2-witness Bessel / Schur-complement reduction and piecewise-affine /
-        convexity knot-lifting lemmas, and certifying the witness-potential grid
-        tables (V1Cert, V2Cert) plus separate Schur-complement coefficient,
-        integral, and closing inequalities via decide +kernel checks in Lean 4.
+        Human-directed proof engineering: formulating the analytic G_nu(z) =
+        (1/M) F(z)^2 winding-number reduction and adaptive contour certificates,
+        building the verified 224-bit SWAR and hoisted dual-separator kernel
+        (FastLeaf, FastGrid, FastCert, PackedDefs, PackedSWARBase, PackedSWARSound,
+        PackedRecSound, PackedCertSound, PackedV35), and compressing, snapping,
+        and sharding the 1.365 branch-and-bound certificate (Cert1365V3: 100 root arcs,
+        43,704 witness nodes, 40 empty nodes, 9,831 adaptive windings across 954 tiles,
+        76,545 off-512 PackedDynPt entries, 2,082,972 separators across 5,419 files)
+        for decide +kernel verification in Lean 4.
   notes: >-
     Pavel Akhtyamov directed the mathematical strategy, certificate design, and
     Lean 4 formalization with AI assistance from Antigravity (Gemini 4 Neon), and
@@ -175,16 +179,16 @@ review:
 alignment:
   namespace: "Constant1a"
   statements:
-    - source: "Tao's Optimization constant 1a: unconditional lower bound C1a >= 13115/10000 = 1.3115"
-      lean: "Constant1a.c1a_ge_13115_div_10000"
+    - source: "Tao's Optimization constant 1a: unconditional lower bound C1a >= 1365/1000 = 1.365"
+      lean: "Constant1a.c1a_ge_1365_div_1000"
       module: "Solution"
       status: "proved"
-      note: "Proves (13115 / 10000 : ℝ) ≤ Constant1a.C1a from C1aLower.C1a_ge_13115_div_10000 in C1aLowerBound/Proof.lean."
-    - source: "Internal physical-space lower bound theorem C1a >= 13115/10000"
-      lean: "C1aLower.C1a_ge_13115_div_10000"
-      module: "C1aLowerBound.Proof"
+      note: "Proves (1365 / 1000 : ℝ) ≤ Constant1a.C1a from C1aLower.A1.Cert1365V3.C1a_ge_1365_div_1000 in C1aLowerBound/A1/Cert1365V3/Main.lean."
+    - source: "Internal complex-analytic lower bound theorem C1a >= 1365/1000"
+      lean: "C1aLower.A1.Cert1365V3.C1a_ge_1365_div_1000"
+      module: "C1aLowerBound.A1.Cert1365V3.Main"
       status: "proved"
-      note: "Main theorem in C1aLowerBound/Proof.lean proving (13115 / 10000 : ℝ) ≤ Constant1a.C1a."
+      note: "Main theorem in C1aLowerBound/A1/Cert1365V3/Main.lean proving (1365 / 1000 : ℝ) ≤ Constant1a.C1a."
 
 acknowledgements: >-
   Lean 4, Mathlib, FormalConjectures (google-deepmind/formal-conjectures),

@@ -1,10 +1,10 @@
-# Lower Bound $C_{1a} \ge 13115/10000$ for Tao's Autocorrelation Constant 1a
+# Lower Bound $C_{1a} \ge 1365/1000$ for Tao's Autocorrelation Constant 1a
 
 Standalone Mathlib-only Lean 4 formalization of the unconditional lower bound
 
-$$C_{1a} \ge \frac{13115}{10000} = 1.3115$$
+$$C_{1a} \ge \frac{1365}{1000} = 1.365$$
 
-for Terence Tao's [Optimization Constant 1a](https://teorth.github.io/optimizationproblems/constants/1a.html) (the Sidon-set autocorrelation constant), improving on $1.2748$ (Matolcsi–Vinuesa 2010), $1.2802$ (Ivanisvili–Xie 2026), $1.292$ (Piterbarg–Bajaj–Vincent 2026), the author's prior $13/10 = 1.30$ ([PALOMAR-2026-11-27-000088 v1](https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-27-000088&version=1)) and $131/100 = 1.31$ bounds, and the Python-certified $13113/10000 = 1.3113^*$ bound ([`teorth/optimizationproblems` PR #463](https://github.com/teorth/optimizationproblems/pull/463)).
+for Terence Tao's [Optimization Constant 1a](https://teorth.github.io/optimizationproblems/constants/1a.html) (the Sidon-set autocorrelation constant), improving on $1.2748$ (Matolcsi–Vinuesa 2010), $1.2802$ (Ivanisvili–Xie 2026), $1.292$ (Piterbarg–Bajaj–Vincent 2026), the author's prior $13/10 = 1.30$ ([PALOMAR-2026-11-27-000088 v1](https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-27-000088&version=1)), $131/100 = 1.31$, and $13115/10000 = 1.3115$ bounds, and the Python-certified $13113/10000 = 1.3113^*$ bound ([`teorth/optimizationproblems` PR #463](https://github.com/teorth/optimizationproblems/pull/463)).
 
 ## Formal Statement
 
@@ -16,26 +16,27 @@ noncomputable def C1a : ℝ :=
     C * (∫ x in (- 1 / 4)..(1 / 4), f x) ^ 2
       ≤ sSup {∫ x, f (t - x) * f x | t ∈ Icc (- 1 / 2 : ℝ) (1 / 2)}}
 
-theorem c1a_ge_13115_div_10000 : (13115 / 10000 : ℝ) ≤ C1a
+theorem c1a_ge_1365_div_1000 : (1365 / 1000 : ℝ) ≤ C1a
 ```
 
 ## Proof Architecture
 
-The proof in [`C1aLowerBound/Proof.lean`](C1aLowerBound/Proof.lean) proves `C1aLower.C1a_ge_13115_div_10000` using a two-kernel physical-space Schur-complement argument:
+The proof in [`C1aLowerBound/A1/Cert1365V3/Main.lean`](C1aLowerBound/A1/Cert1365V3/Main.lean) proves `C1aLower.A1.Cert1365V3.C1a_ge_1365_div_1000` (improving on the $1.3115$ proof in [`C1aLowerBound/Proof.lean`](C1aLowerBound/Proof.lean)) via a complex-analytic contour-winding and dual-separator argument:
 
-1. **Blocks A–B (Tent/box kernels and integral inequalities):** properties of `box` and `tent` kernels, Cauchy–Schwarz bounds, and the autoconvolution/autocorrelation pairings (`eq1_bound`, `eq2_bound_psi`) against compactly supported normalized $L^2$ densities on $[-1/4, 1/4]$.
-2. **Block C (Physical-space 2-witness Bessel & Schur-complement reduction):** pairs $f * f$ against the 19-tent Bochner-admissible mixture `K1` (`eq1_bound`) and $f \star f$ against the physical-space witness $\psi(t) = K_1(t) - c_{\mathrm{cosh}} \cdot \mathbf{1}_{[-1/2, 1/2]}(t) \cosh(16 t)$ (`eq2_bound_psi`), combines the two witnesses via the physical-space 2-witness Bessel inequality (`two_witness_bessel_single`) and $2 \times 2$ Schur-complement reduction (`schur_2x2`) inside `normalized_bound_13115_div_10000`, and lifts to all nonnegative `MemLp f 2` functions (`C1a_ge_of_normalized_bound`).
-3. **Block D (Witness-potential grid certificates, separate Schur-coefficient checks, and closing `decide +kernel` bounds):** verifies the two discrete witness-potential tables `V1Cert` and `V2Cert` on the $P = 1024$ knot grid ($x_j = j/4096$) via second-difference stencil checks (`checkD2`, `V1Cert_d2_ok`, `V2Cert_d2_ok`) and tail checks (`V1Cert_tail`, `V2Cert_tail`) linking them to `vFunc w1Vec` and `vFunc w2Vec`, certifies their knotwise lower bounds (`checkV1Ge` / `V1Cert_ge_m1` and `checkV2Ge` / `V2Cert_ge_cosh` using multiplicative and squaring `exp` brackets `checkMulHi`, `checkMulLo`, `checkSqHi`, `checkSqLo`), and lifts those bounds to all $x \in [-1/4, 1/4]$ by piecewise affineness (`vFunc_affine_on_grid`, `vFunc_w1_ge_m1`) and convexity of $\cosh$ (`vFunc_w2_ge_cosh`). Separately verifies the $2 \times 2$ Schur-complement coefficient inequalities (`schur_coeffs_ok` from `cert_Delta_pos`, `cert_cQ22_lt`, `cert_denom_pos`, `cert_E_lo_ok`), rational bounds on $\int K_1^2$, $\int \psi$, and $\int \psi^2$ (`cert_K1_sq_eq`, `cert_mu_lo_pos`, `cert_mu_lo_ok`, `cert_mu_hi_ok`, `cert_N_hi_ok`), and the closing linear and quadratic inequalities (`cert_gap_lin`, `cert_gap_sq`), all inside Lean's kernel via `decide +kernel`.
+1. **Analytic reduction (`C1aLowerBound/A1/Reduction.lean`, `Winding.lean`, `Bridge.lean`):** normalizes a nonnegative $L^2$ density $f$ with $\sup conv(f) < M$, turns $\nu = 1 - conv(f)/M$ into a holomorphic square identity $G_\nu(z) = S(z) - h_\nu(z) = \frac{1}{M} F(z)^2$, and applies the argument principle along elliptic contours (`TileCert`): any winding-number invariant requires a zero/crossing, forcing $\arg(h_\nu - S) = \arg S$ or $\arg G_\nu(\text{parent})$.
+2. **Kernelized 224-bit SWAR & interval/grid verification (`Interval.lean`, `CornerBound.lean`, `Checker.lean`, `FastLeaf.lean`, `FastGrid.lean`, `FastCert.lean`, `PackedConsts.lean`, `PackedDefs.lean`, `PackedSWARBase.lean`, `PackedSWARSound.lean`, `PackedRecSound.lean`, `PackedCertSound.lean`, `PackedV35.lean`):** certifies contour geometry (`PackedStaticPt`, `PackedPtGrid`, `PackedPtFull`, precomputed off-512 `PackedDynPt`), adaptive odd winding numbers (`checkWindingPacked`, `checkT1Winding`), interval coverage (`checkIntervalCover`), and dual-separator non-negativity via 224-bit SWAR evaluation and hoisted `PreparedItemV3` checks inside Lean's kernel with `decide +kernel`.
+3. **Sharded `1.365` certificate (`C1aLowerBound/A1/Cert1365V3/`):** covers $[0, 1/2]$ on `T1_1365` by `100` root arcs (`12` Type E + `88` Type H), `43,704` witness nodes + `40` empty nodes across `954` tiles, `9,831` adaptive windings, `76,545` precomputed off-512 `PackedDynPt` entries across `968` buckets, and `2,082,972` leaf separators across `5,419` modular files.
 
 The proof uses zero `sorry` outside `Challenge.lean` and only Lean's standard axioms (`propext`, `Quot.sound`, `Classical.choice`).
 
 ## Repository Layout
 
-- `Challenge.lean` — Mathlib-only statement surface (`Constant1a.C1a`, `Constant1a.c1a_ge_13115_div_10000`).
-- `Solution.lean` — exports the proved theorem `Constant1a.c1a_ge_13115_div_10000`.
+- `Challenge.lean` — Mathlib-only statement surface (`Constant1a.C1a`, `Constant1a.c1a_ge_1365_div_1000`).
+- `Solution.lean` — exports the proved theorem `Constant1a.c1a_ge_1365_div_1000`.
 - `C1aLowerBound/Defs.lean` — shared definition of `Constant1a.C1a` (identical to `Challenge.lean`).
-- `C1aLowerBound/Proof.lean` — full Lean 4 proof (`C1aLower.C1a_ge_13115_div_10000`).
-- `C1aLowerBound.lean` — library root importing `Defs` and `Proof`.
+- `C1aLowerBound/Proof.lean` — prior standalone $C_{1a} \ge 13115/10000$ proof.
+- `C1aLowerBound/A1/` — complex-analytic winding + 224-bit SWAR dual-separator kernel framework and sharded `Cert1365V3` proof (`C1aLower.A1.Cert1365V3.C1a_ge_1365_div_1000`).
+- `C1aLowerBound.lean` — library root importing `Defs`, `Proof`, and `A1.Cert1365V3.Main`.
 - `comparator.json` — Palomar Comparator configuration.
 - `formalization.yaml` — `formalization.yaml` v0.4 metadata.
 - `.github/workflows/palomar-preflight.yml` — pinned Palomar mechanical preflight workflow.
