@@ -17,3 +17,4 @@ module
 
 public import C1aLowerBound.Defs
 public import C1aLowerBound.Proof
+public import C1aLowerBound.A1.Cert1350V3.Main
