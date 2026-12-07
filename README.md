@@ -21,11 +21,11 @@ theorem c1a_ge_135_div_100 : (135 / 100 : ℝ) ≤ C1a
 
 ## Proof Architecture
 
-The proof in [`C1aLowerBound/A1/Cert1350V3/Main.lean`](C1aLowerBound/A1/Cert1350V3/Main.lean) proves `C1aLower.A1.Cert1350V3.C1a_ge_135_div_100` (improving on the $1.3115$ proof in [`C1aLowerBound/Proof.lean`](C1aLowerBound/Proof.lean)) via a complex-analytic contour-winding and dual-separator argument:
+The proof in [`C1aLowerBound/A1/Cert1350V4/Main.lean`](C1aLowerBound/A1/Cert1350V4/Main.lean) proves `C1aLower.A1.Cert1350V4.C1a_ge_135_div_100` (improving on the $1.3115$ proof in [`C1aLowerBound/Proof.lean`](C1aLowerBound/Proof.lean)) via a complex-analytic contour-winding and dual-separator argument:
 
 1. **Analytic reduction (`C1aLowerBound/A1/Reduction.lean`, `Winding.lean`, `Bridge.lean`):** normalizes a nonnegative $L^2$ density $f$ with $\sup conv(f) < M$, turns $\nu = 1 - conv(f)/M$ into a holomorphic square identity $G_\nu(z) = S(z) - h_\nu(z) = \frac{1}{M} F(z)^2$, and applies the argument principle along elliptic contours (`TileCert`): any winding-number invariant requires a zero/crossing, forcing $\arg(h_\nu - S) = \arg S$ or $\arg G_\nu(\text{parent})$.
-2. **Kernelized 224-bit SWAR & interval/grid verification (`Interval.lean`, `CornerBound.lean`, `Checker.lean`, `FastLeaf.lean`, `FastGrid.lean`, `FastCert.lean`, `PackedConsts.lean`, `PackedDefs.lean`, `PackedSWARBase.lean`, `PackedSWARSound.lean`, `PackedRecSound.lean`, `PackedCertSound.lean`):** certifies contour geometry (`PackedStaticPt`, `PackedPtGrid`, `PackedPtFull`, `PackedDynPt`), adaptive odd winding numbers (`checkWindingPacked`, `checkT1Winding`), interval coverage (`checkIntervalCover`), and dual-separator non-negativity via 224-bit SWAR evaluation inside Lean's kernel with `decide +kernel`.
-3. **Sharded `1.35` certificate (`C1aLowerBound/A1/Cert1350V3/`):** covers $[0, 1/2]$ on `T1_1350` by `48` root arcs (`12` Type E + `36` Type H), `4,149` witness nodes + `40` empty nodes across `73` tiles, `1,358` adaptive windings, and `184,644` leaf separators across `1,072` modular files.
+2. **Kernelized 224-bit SWAR & fast pure-`Nat` verification (`Interval.lean`, `CornerBound.lean`, `Checker.lean`, `FastLeaf.lean`, `FastGrid.lean`, `FastCert.lean`, `PackedConsts.lean`, `PackedDefs.lean`, `PackedSWARBase.lean`, `PackedSWARSound.lean`, `PackedRecSound.lean`, `PackedCertSound.lean`, `FastTileCheck.lean`, `PackedV36.lean`, `PackedV36Dyn.lean`):** certifies contour geometry (`PackedStaticPt`, `PackedPtGrid`, `PackedPtFull`, `PackedDynPt`), adaptive odd winding numbers (`checkWindingPacked`, `checkT1Winding`), interval coverage (`checkIntervalCover`), and dual-separator non-negativity via pure-`Nat` fixed-point tables and 224-bit SWAR evaluation inside Lean's kernel with `decide +kernel`.
+3. **Sharded `1.35` certificate (`C1aLowerBound/A1/Cert1350V4/`):** covers $[0, 1/2]$ on `T1_1350` by `48` root arcs (`12` Type E + `36` Type H), `4,149` witness nodes + `40` empty nodes across `73` tiles (`71` precomputed `DynPts` buckets), `1,358` adaptive windings, and `184,710` leaf separators across `888` modular files.
 
 The proof uses zero `sorry` outside `Challenge.lean` and only Lean's standard axioms (`propext`, `Quot.sound`, `Classical.choice`).
 
@@ -35,8 +35,8 @@ The proof uses zero `sorry` outside `Challenge.lean` and only Lean's standard ax
 - `Solution.lean` — exports the proved theorem `Constant1a.c1a_ge_135_div_100`.
 - `C1aLowerBound/Defs.lean` — shared definition of `Constant1a.C1a` (identical to `Challenge.lean`).
 - `C1aLowerBound/Proof.lean` — prior standalone $C_{1a} \ge 13115/10000$ proof.
-- `C1aLowerBound/A1/` — complex-analytic winding + 224-bit SWAR dual-separator kernel framework and sharded `Cert1350V3` proof (`C1aLower.A1.Cert1350V3.C1a_ge_135_div_100`).
-- `C1aLowerBound.lean` — library root importing `Defs`, `Proof`, and `A1.Cert1350V3.Main`.
+- `C1aLowerBound/A1/` — complex-analytic winding + pure-`Nat` 224-bit SWAR dual-separator kernel framework and sharded `Cert1350V4` proof (`C1aLower.A1.Cert1350V4.C1a_ge_135_div_100`).
+- `C1aLowerBound.lean` — library root importing `Defs`, `Proof`, and `A1.Cert1350V4.Main`.
 - `comparator.json` — Palomar Comparator configuration.
 - `formalization.yaml` — `formalization.yaml` v0.4 metadata.
 - `.github/workflows/palomar-preflight.yml` — pinned Palomar mechanical preflight workflow.

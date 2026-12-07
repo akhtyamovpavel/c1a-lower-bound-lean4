@@ -21,7 +21,7 @@ public import C1aLowerBound
 # Proved Solution (`Solution`)
 
 Proves `Constant1a.c1a_ge_135_div_100`, matching the statement in `Challenge.lean`, from
-`C1aLower.A1.Cert1350V3.C1a_ge_135_div_100` in `C1aLowerBound/A1/Cert1350V3/Main.lean` using only Lean's standard
+`C1aLower.A1.Cert1350V4.C1a_ge_135_div_100` in `C1aLowerBound/A1/Cert1350V4/Main.lean` using only Lean's standard
 axioms (`propext`, `Quot.sound`, `Classical.choice`).
 -/
 
@@ -32,6 +32,6 @@ namespace Constant1a
 /-- Unconditional lower bound $C_{1a} \ge 135/100 = 1.35$ for the Sidon autocorrelation
 constant `Constant1a.C1a`. -/
 theorem c1a_ge_135_div_100 : (135 / 100 : ℝ) ≤ C1a :=
-  C1aLower.A1.Cert1350V3.C1a_ge_135_div_100
+  C1aLower.A1.Cert1350V4.C1a_ge_135_div_100
 
 end Constant1a

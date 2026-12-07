@@ -19,10 +19,11 @@ project:
     argument-principle zero-crossing problem for G_nu(z) = (1/M) F(z)^2 on an
     elliptic contour T1, and closes all regions via a compositional winding-number
     and 224-bit SWAR dual-separator branch-and-bound certificate
-    (C1aLowerBound/A1/Cert1350V3/Main.lean: 48 root arcs = 12 Type E + 36 Type H,
-    4,149 witness nodes, 40 empty nodes, 1,358 adaptive windings across 73 tiles,
-    and 184,644 separators across 1,072 files) checked in Lean's kernel via
-    decide +kernel using only standard axioms (propext, Quot.sound, Classical.choice).
+    (C1aLowerBound/A1/Cert1350V4/Main.lean: 48 root arcs = 12 Type E + 36 Type H,
+    4,149 witness nodes, 40 empty nodes, 1,358 adaptive windings across 73 tiles
+    with 71 precomputed DynPts buckets, and 184,710 separators across 888 files)
+    checked in Lean's kernel via decide +kernel using only standard axioms
+    (propext, Quot.sound, Classical.choice).
   authors:
     - "Pavel Akhtyamov"
   license: "Apache-2.0"
@@ -125,7 +126,7 @@ related_formalizations:
 status:
   scope: >-
     Complete unconditional proof of the lower bound Constant1a.c1a_ge_135_div_100
-    ((135 / 100 : ℝ) ≤ Constant1a.C1a) in C1aLowerBound/A1/Cert1350V3/Main.lean
+    ((135 / 100 : ℝ) ≤ Constant1a.C1a) in C1aLowerBound/A1/Cert1350V4/Main.lean
     and exported by Solution.lean, with zero sorry outside Challenge.lean and
     only Lean's standard axioms (propext, Quot.sound, Classical.choice).
   sorry_count: 0
@@ -151,11 +152,12 @@ automation:
         building the verified 224-bit SWAR dual-separator kernel (Reduction,
         Winding, Bridge, Interval, CornerBound, Checker, FastLeaf, FastGrid,
         FastCert, PackedConsts, PackedDefs, PackedSWARBase, PackedSWARSound,
-        PackedRecSound, PackedCertSound), and compressing, snapping, and
-        sharding the 1.35 branch-and-bound certificate (Cert1350V3: 48 root arcs,
-        4,149 witness nodes, 40 empty nodes, 1,358 adaptive windings across
-        73 tiles, and 184,644 separators across 1,072 files) for decide +kernel
-        verification in Lean 4.
+        PackedRecSound, PackedCertSound, FastTileCheck, PackedV36, PackedV36Dyn),
+        and compressing, snapping, and sharding the 1.35 branch-and-bound
+        certificate (Cert1350V4: 48 root arcs, 4,149 witness nodes, 40 empty
+        nodes, 1,358 adaptive windings across 73 tiles with 71 DynPts buckets,
+        and 184,710 separators across 888 files) for fast decide +kernel and
+        nanoda verification in Lean 4.
   notes: >-
     Pavel Akhtyamov directed the mathematical strategy, certificate design, and
     Lean 4 formalization with AI assistance from Antigravity (Gemini 4 Neon), and
@@ -184,12 +186,12 @@ alignment:
       lean: "Constant1a.c1a_ge_135_div_100"
       module: "Solution"
       status: "proved"
-      note: "Proves (135 / 100 : ℝ) ≤ Constant1a.C1a from C1aLower.A1.Cert1350V3.C1a_ge_135_div_100 in C1aLowerBound/A1/Cert1350V3/Main.lean."
+      note: "Proves (135 / 100 : ℝ) ≤ Constant1a.C1a from C1aLower.A1.Cert1350V4.C1a_ge_135_div_100 in C1aLowerBound/A1/Cert1350V4/Main.lean."
     - source: "Internal complex-analytic lower bound theorem C1a >= 135/100"
-      lean: "C1aLower.A1.Cert1350V3.C1a_ge_135_div_100"
-      module: "C1aLowerBound.A1.Cert1350V3.Main"
+      lean: "C1aLower.A1.Cert1350V4.C1a_ge_135_div_100"
+      module: "C1aLowerBound.A1.Cert1350V4.Main"
       status: "proved"
-      note: "Main theorem in C1aLowerBound/A1/Cert1350V3/Main.lean proving (135 / 100 : ℝ) ≤ Constant1a.C1a."
+      note: "Main theorem in C1aLowerBound/A1/Cert1350V4/Main.lean proving (135 / 100 : ℝ) ≤ Constant1a.C1a."
 
 acknowledgements: >-
   Lean 4, Mathlib, FormalConjectures (google-deepmind/formal-conjectures),
