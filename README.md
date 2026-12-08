@@ -1,10 +1,10 @@
-# Lower Bound $C_{1a} \ge 137/100$ for Tao's Autocorrelation Constant 1a
+# Lower Bound $C_{1a} \ge 138/100$ for Tao's Autocorrelation Constant 1a
 
 Standalone Mathlib-only Lean 4 formalization of the unconditional lower bound
 
-$$C_{1a} \ge \frac{137}{100} = 1.37$$
+$$C_{1a} \ge \frac{138}{100} = 1.38$$
 
-for Terence Tao's [Optimization Constant 1a](https://teorth.github.io/optimizationproblems/constants/1a.html) (the Sidon-set autocorrelation constant), improving on $1.2748$ (Matolcsi–Vinuesa 2010), $1.2802$ (Ivanisvili–Xie 2026), $1.292$ (Piterbarg–Bajaj–Vincent 2026), the author's prior Lean 4 bounds $13/10 = 1.30$ ([PALOMAR-2026-11-27-000088 v1](https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-27-000088&version=1)), $131/100 = 1.31$, $13115/10000 = 1.3115$, and $135/100 = 1.35$, as well as the unformalized $1.36028952297^*$ bound (`[Asm2026]`).
+for Terence Tao's [Optimization Constant 1a](https://teorth.github.io/optimizationproblems/constants/1a.html) (the Sidon-set autocorrelation constant), improving on $1.2748$ (Matolcsi–Vinuesa 2010), $1.2802$ (Ivanisvili–Xie 2026), $1.292$ (Piterbarg–Bajaj–Vincent 2026), the author's prior Lean 4 bounds $13/10 = 1.30$ ([PALOMAR-2026-11-27-000088 v1](https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-27-000088&version=1)), $131/100 = 1.31$, $13115/10000 = 1.3115$, $135/100 = 1.35$, and $137/100 = 1.37$, as well as the unformalized $1.36028952297^*$ bound (`[Asm2026]`).
 
 ## Formal Statement
 
@@ -16,27 +16,27 @@ noncomputable def C1a : ℝ :=
     C * (∫ x in (- 1 / 4)..(1 / 4), f x) ^ 2
       ≤ sSup {∫ x, f (t - x) * f x | t ∈ Icc (- 1 / 2 : ℝ) (1 / 2)}}
 
-theorem c1a_ge_137_div_100 : (137 / 100 : ℝ) ≤ C1a
+theorem c1a_ge_138_div_100 : (138 / 100 : ℝ) ≤ C1a
 ```
 
 ## Proof Architecture
 
-The proof in [`C1aLowerBound/A1/Cert1370/Main.lean`](C1aLowerBound/A1/Cert1370/Main.lean) proves `C1aLower.A1.Cert1370.C1a_ge_137_div_100` (improving on the $1.3115$ proof in [`C1aLowerBound/Proof.lean`](C1aLowerBound/Proof.lean) and the prior $1.35$ proof) via a Fourier-moment Fejér–Riesz semidefinite relaxation and dyadic branch-and-bound certificate:
+The proof in [`C1aLowerBound/A1/Cert1380/Main.lean`](C1aLowerBound/A1/Cert1380/Main.lean) proves `C1aLower.A1.Cert1380.C1a_ge_138_div_100` via a two-grid Putinar / Schmüdgen Fourier-moment Fejér–Riesz semidefinite relaxation and 6D binary branch-and-bound certificate:
 
-1. **Analytic reduction & Fourier-moment inequalities (`C1aLowerBound/A1/Reduction.lean`, `SineSDPMath.lean`, `SineSDPBridge.lean`):** normalizes a nonnegative $L^2$ density $h$ on $[-1/4, 1/4]$ with $\int h = 1$ and $\Omega = \sup_{t \in [-1/2, 1/2]} (h * h)(t) \in [1, 2]$, defines cosine/sine Fourier moments $a_k, b_k$ ($1 \le k \le K$, $b_1 \ge 0$ by reflection), and establishes unweighted Parseval $\Omega - 1 \ge 2 \sum_{k=1}^K (a_k^2 + b_k^2)^2$, Hermitian Toeplitz Fejér–Riesz non-negativity for $T_f \succeq 0$, $T_\nu \succeq 0$, and $\Omega I - T_g \succeq 0$, $3 \times 3$ moment blocks, coupled sine/cosine moment matrices $M_b \succeq 0$ and $C_b - M_b \succeq 0$, 3D SOCP bounds, and McCormick/secant box cuts.
-2. **Pure-`Nat` 64-bit SWAR kernel verifier & certified trig tables (`Interval.lean`, `SineSDPCore.lean`, `SineSDPTables.lean`, `SineSDPSWAR.lean`, `SineSDPCheck.lean`):** packs all dual multipliers, low-rank PSD eigenfactors (`S_F = 2^19`, `S_D = 2^39`), 3D SOCP cones, trigonometric cell envelopes (`T0 = (14, 42, 7)`, `T1 = (16, 48, 8)`, `T2 = (20, 64, 10)`), and sparse 64-bit-stream joint $(b_k, a_k)$ box/McCormick cuts into pure `Nat` bit-vectors verified inside Lean's kernel via `decide +kernel`, with complete bit-level soundness proofs (`0 sorry`).
-3. **Sharded `1.37` certificate (`C1aLowerBound/A1/Cert1370/`):** closes the full joint dyadic box space in `2,979` leaves (`2,722` bound leaves + `257` Farkas infeasibility leaves, `891` `T1` + `2,088` `T2`) grouped into `509` subtrees across `51` modular shard files plus `Tables.lean` and `Main.lean` (`53` files, `30.05 MiB` total — `11×` smaller than the prior `1.35` certificate).
+1. **Analytic reduction & two-grid Fourier-moment inequalities (`C1aLowerBound/A1/Reduction.lean`, `SineSDPMath.lean`, `TwoGridMath.lean`, `TwoGridCov.lean`):** normalizes a nonnegative $L^2$ density $h$ on $[-1/4, 1/4]$ with $\int h = 1$ and $\Omega = \sup_{t \in [-1/2, 1/2]} (h * h)(t) \in [1, 2]$, defines cosine/sine Fourier moments $a_k, b_k$ ($1 \le k \le 28$, $b_1 \ge 0$ by reflection), and establishes unweighted Parseval, base and $(1, b_r, b_r^2)$-weighted Schmüdgen / quadratic-multiplier Hermitian Toeplitz Fejér–Riesz PSD certificates ($T_f \succeq 0$, $T_\nu \succeq 0$, $\Omega I - T_g \succeq 0$), $3 \times 3$ and $6 \times 6$ moment blocks, coupled sine/cosine moment matrices $M_{ab} \succeq 0$, $C_{ab} - M_{ab} \succeq 0$, quadratic moment matrix $M_{uzw} \succeq 0$, 3D SOCP cones, and exact integer 6D box cuts over $400\,b_r \in [-400, 400]$.
+2. **Pure-`Int`/`Nat` sparse-trie + Kronecker-SWAR + column-transposed kernel verifier (`TwoGridCore`, `TwoGridCert`, `TwoGridCheck`, `TwoGridRun`, `TwoGridPack`, `TwoGridFast`, `TwoGridSound*`, `TwoGridSwarSound*`, `TwoGridColsSound*`, `TwoGridBridge`, `TwoGridFastBridge`):** packs all integer rank-1 certificate vectors into 32×44-bit `Nat` chunks (`TwoGridPack`), accumulates into a 12-bit sparse `Trie` with balanced pairwise merging, Kronecker-substitution `B96 = 2^96` SWAR `Nat.mul` autocorrelations/cross-correlations, and column-transposed Gram emitters verified inside Lean's kernel via `decide +kernel` with zero Mathlib imports in certificate shards and complete soundness proofs (`0 sorry`).
+3. **Sharded `1.38` certificate (`C1aLowerBound/A1/Cert1380/`):** closes the full 6D root box $[0, 400] \times [-400, 400]^5$ in just **`154` leaves** (`2,245,457` certificate integers packed into `76,353` `Nat` chunks across `120` zero-Mathlib shards + `Main.lean`, `26.1 MiB` source).
 
 The proof uses zero `sorry` outside `Challenge.lean` and only Lean's standard axioms (`propext`, `Quot.sound`, `Classical.choice`).
 
 ## Repository Layout
 
-- `Challenge.lean` — Mathlib-only statement surface (`Constant1a.C1a`, `Constant1a.c1a_ge_137_div_100`).
-- `Solution.lean` — exports the proved theorem `Constant1a.c1a_ge_137_div_100`.
+- `Challenge.lean` — Mathlib-only statement surface (`Constant1a.C1a`, `Constant1a.c1a_ge_138_div_100`).
+- `Solution.lean` — exports the proved theorem `Constant1a.c1a_ge_138_div_100`.
 - `C1aLowerBound/Defs.lean` — shared definition of `Constant1a.C1a` (identical to `Challenge.lean`).
 - `C1aLowerBound/Proof.lean` — prior standalone $C_{1a} \ge 13115/10000$ proof and `C1a_ge_of_normalized_bound`.
-- `C1aLowerBound/A1/` — Fourier-moment Fejér–Riesz SDP soundness framework (`Reduction`, `Interval`, `SineSDPCore`, `SineSDPMath`, `SineSDPTables`, `SineSDPSWAR`, `SineSDPCheck`, `SineSDPBridge`) and sharded `Cert1370` proof (`C1aLower.A1.Cert1370.C1a_ge_137_div_100`).
-- `C1aLowerBound.lean` — library root importing `Defs`, `Proof`, and `A1.Cert1370.Main`.
+- `C1aLowerBound/A1/` — Two-grid Putinar/Schmüdgen Fourier-moment Fejér–Riesz SDP soundness stack (`TwoGrid*`, 29 modules) and sharded `Cert1380` proof (`C1aLower.A1.Cert1380.C1a_ge_138_div_100`, 120 shards + `Main.lean`).
+- `C1aLowerBound.lean` — library root importing `Defs`, `Proof`, and `A1.Cert1380.Main`.
 - `comparator.json` — Palomar Comparator configuration.
 - `formalization.yaml` — `formalization.yaml` v0.4 metadata.
 - `.github/workflows/palomar-preflight.yml` — pinned Palomar mechanical preflight workflow.
