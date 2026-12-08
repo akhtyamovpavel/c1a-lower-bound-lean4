@@ -2,28 +2,29 @@
 version: "v0.4"
 
 project:
-  name: "Unconditional lower bound C1a >= 135/100 for Tao's Sidon autocorrelation constant"
+  name: "Unconditional lower bound C1a >= 137/100 for Tao's Sidon autocorrelation constant"
   description: >-
-    Unconditional Lean 4 formalization proving the lower bound C1a >= 135/100 = 1.35
+    Unconditional Lean 4 formalization proving the lower bound C1a >= 137/100 = 1.37
     for Terence Tao's Optimization Constant 1a (the Sidon-set autocorrelation
     constant C1a), improving on 1.2748 (Matolcsi-Vinuesa 2010), 1.2802
     (Ivanisvili-Xie 2026), 1.292 (Piterbarg-Bajaj-Vincent 2026), the author's
     earlier Lean 4 bounds 13/10 = 1.30 (PALOMAR-2026-11-27-000088 v1),
-    131/100 = 1.31, and 13115/10000 = 1.3115, and the Python-certified
-    13113/10000 = 1.3113* bound (teorth/optimizationproblems PR #463). The statement
-    surface in Challenge.lean uses only canonical Mathlib and reproduces verbatim
-    the L^2 definition of Constant1a.C1a from FormalConjectures
+    131/100 = 1.31, 13115/10000 = 1.3115, and 135/100 = 1.35, as well as the
+    unformalized 1.36028952297* bound ([Asm2026]). The statement surface in
+    Challenge.lean uses only canonical Mathlib and reproduces verbatim the L^2
+    definition of Constant1a.C1a from FormalConjectures
     (FormalConjectures/OptimizationConstants/1a.lean, commit 9097e2f90e66).
     The proof reduces an arbitrary nonnegative square-integrable function to a
-    normalized density nu on [-1/2, 1/2], maps the autoconvolution bound to an
-    argument-principle zero-crossing problem for G_nu(z) = (1/M) F(z)^2 on an
-    elliptic contour T1, and closes all regions via a compositional winding-number
-    and 224-bit SWAR dual-separator branch-and-bound certificate
-    (C1aLowerBound/A1/Cert1350V4/Main.lean: 48 root arcs = 12 Type E + 36 Type H,
-    4,149 witness nodes, 40 empty nodes, 1,358 adaptive windings across 73 tiles
-    with 71 precomputed DynPts buckets, and 184,710 separators across 888 files)
-    checked in Lean's kernel via decide +kernel using only standard axioms
-    (propext, Quot.sound, Classical.choice).
+    normalized density h on [-1/4, 1/4] with Omega = sup (h * h) in [1, 2],
+    relaxes Fourier cosine/sine moments via unweighted Parseval, Hermitian
+    Toeplitz Fejer-Riesz PSD certificates (T_f, T_nu, Omega*I - T_g), coupled
+    moment matrices (M_b, C_b - M_b), 3D SOCP cones, certified trigonometric
+    cell envelopes, and joint dyadic box/McCormick cuts, and closes the full
+    branch-and-bound tree (C1aLowerBound/A1/Cert1370/Main.lean: 2,979 leaves =
+    2,722 bound + 257 Farkas across 509 subtrees in 51 shards + Tables + Main,
+    30.05 MiB) via a pure-Nat 64-bit SWAR verifier checked in Lean's kernel with
+    decide +kernel and independently audited with nanoda_bin using only standard
+    axioms (propext, Quot.sound, Classical.choice).
   authors:
     - "Pavel Akhtyamov"
   license: "Apache-2.0"
@@ -42,22 +43,22 @@ classification:
     - "05B10"
 
 sources:
-  - title: "Lower bound C1a >= 135/100 for the Sidon autocorrelation constant via complex-analytic contour winding and dual-separator certificates"
+  - title: "Lower bound C1a >= 137/100 for the Sidon autocorrelation constant via Fourier-moment Fejer-Riesz SDP and dyadic branch-and-bound certificates"
     authors:
       - "Pavel Akhtyamov"
     type: "original-proof"
     relationship: "other"
     author_endorsement: "participated"
     note: >-
-      Original proof formalized in Lean 4 establishing C1a >= 135/100 = 1.35
-      via holomorphic G_nu(z) = S(z) - h_nu(z) = (1/M) F(z)^2 winding-number
-      contradictions and 224-bit SWAR dual-separator kernel checks
-      (48 root arcs = 12 Type E + 36 Type H, 4,149 witness nodes, 40 empty nodes,
-      1,358 adaptive windings across 73 tiles, 184,644 separators across 1,072
-      files) via decide +kernel, improving on 1.2748 (Matolcsi-Vinuesa 2010),
-      1.2802 (Ivanisvili-Xie 2026), 1.292 (Piterbarg-Bajaj-Vincent 2026),
-      13/10 = 1.30, 131/100 = 1.31, 1.3115, and the Python-certified
-      13113/10000 = 1.3113* bound (teorth/optimizationproblems PR #463).
+      Original proof formalized in Lean 4 establishing C1a >= 137/100 = 1.37
+      via unweighted Parseval, Hermitian Toeplitz Fejer-Riesz PSD certificates
+      (T_f, T_nu, Omega*I - T_g), coupled sine/cosine moment matrices, certified
+      trigonometric cell envelopes, and pure-Nat 64-bit SWAR branch-and-bound
+      kernel verification (2,979 leaves = 2,722 bound + 257 Farkas across 509
+      subtrees in 51 shards, 30.05 MiB) via decide +kernel, improving on 1.2748
+      (Matolcsi-Vinuesa 2010), 1.2802 (Ivanisvili-Xie 2026), 1.292
+      (Piterbarg-Bajaj-Vincent 2026), 1.30, 1.31, 1.3115, 1.35, and the
+      unformalized 1.36028952297* bound ([Asm2026]).
   - title: "Lower bound C1a >= 13/10 for the Sidon autocorrelation constant via a 5-tent Bochner-admissible kernel and Fejer-Riesz certificate"
     authors:
       - "Pavel Akhtyamov"
@@ -114,8 +115,8 @@ related_formalizations:
     note: >-
       Prior merged Lean 4 proof of C1a >= 13/10 by Pavel Akhtyamov (PR #7260,
       commit 8213c746fbf208233da35ae66e643dc06034c173), later improved to
-      131/100 and 13115/10000, and now superseded by the C1a >= 135/100 proof
-      in this repository.
+      131/100, 13115/10000, and 135/100, and now superseded by the
+      C1a >= 137/100 proof in this repository.
   - id: "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66/FormalConjectures/OptimizationConstants/1a.lean"
     relationship: "adapts"
     note: >-
@@ -125,8 +126,8 @@ related_formalizations:
 
 status:
   scope: >-
-    Complete unconditional proof of the lower bound Constant1a.c1a_ge_135_div_100
-    ((135 / 100 : ℝ) ≤ Constant1a.C1a) in C1aLowerBound/A1/Cert1350V4/Main.lean
+    Complete unconditional proof of the lower bound Constant1a.c1a_ge_137_div_100
+    ((137 / 100 : ℝ) ≤ Constant1a.C1a) in C1aLowerBound/A1/Cert1370/Main.lean
     and exported by Solution.lean, with zero sorry outside Challenge.lean and
     only Lean's standard axioms (propext, Quot.sound, Classical.choice).
   sorry_count: 0
@@ -147,17 +148,15 @@ automation:
         Lean 4 + Mathlib formalization directed by Pavel Akhtyamov using
         Antigravity with Gemini 4 Neon.
       prompting_notes: >-
-        Human-directed proof engineering: formulating the analytic G_nu(z) =
-        (1/M) F(z)^2 winding-number reduction and adaptive contour certificates,
-        building the verified 224-bit SWAR dual-separator kernel (Reduction,
-        Winding, Bridge, Interval, CornerBound, Checker, FastLeaf, FastGrid,
-        FastCert, PackedConsts, PackedDefs, PackedSWARBase, PackedSWARSound,
-        PackedRecSound, PackedCertSound, FastTileCheck, PackedV36, PackedV36Dyn),
-        and compressing, snapping, and sharding the 1.35 branch-and-bound
-        certificate (Cert1350V4: 48 root arcs, 4,149 witness nodes, 40 empty
-        nodes, 1,358 adaptive windings across 73 tiles with 71 DynPts buckets,
-        and 184,710 separators across 888 files) for fast decide +kernel and
-        nanoda verification in Lean 4.
+        Human-directed proof engineering: formulating the Fourier-moment
+        Fejer-Riesz SDP relaxation (Parseval, T_f, T_nu, Omega*I - T_g, M_b,
+        C_b - M_b, 3D SOCP, trigonometric cell envelopes, and joint dyadic
+        box/McCormick cuts), building the verified pure-Nat 64-bit SWAR kernel
+        verifier (SineSDPCore, SineSDPMath, SineSDPTables, SineSDPSWAR,
+        SineSDPCheck, SineSDPBridge), and generating, polishing, and sharding
+        the 1.37 branch-and-bound certificate (Cert1370: 2,979 leaves across
+        509 subtrees in 51 shards, 30.05 MiB) for fast decide +kernel and
+        nanoda_bin verification in Lean 4.
   notes: >-
     Pavel Akhtyamov directed the mathematical strategy, certificate design, and
     Lean 4 formalization with AI assistance from Antigravity (Gemini 4 Neon), and
@@ -174,24 +173,24 @@ review:
   status: "self-assessed"
   reviewers: []
   notes: >-
-    Verified locally with lake build on Lean v4.35.0-rc2 (and previously on
-    v4.33.1 against FormalConjectures), with zero sorry outside Challenge.lean
-    and only standard axioms, audited by Pavel Akhtyamov when updating the
-    Palomar submission. No independent human referee report has been completed.
+    Verified locally with lake build, leanexport, and nanoda_bin 0.4.17 on Lean
+    v4.35.0-rc2, with zero sorry outside Challenge.lean and only standard axioms,
+    audited by Pavel Akhtyamov when updating the Palomar submission. No
+    independent human referee report has been completed.
 
 alignment:
   namespace: "Constant1a"
   statements:
-    - source: "Tao's Optimization constant 1a: unconditional lower bound C1a >= 135/100 = 1.35"
-      lean: "Constant1a.c1a_ge_135_div_100"
+    - source: "Tao's Optimization constant 1a: unconditional lower bound C1a >= 137/100 = 1.37"
+      lean: "Constant1a.c1a_ge_137_div_100"
       module: "Solution"
       status: "proved"
-      note: "Proves (135 / 100 : ℝ) ≤ Constant1a.C1a from C1aLower.A1.Cert1350V4.C1a_ge_135_div_100 in C1aLowerBound/A1/Cert1350V4/Main.lean."
-    - source: "Internal complex-analytic lower bound theorem C1a >= 135/100"
-      lean: "C1aLower.A1.Cert1350V4.C1a_ge_135_div_100"
-      module: "C1aLowerBound.A1.Cert1350V4.Main"
+      note: "Proves (137 / 100 : ℝ) ≤ Constant1a.C1a from C1aLower.A1.Cert1370.C1a_ge_137_div_100 in C1aLowerBound/A1/Cert1370/Main.lean."
+    - source: "Internal Fourier-moment Fejer-Riesz SDP lower bound theorem C1a >= 137/100"
+      lean: "C1aLower.A1.Cert1370.C1a_ge_137_div_100"
+      module: "C1aLowerBound.A1.Cert1370.Main"
       status: "proved"
-      note: "Main theorem in C1aLowerBound/A1/Cert1350V4/Main.lean proving (135 / 100 : ℝ) ≤ Constant1a.C1a."
+      note: "Main theorem in C1aLowerBound/A1/Cert1370/Main.lean proving (137 / 100 : ℝ) ≤ Constant1a.C1a."
 
 acknowledgements: >-
   Lean 4, Mathlib, FormalConjectures (google-deepmind/formal-conjectures),
