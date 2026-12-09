@@ -397,4 +397,15 @@ def checkCertFast (box : Box6) (c : TwoGridCert) : Bool :=
   | none => false
   | some (t, c0) => decide (c0 + t.absSum < 0)
 
+def checkPartEq (box : Box6) (c : TwoGridCert) (negExp : Acc) : Bool :=
+  match runCertFast box c with
+  | none => false
+  | some st =>
+      let diff := mergeAcc st negExp
+      diff.2 == 0 && diff.1.absSum == 0
+
+def checkNegSum (negExps : List Acc) : Bool :=
+  let tot := mergeAccs negExps
+  decide (tot.1.absSum < tot.2)
+
 end C1aLower.A1.TwoGrid

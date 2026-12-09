@@ -6,6 +6,7 @@ module
 
 public import C1aLowerBound.A1.TwoGridFast
 public import C1aLowerBound.A1.TwoGridSoundToep
+public import C1aLowerBound.A1.TwoGridColsSound4
 
 /-!
 # Soundness of Kronecker-Substitution SWAR Autocorrelation & Crosscorrelation (`TwoGridSwarSound`)

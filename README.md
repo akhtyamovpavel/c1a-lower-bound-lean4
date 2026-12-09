@@ -25,7 +25,7 @@ The proof in [`C1aLowerBound/A1/Cert1380/Main.lean`](C1aLowerBound/A1/Cert1380/M
 
 1. **Analytic reduction & two-grid Fourier-moment inequalities (`C1aLowerBound/A1/Reduction.lean`, `SineSDPMath.lean`, `TwoGridMath.lean`, `TwoGridCov.lean`):** normalizes a nonnegative $L^2$ density $h$ on $[-1/4, 1/4]$ with $\int h = 1$ and $\Omega = \sup_{t \in [-1/2, 1/2]} (h * h)(t) \in [1, 2]$, defines cosine/sine Fourier moments $a_k, b_k$ ($1 \le k \le 28$, $b_1 \ge 0$ by reflection), and establishes unweighted Parseval, base and $(1, b_r, b_r^2)$-weighted Schmüdgen / quadratic-multiplier Hermitian Toeplitz Fejér–Riesz PSD certificates ($T_f \succeq 0$, $T_\nu \succeq 0$, $\Omega I - T_g \succeq 0$), $3 \times 3$ and $6 \times 6$ moment blocks, coupled sine/cosine moment matrices $M_{ab} \succeq 0$, $C_{ab} - M_{ab} \succeq 0$, quadratic moment matrix $M_{uzw} \succeq 0$, 3D SOCP cones, and exact integer 6D box cuts over $400\,b_r \in [-400, 400]$.
 2. **Pure-`Int`/`Nat` sparse-trie + Kronecker-SWAR + column-transposed kernel verifier (`TwoGridCore`, `TwoGridCert`, `TwoGridCheck`, `TwoGridRun`, `TwoGridPack`, `TwoGridFast`, `TwoGridSound*`, `TwoGridSwarSound*`, `TwoGridColsSound*`, `TwoGridBridge`, `TwoGridFastBridge`):** packs all integer rank-1 certificate vectors into 32×44-bit `Nat` chunks (`TwoGridPack`), accumulates into a 12-bit sparse `Trie` with balanced pairwise merging, Kronecker-substitution `B96 = 2^96` SWAR `Nat.mul` autocorrelations/cross-correlations, and column-transposed Gram emitters verified inside Lean's kernel via `decide +kernel` with zero Mathlib imports in certificate shards and complete soundness proofs (`0 sorry`).
-3. **Sharded `1.38` certificate (`C1aLowerBound/A1/Cert1380/`):** closes the full 6D root box $[0, 400] \times [-400, 400]^5$ in just **`154` leaves** (`2,245,457` certificate integers packed into `76,353` `Nat` chunks across `120` zero-Mathlib shards + `Main.lean`, `26.1 MiB` source).
+3. **Sharded `1.38` certificate (`C1aLowerBound/A1/Cert1380/`):** closes the full 6D root box $[0, 400] \times [-400, 400]^5$ in just **`154` leaves** (`2,245,457` certificate integers split into low-RSS sub-certificates across `135` zero-Mathlib shards + `Main.lean`, `35.3 MiB` source).
 
 The proof uses zero `sorry` outside `Challenge.lean` and only Lean's standard axioms (`propext`, `Quot.sound`, `Classical.choice`).
 
@@ -35,7 +35,7 @@ The proof uses zero `sorry` outside `Challenge.lean` and only Lean's standard ax
 - `Solution.lean` — exports the proved theorem `Constant1a.c1a_ge_138_div_100`.
 - `C1aLowerBound/Defs.lean` — shared definition of `Constant1a.C1a` (identical to `Challenge.lean`).
 - `C1aLowerBound/Proof.lean` — prior standalone $C_{1a} \ge 13115/10000$ proof and `C1a_ge_of_normalized_bound`.
-- `C1aLowerBound/A1/` — Two-grid Putinar/Schmüdgen Fourier-moment Fejér–Riesz SDP soundness stack (`TwoGrid*`, 29 modules) and sharded `Cert1380` proof (`C1aLower.A1.Cert1380.C1a_ge_138_div_100`, 120 shards + `Main.lean`).
+- `C1aLowerBound/A1/` — Self-contained normalized-density reduction (`NormBound`), two-grid Putinar/Schmüdgen Fourier-moment Fejér–Riesz SDP soundness stack (`TwoGrid*`, 29 modules), and sharded `Cert1380` proof (`C1aLower.A1.Cert1380.C1a_ge_138_div_100`, 135 shards + `Main.lean`).
 - `C1aLowerBound.lean` — library root importing `Defs`, `Proof`, and `A1.Cert1380.Main`.
 - `comparator.json` — Palomar Comparator configuration.
 - `formalization.yaml` — `formalization.yaml` v0.4 metadata.

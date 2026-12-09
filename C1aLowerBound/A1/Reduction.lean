@@ -16,6 +16,7 @@ limitations under the License.
 module
 
 public import C1aLowerBound.Defs
+public import C1aLowerBound.A1.NormBound
 
 /-!
 # Continuous Reduction to Bounded-Measure Analytic Family (`C1aLowerBound.A1.Reduction`)

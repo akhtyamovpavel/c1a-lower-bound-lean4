@@ -21,6 +21,8 @@ namespace C1aLower.A1.TwoGrid
 def B44 : Nat := 0x100000000000
 def H44 : Nat := 0x80000000000
 def H88 : Nat := 0x8000000000000000000000
+def B88 : Nat := 0x10000000000000000000000
+def H132 : Nat := 0x800000000000000000000000000000000
 def CHUNK_WORDS : Nat := 32
 
 structure Cur where
@@ -45,6 +47,29 @@ def readN88 (c : Cur) : Nat × Cur :=
 def readI88 (c : Cur) : Int × Cur :=
   let (raw, c) := readN88 c
   ((raw : Int) - (H88 : Int), c)
+
+def readN132 (c : Cur) : Nat × Cur :=
+  let (w0, c) := readW c
+  let (w1, c) := readW c
+  let (w2, c) := readW c
+  (w0 + w1 * B44 + w2 * B88, c)
+
+def readI132 (c : Cur) : Int × Cur :=
+  let (raw, c) := readN132 c
+  ((raw : Int) - (H132 : Int), c)
+
+def unpackAccLoop : Nat → Cur → Acc → Acc
+  | 0, _, st => st
+  | n + 1, c, st =>
+      let (id, c) := readW c
+      let (v, c) := readI132 c
+      unpackAccLoop n c (addVar st id v)
+
+def unpackAcc (chunks : List Nat) : Acc :=
+  let c : Cur := ⟨0, 0, chunks⟩
+  let (c0, c) := readI132 c
+  let (n, c) := readW c
+  unpackAccLoop n c (Trie.empty, c0)
 
 def readList {α : Type} (f : Cur → α × Cur) : Nat → Cur → List α → List α × Cur
   | 0, c, acc => (acc.reverse, c)

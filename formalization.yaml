@@ -22,8 +22,8 @@ project:
     matrices (M_ab, C_ab - M_ab, M_uzw), 3D SOCP cones, and 6D binary box cuts
     over 400*b_r in [-400, 400], and closes the full 6D root box in 154 leaves
     (C1aLowerBound/A1/Cert1380/Main.lean: 154 leaves, 2,245,457 integers packed
-    into 76,353 32x44-bit Nat chunks across 120 zero-Mathlib shards + Main.lean,
-    26.1 MiB) via a sparse-trie + B96 Kronecker-SWAR + column-transposed verifier
+    into 32x44-bit Nat chunks across 135 zero-Mathlib shards + Main.lean,
+    35.3 MiB) via a sparse-trie + B96 Kronecker-SWAR + column-transposed verifier
     checked in Lean's kernel with decide +kernel and independently audited with
     nanoda_bin using only standard axioms (propext, Quot.sound, Classical.choice).
   authors:
@@ -57,7 +57,7 @@ sources:
       sine/cosine and quadratic moment matrices (M_ab, C_ab - M_ab, M_uzw),
       3D SOCP cones, and 6D binary branch-and-bound kernel verification
       (154 leaves, 2,245,457 integers packed into 76,353 Nat chunks across
-      120 zero-Mathlib shards, 26.1 MiB) via decide +kernel, improving on 1.2748
+      135 zero-Mathlib shards, 35.3 MiB) via decide +kernel, improving on 1.2748
       (Matolcsi-Vinuesa 2010), 1.2802 (Ivanisvili-Xie 2026), 1.292
       (Piterbarg-Bajaj-Vincent 2026), 1.30, 1.31, 1.3115, 1.35, 1.37, and the
       unformalized 1.36028952297* bound ([Asm2026]).
@@ -157,7 +157,7 @@ automation:
         B96 Kronecker-SWAR + column-transposed kernel verifier (TwoGrid*, 29
         modules), and generating and sharding the 1.38 branch-and-bound
         certificate (Cert1380: 154 leaves, 2,245,457 integers packed into
-        76,353 Nat chunks across 120 zero-Mathlib shards, 26.1 MiB) for
+        Nat chunks across 135 zero-Mathlib shards, 35.3 MiB) for
         decide +kernel and nanoda_bin verification in Lean 4.
   notes: >-
     Pavel Akhtyamov directed the mathematical strategy, certificate design, and

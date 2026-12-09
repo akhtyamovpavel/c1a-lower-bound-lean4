@@ -4,7 +4,7 @@ Licensed under the Apache License, Version 2.0.
 -/
 module
 
-public import C1aLowerBound.Proof
+public import C1aLowerBound.A1.NormBound
 public import C1aLowerBound.A1.TwoGridSoundCab
 
 /-!

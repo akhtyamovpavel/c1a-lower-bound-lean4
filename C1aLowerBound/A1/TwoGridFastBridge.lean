@@ -86,20 +86,15 @@ private lemma emitToepQ_nil (blk r : Nat) (p0 p1 p2 : Int) :
     emitToepQ blk (Trie.empty, 0) [] r p0 p1 p2 = (Trie.empty, 0) := by
   unfold emitToepQ; split_ifs <;> rfl
 
-theorem checkCertFast_sound (D : NormDensity) (hΩ : D.Ω ≤ 138 / 100) (box : Box6) (hbox : box.holds D)
-    (c : TwoGridCert) (hchk : checkCertFast box c = true) : False := by
-  unfold checkCertFast at hchk
+theorem runCertFast_sound (D : NormDensity) (hΩ : D.Ω ≤ 138 / 100) (box : Box6) (hbox : box.holds D)
+    (c : TwoGridCert) (st_end : Acc) (hres : runCertFast box c = some st_end) :
+    st_end.WF ∧ 0 ≤ evalAcc (varVal D) st_end := by
   have hbind : ∀ {α : Type} {o : Option α} {f : α → Option Acc} {res : Acc},
       (o >>= f) = some res → ∃ a, o = some a ∧ f a = some res := by
     intro α o f res h; cases o with | none => simp at h | some a => exact ⟨a, rfl, h⟩
-  cases hres : runCertFast box c with
-  | none => rw [hres] at hchk; simp at hchk
-  | some st_end =>
-      rw [hres] at hchk
-      unfold runCertFast at hres
-      have hneg : st_end.2 + st_end.1.absSum < 0 := by simpa using hchk
-      have h0 : evalAcc (varVal D) (Trie.empty, (0 : Int)) = 0 := by simp [evalAcc, evalTrie]
-      obtain ⟨a1, ha1, hrest⟩ := hbind hres
+  unfold runCertFast at hres
+  have h0 : evalAcc (varVal D) (Trie.empty, (0 : Int)) = 0 := by simp [evalAcc, evalTrie]
+  ·   obtain ⟨a1, ha1, hrest⟩ := hbind hres
       obtain ⟨a2, ha2, hrest⟩ := hbind hrest
       obtain ⟨a3, ha3, hrest⟩ := hbind hrest
       obtain ⟨a4, ha4, hrest⟩ := hbind hrest
@@ -135,7 +130,8 @@ theorem checkCertFast_sound (D : NormDensity) (hΩ : D.Ω ≤ 138 / 100) (box : 
             evalAcc_addVar _ (addVar_wf hw _ _) hbm1, evalAcc_addVar _ hw hbv,
             hvv, hvm1, hvm2, hvm3]
         unfold yVal
-        rw [if_pos hk.2, if_neg (by omega), if_pos (by omega), show 10 + k - 10 = k by omega]
+        simp only [hk.2, ↓reduceIte, show ¬ (10 + k ≤ 10) by omega,
+          show 10 + k ≤ 20 by omega, show 10 + k - 10 = k by omega]
         push_cast; linarith) c.zeroParseval a1 ha1
       -- Step 2: scalars
       obtain ⟨w2, l2⟩ := foldMerge_sound D _ (stepScalar_sound D hΩ box hbox) c.scalars a2 ha2
@@ -304,19 +300,108 @@ theorem checkCertFast_sound (D : NormDensity) (hΩ : D.Ω ≤ 138 / 100) (box : 
             ⟨emitPm2Bk6_wf hw' _ _ _ _ _ _ _ _, emitPm2Bk6_nonneg D hw' hr1 (by omega) hk1 hk10 a0 a1 b0 b1 g0 g1⟩)
           vecs (Trie.empty, 0) (Trie.wf_empty 12)
         rw [h0] at hf; exact hf) c.pm2Bk6 a13 ha13
-      -- Final merge contradiction
+      -- Final merge
       subst hfinal
       have hwfAll : ∀ x ∈ [a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13], x.WF := by
         intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
         rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> assumption
-      have hnn : 0 ≤ evalAcc (varVal D) (mergeAccs [a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13]) := by
-        rw [evalAcc_mergeAccs (varVal D) _ hwfAll]
-        simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
-        linarith
-      have hup := evalAcc_le_absSum D (mergeAccs [a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13])
-      have hnegr : (((mergeAccs [a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13]).2 +
-          (mergeAccs [a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13]).1.absSum : Int) : ℝ) < 0 := by
-        exact_mod_cast hneg
+      refine ⟨mergeAccs_wf _ hwfAll, ?_⟩
+      rw [evalAcc_mergeAccs (varVal D) _ hwfAll]
+      simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
       linarith
+
+theorem checkCertFast_sound (D : NormDensity) (hΩ : D.Ω ≤ 138 / 100) (box : Box6) (hbox : box.holds D)
+    (c : TwoGridCert) (hchk : checkCertFast box c = true) : False := by
+  unfold checkCertFast at hchk
+  cases hres : runCertFast box c with
+  | none => rw [hres] at hchk; simp at hchk
+  | some st_end =>
+      rw [hres] at hchk
+      have hneg : st_end.2 + st_end.1.absSum < 0 := by simpa using hchk
+      have ⟨_, hnn⟩ := runCertFast_sound D hΩ box hbox c st_end hres
+      have hup := evalAcc_le_absSum D st_end
+      have hnegr : ((st_end.2 + st_end.1.absSum : Int) : ℝ) < 0 := by exact_mod_cast hneg
+      linarith
+
+private lemma evalTrie_neg (f : Nat → ℝ) :
+    ∀ (d base stride : Nat) (t : Trie),
+      evalTrie (fun j => -f j) d base stride t = -evalTrie f d base stride t
+  | _, _, _, .empty => by simp [evalTrie]
+  | _, _, _, .leaf v => by simp [evalTrie]
+  | 0, _, _, .node _ _ => by simp [evalTrie]
+  | d + 1, base, stride, .node l r => by
+      simp only [evalTrie, evalTrie_neg f d base (2 * stride) l,
+        evalTrie_neg f d (base + stride) (2 * stride) r]; ring
+
+lemma evalAcc_ge_sub_absSum (D : NormDensity) (st : Acc) :
+    ((st.2 - st.1.absSum : Int) : ℝ) ≤ evalAcc (varVal D) st := by
+  have hneg := evalTrie_le_absSum (fun j => -varVal D j)
+    (fun j => by rw [abs_neg]; exact abs_varVal_le_one D j) 12 0 1 st.1
+  rw [evalTrie_neg] at hneg
+  unfold evalAcc; push_cast; linarith
+
+private lemma unpackAccLoop_wf : ∀ (n : Nat) (c : Cur) (st : Acc),
+    st.WF → (unpackAccLoop n c st).WF
+  | 0, _, _, hw => hw
+  | n + 1, c, st, hw => by
+      unfold unpackAccLoop
+      exact unpackAccLoop_wf n _ _ (addVar_wf hw _ _)
+
+lemma unpackAcc_wf (chunks : List Nat) : (unpackAcc chunks).WF :=
+  unpackAccLoop_wf _ _ _ (Trie.wf_empty 12)
+
+theorem checkPartEq_sound (D : NormDensity) (hΩ : D.Ω ≤ 138 / 100) (box : Box6) (hbox : box.holds D)
+    (c : TwoGridCert) (negExp : Acc) (hwf : negExp.WF)
+    (hchk : checkPartEq box c negExp = true) : evalAcc (varVal D) negExp ≤ 0 := by
+  unfold checkPartEq at hchk
+  cases hres : runCertFast box c with
+  | none => rw [hres] at hchk; simp at hchk
+  | some st =>
+      rw [hres] at hchk
+      simp only [Bool.and_eq_true, beq_iff_eq] at hchk
+      obtain ⟨hWFst, hnn⟩ := runCertFast_sound D hΩ box hbox c st hres
+      have hup := evalAcc_le_absSum D (mergeAcc st negExp)
+      rw [evalAcc_mergeAcc (varVal D) hWFst hwf, hchk.1, hchk.2] at hup
+      norm_num at hup; linarith
+
+theorem checkNegSum_sound (D : NormDensity) (negExps : List Acc)
+    (hwf : ∀ a ∈ negExps, a.WF) (hle : ∀ a ∈ negExps, evalAcc (varVal D) a ≤ 0)
+    (hchk : checkNegSum negExps = true) : False := by
+  unfold checkNegSum at hchk
+  have hlt : (mergeAccs negExps).1.absSum < (mergeAccs negExps).2 := by simpa using hchk
+  have hsum_le : (negExps.map (evalAcc (varVal D))).sum ≤ 0 := by
+    clear hwf hchk hlt
+    induction negExps with
+    | nil => simp
+    | cons a as ih =>
+        simp only [List.map_cons, List.sum_cons]
+        have h1 := hle a (List.mem_cons_self ..)
+        have h2 := ih (fun x hx => hle x (List.mem_cons_of_mem _ hx))
+        linarith
+  have hev := evalAcc_mergeAccs (varVal D) negExps hwf
+  have hge := evalAcc_ge_sub_absSum D (mergeAccs negExps)
+  have hpos : (0 : ℝ) < (((mergeAccs negExps).2 - (mergeAccs negExps).1.absSum : Int) : ℝ) := by
+    exact_mod_cast (sub_pos.mpr hlt)
+  linarith
+
+inductive NegList (D : NormDensity) : List Acc → Prop where
+  | nil : NegList D []
+  | cons {a : Acc} {as : List Acc} : a.WF → evalAcc (varVal D) a ≤ 0 → NegList D as → NegList D (a :: as)
+
+theorem NegList.close {D : NormDensity} {xs : List Acc} (hl : NegList D xs)
+    (hchk : checkNegSum xs = true) : False := by
+  have hboth : (∀ a ∈ xs, a.WF) ∧ (∀ a ∈ xs, evalAcc (varVal D) a ≤ 0) := by
+    clear hchk
+    induction hl with
+    | nil => exact ⟨by simp, by simp⟩
+    | cons hwf hle _ ih =>
+        refine ⟨?_, ?_⟩
+        · rintro x hx; rcases List.mem_cons.mp hx with rfl | h'
+          · exact hwf
+          · exact ih.1 x h'
+        · rintro x hx; rcases List.mem_cons.mp hx with rfl | h'
+          · exact hle
+          · exact ih.2 x h'
+  exact checkNegSum_sound D xs hboth.1 hboth.2 hchk
 
 end C1aLower.A1.TwoGrid
