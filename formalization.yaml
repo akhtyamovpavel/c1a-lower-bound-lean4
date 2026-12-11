@@ -18,8 +18,8 @@ project:
     normalized density h on [-1/4, 1/4] with Omega = sup (h * h) in [1, 2],
     certifies 23 global OBBT bounds on (a_1..a_6, b_1..b_6) at Omega <= 7/5,
     and closes the resulting 6D OBBT box in 118 leaves (C1aLowerBound/A1/Cert1400/Main.lean:
-    23 OBBT + 118 leaves, 158,390 packed Nat chunks across 312 zero-Mathlib
-    shards in 2 balanced build lanes + OBBTData/OBBT/Main, 57.8 MB) via a 9-level
+    23 OBBT + 118 leaves, 189,567 packed Nat chunks across 550 zero-Mathlib
+    shards in 3 balanced build lanes + OBBTData/OBBT/Main, 69.2 MB) via a 9-level
     4-way trie (base-21 deg4 keys) + QTrie coalescing + B96 Kronecker-SWAR kernel
     verifier (M345*, 12 modules) checked
     in Lean's kernel with decide +kernel and independently audited with leanchecker
@@ -54,8 +54,8 @@ sources:
       Hermitian Toeplitz Fejer-Riesz PSD certificates (T_f, T_nu, 5*(7/5 - T_g)),
       coupled moment matrices (M_ab, C_ab - M_ab, M_master, Schur/Parseval matrix
       blocks), 3D SOCP cones, 23 global OBBT bounds, and 118-leaf 6D binary
-      branch-and-bound kernel verification (158,390 Nat chunks across 312
-      zero-Mathlib shards in 2 balanced build lanes + OBBTData/OBBT/Main) via
+      branch-and-bound kernel verification (189,567 Nat chunks across 550
+      zero-Mathlib shards in 3 balanced build lanes + OBBTData/OBBT/Main) via
       decide +kernel, improving on 1.2748, 1.2802, 1.292, 1.30, 1.31, 1.3115,
       1.35, 1.37, 1.38, and the unformalized 1.36028952297* bound ([Asm2026]).
   - title: "Lower bound C1a >= 13/10 for the Sidon autocorrelation constant via a 5-tent Bochner-admissible kernel and Fejer-Riesz certificate"

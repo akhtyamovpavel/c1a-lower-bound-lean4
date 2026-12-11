@@ -27,7 +27,7 @@ The proof in [`C1aLowerBound/A1/Cert1400/Main.lean`](C1aLowerBound/A1/Cert1400/M
 2. **Pure-`Int`/`Nat` 9-level 4-way trie + `QTrie` + `B96` Kronecker-SWAR kernel verifier (`M345Core`, `M345Emit`, `M345Run`, `M345Fast`, `M345Pack`, `M345SoundTrie`, `M345VarVal`, `M345SoundBlocks`, `M345SoundToep`, `M345QTrieSound`, `M345SwarSound`, `M345Bridge`):** packs all lossless Fejér–Riesz compressed integer factors into 40×36-bit `Nat` chunks (`M345Pack`), coalesces 1D and matrix Toeplitz lags in a 3-level octal `QTrie`, verifies autocorrelations, cross-correlations, 2D padded Toeplitz blocks, and real Gram products via `B96 = 2^96` Kronecker-substitution `Nat.mul` (`sumAutocorrSWAR`, `sumCrosscorrSWAR`, `emitToep2DSWAR`, `dotSWAR`) into a 9-level 4-way `Trie` (base-21 `deg4` keys) with zero Mathlib imports in certificate shards and complete soundness proofs (`0 sorry`).
 3. **Global OBBT + 118-leaf `1.40` certificate (`C1aLowerBound/A1/Cert1400/`):**
    - `OBBTData.lean` + `OBBT.lean`: formally certifies all **23 global OBBT bounds** on $(a_1,\dots,a_6,b_1,\dots,b_6)$ at $\Omega \le 7/5$ via `decide +kernel`.
-   - `L001P0..L345P2` (`312` zero-Mathlib shards in 2 balanced build lanes, `57.83 MB`, `158,390` packed `Nat` chunks) + `Main.lean` (`117` exact binary split nodes): closes the entire 6D OBBT box in **118 leaves** (`28` via pure $L^1$ bound `checkPartCloseL1`, `90` via thresholded exact 6D interval-arithmetic `boundPenFast`).
+   - `L001P0..L345P5` (`550` zero-Mathlib shards in 3 balanced build lanes, `69.21 MB`, `189,567` packed `Nat` chunks) + `Main.lean` (`117` exact binary split nodes): closes the entire 6D OBBT box in **118 leaves** (`31` via pure $L^1$ bound `checkPartCloseL1`, `87` via thresholded exact 6D interval-arithmetic `boundPenFast`).
 
 The proof uses zero `sorry` outside `Challenge.lean` and only Lean's standard axioms (`propext`, `Quot.sound`, `Classical.choice`).
 
@@ -36,7 +36,7 @@ The proof uses zero `sorry` outside `Challenge.lean` and only Lean's standard ax
 - `Challenge.lean` — Mathlib-only statement surface (`Constant1a.C1a`, `Constant1a.c1a_ge_140_div_100`).
 - `Solution.lean` — exports the proved theorem `Constant1a.c1a_ge_140_div_100`.
 - `C1aLowerBound/Defs.lean` — shared definition of `Constant1a.C1a` (identical to `Challenge.lean`).
-- `C1aLowerBound/A1/` — Normalized-density reduction, `M345*` verifier & soundness stack (`12` modules), and sharded `Cert1400` proof (`OBBTData`, `OBBT`, `312` zero-Mathlib leaf shards, `Main.lean`).
+- `C1aLowerBound/A1/` — Normalized-density reduction, `M345*` verifier & soundness stack (`12` modules), and sharded `Cert1400` proof (`OBBTData`, `OBBT`, `550` zero-Mathlib leaf shards, `Main.lean`).
 - `C1aLowerBound.lean` — library root importing `Defs` and `A1.Cert1400.Main`.
 - `comparator.json`, `formalization.yaml`, `.github/workflows/palomar-preflight.yml` — Palomar Registry configuration and mechanical preflight workflow.
 
