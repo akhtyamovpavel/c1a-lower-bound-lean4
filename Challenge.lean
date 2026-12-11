@@ -18,10 +18,10 @@ module
 public import Mathlib
 
 /-!
-# Lower Bound $C_{1a} \ge 138/100$ for Tao's Autocorrelation Constant 1a (`Challenge`)
+# Lower Bound $C_{1a} \ge 140/100$ for Tao's Autocorrelation Constant 1a (`Challenge`)
 
 This file states the formal definition of the Sidon-set autocorrelation constant $C_{1a}$
-and the headline lower bound $C_{1a} \ge 138/100 = 1.38$.
+and the headline lower bound $C_{1a} \ge 140/100 = 1.40$.
 
 The definition of `Constant1a.C1a` reproduces verbatim the definition from
 `google-deepmind/formal-conjectures` (`FormalConjectures/OptimizationConstants/1a.lean`,
@@ -63,9 +63,9 @@ noncomputable def C1a : ℝ :=
     C * (∫ x in (- 1 / 4)..(1 / 4), f x) ^ 2
       ≤ sSup {∫ x, f (t - x) * f x | t ∈ Icc (- 1 / 2 : ℝ) (1 / 2)}}
 
-/-- Unconditional lower bound $C_{1a} \ge 138/100 = 1.38$ for the Sidon autocorrelation
+/-- Unconditional lower bound $C_{1a} \ge 140/100 = 1.40$ for the Sidon autocorrelation
 constant `Constant1a.C1a`. -/
-theorem c1a_ge_138_div_100 : (138 / 100 : ℝ) ≤ C1a := by
+theorem c1a_ge_140_div_100 : (140 / 100 : ℝ) ≤ C1a := by
   sorry
 
 end Constant1a
