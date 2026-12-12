@@ -25,7 +25,7 @@ def Trie.WF : Trie → Nat → Prop
   | .node _ _ _ _, 0 => False
   | .node c0 c1 c2 c3, d + 1 => c0.WF d ∧ c1.WF d ∧ c2.WF d ∧ c3.WF d
 
-def Acc.WF (st : Acc) : Prop := st.1.WF 9
+def Acc.WF (st : Acc) : Prop := st.1.WF 10
 
 lemma empty_acc_wf : Acc.WF (Trie.empty, 0) := trivial
 
@@ -52,7 +52,7 @@ lemma Trie.add_wf : ∀ (d idx : Nat) (v : Int) (t : Trie), t.WF d → (Trie.add
   | _ + 1, _, _, .leaf _, h => False.elim h
 
 lemma addKey_wf {st : Acc} (h : st.WF) (key : Nat) (v : Int) : (addKey st key v).WF := by
-  unfold addKey; split_ifs; exact h; exact Trie.add_wf 9 key v st.1 h
+  unfold addKey; split_ifs; exact h; exact Trie.add_wf 10 key v st.1 h
 
 lemma addConst_wf {st : Acc} (h : st.WF) (v : Int) : (addConst st v).WF := h
 
@@ -68,7 +68,7 @@ lemma Trie.merge_wf : ∀ (d : Nat) (t1 t2 : Trie), t1.WF d → t2.WF d → (Tri
       ⟨merge_wf d _ _ ha0 hb0, merge_wf d _ _ ha1 hb1, merge_wf d _ _ ha2 hb2, merge_wf d _ _ ha3 hb3⟩
 
 lemma mergeAcc_wf {a b : Acc} (ha : a.WF) (hb : b.WF) : (mergeAcc a b).WF :=
-  Trie.merge_wf 9 a.1 b.1 ha hb
+  Trie.merge_wf 10 a.1 b.1 ha hb
 
 lemma Trie.neg_wf : ∀ (d : Nat) (t : Trie), t.WF d → t.neg.WF d
   | _, .empty, _ => by simp [Trie.neg, Trie.WF]
@@ -78,7 +78,17 @@ lemma Trie.neg_wf : ∀ (d : Nat) (t : Trie), t.WF d → t.neg.WF d
   | d + 1, .node c0 c1 c2 c3, ⟨h0, h1, h2, h3⟩ =>
       ⟨neg_wf d _ h0, neg_wf d _ h1, neg_wf d _ h2, neg_wf d _ h3⟩
 
-lemma negAcc_wf {a : Acc} (ha : a.WF) : (negAcc a).WF := Trie.neg_wf 9 a.1 ha
+lemma negAcc_wf {a : Acc} (ha : a.WF) : (negAcc a).WF := Trie.neg_wf 10 a.1 ha
+
+lemma Trie.scale_wf (s : Int) : ∀ (d : Nat) (t : Trie), t.WF d → (t.scale s).WF d
+  | _, .empty, _ => by simp [Trie.scale, Trie.WF]
+  | 0, .leaf _, _ => trivial
+  | _ + 1, .leaf _, h => False.elim h
+  | 0, .node _ _ _ _, h => False.elim h
+  | d + 1, .node c0 c1 c2 c3, ⟨h0, h1, h2, h3⟩ =>
+      ⟨scale_wf s d _ h0, scale_wf s d _ h1, scale_wf s d _ h2, scale_wf s d _ h3⟩
+
+lemma scaleAcc_wf (s : Int) {a : Acc} (ha : a.WF) : (scaleAcc s a).WF := Trie.scale_wf s 10 a.1 ha
 
 noncomputable def evalTrieGo (val : Nat → ℝ) : Nat → Nat → Trie → ℝ
   | _, _, .empty => 0
@@ -131,13 +141,13 @@ lemma evalTrieGo_add (val : Nat → ℝ) :
       · simp only [hm2, evalTrieGo]; rw [evalTrieGo_add val d _ _ _ v .empty trivial hq]; rw [hdecomp, hm2]; simp [evalTrieGo]
       · simp only [hm3, evalTrieGo]; rw [evalTrieGo_add val d _ _ _ v .empty trivial hq]; rw [hdecomp, hm3]; simp [evalTrieGo]
 
-lemma evalAcc_addKey (val : Nat → ℝ) {st : Acc} (hwf : st.WF) {key : Nat} (hk : key < 262144) (v : Int) :
+lemma evalAcc_addKey (val : Nat → ℝ) {st : Acc} (hwf : st.WF) {key : Nat} (hk : key < 1048576) (v : Int) :
     evalAcc val (addKey st key v) = evalAcc val st + (v : ℝ) * val key := by
   unfold addKey
   split_ifs with hv
   · simp only [beq_iff_eq] at hv; subst hv; simp
   · unfold evalAcc
-    rw [evalTrieGo_add val 9 key 0 1 v st.1 hwf (by omega)]
+    rw [evalTrieGo_add val 10 key 0 1 v st.1 hwf (by omega)]
     simp; ring
 
 lemma evalAcc_addConst (val : Nat → ℝ) (st : Acc) (v : Int) :
@@ -162,7 +172,7 @@ lemma evalTrieGo_merge (val : Nat → ℝ) :
 
 lemma evalAcc_mergeAcc (val : Nat → ℝ) {a b : Acc} (ha : a.WF) (hb : b.WF) :
     evalAcc val (mergeAcc a b) = evalAcc val a + evalAcc val b := by
-  unfold evalAcc mergeAcc; rw [evalTrieGo_merge val 9 0 1 a.1 b.1 ha hb]; push_cast; ring
+  unfold evalAcc mergeAcc; rw [evalTrieGo_merge val 10 0 1 a.1 b.1 ha hb]; push_cast; ring
 
 lemma evalTrieGo_neg (val : Nat → ℝ) :
     ∀ (acc sh : Nat) (t : Trie), evalTrieGo val acc sh t.neg = -evalTrieGo val acc sh t
@@ -178,6 +188,20 @@ lemma evalAcc_negAcc (val : Nat → ℝ) (a : Acc) :
     evalAcc val (negAcc a) = -evalAcc val a := by
   unfold evalAcc negAcc; rw [evalTrieGo_neg]; push_cast; ring
 
+lemma evalTrieGo_scale (val : Nat → ℝ) (s : Int) :
+    ∀ (acc sh : Nat) (t : Trie), evalTrieGo val acc sh (t.scale s) = (s : ℝ) * evalTrieGo val acc sh t
+  | _, _, .empty => by simp [Trie.scale, evalTrieGo]
+  | _, _, .leaf v => by simp [Trie.scale, evalTrieGo]; ring
+  | acc, sh, .node c0 c1 c2 c3 => by
+      simp only [Trie.scale, evalTrieGo,
+        evalTrieGo_scale val s _ _ c0, evalTrieGo_scale val s _ _ c1,
+        evalTrieGo_scale val s _ _ c2, evalTrieGo_scale val s _ _ c3]
+      ring
+
+lemma evalAcc_scaleAcc (val : Nat → ℝ) (s : Int) (a : Acc) :
+    evalAcc val (scaleAcc s a) = (s : ℝ) * evalAcc val a := by
+  unfold evalAcc scaleAcc; rw [evalTrieGo_scale]; push_cast; ring
+
 lemma evalTrieGo_isZero (val : Nat → ℝ) :
     ∀ (acc sh : Nat) (t : Trie), t.isZero = true → evalTrieGo val acc sh t = 0
   | _, _, .empty, _ => rfl
@@ -187,44 +211,6 @@ lemma evalTrieGo_isZero (val : Nat → ℝ) :
       obtain ⟨⟨⟨h0, h1⟩, h2⟩, h3⟩ := h
       simp [evalTrieGo, evalTrieGo_isZero val _ _ c0 h0, evalTrieGo_isZero val _ _ c1 h1,
         evalTrieGo_isZero val _ _ c2 h2, evalTrieGo_isZero val _ _ c3 h3]
-
-lemma evalTrieGo_le_boundPenGo (val : Nat → ℝ) (ab bb : Box6)
-    (hbnd : ∀ key, ((boundKey ab bb key).1 : ℝ) ≤ (SC4 : ℝ) * val key ∧
-                   (SC4 : ℝ) * val key ≤ ((boundKey ab bb key).2 : ℝ)) :
-    ∀ (acc sh : Nat) (t : Trie),
-      (SC4 : ℝ) * evalTrieGo val acc sh t ≤ (Trie.boundPenGo ab bb acc sh t : ℝ)
-  | _, _, .empty => by simp [evalTrieGo, Trie.boundPenGo]
-  | acc, _, .leaf c => by
-      simp only [evalTrieGo, Trie.boundPenGo]
-      obtain ⟨hlo, hhi⟩ := hbnd acc
-      have hmax : (c : ℝ) * ((SC4 : ℝ) * val acc) ≤
-          ((max (c * (boundKey ab bb acc).1) (c * (boundKey ab bb acc).2) : Int) : ℝ) := by
-        push_cast
-        rcases le_total (0 : ℝ) (c : ℝ) with hc | hc
-        · exact le_trans (mul_le_mul_of_nonneg_left hhi hc) (le_max_right _ _)
-        · exact le_trans (mul_le_mul_of_nonpos_left hlo hc) (le_max_left _ _)
-      linarith
-  | acc, sh, .node c0 c1 c2 c3 => by
-      simp only [evalTrieGo, Trie.boundPenGo]
-      push_cast
-      have h0 := evalTrieGo_le_boundPenGo val ab bb hbnd acc (sh * 4) c0
-      have h1 := evalTrieGo_le_boundPenGo val ab bb hbnd (acc + sh) (sh * 4) c1
-      have h2 := evalTrieGo_le_boundPenGo val ab bb hbnd (acc + 2 * sh) (sh * 4) c2
-      have h3 := evalTrieGo_le_boundPenGo val ab bb hbnd (acc + 3 * sh) (sh * 4) c3
-      linarith
-
-lemma checkNegSum_sound (val : Nat → ℝ) (ab bb : Box6) (st : Acc)
-    (hbnd : ∀ key, ((boundKey ab bb key).1 : ℝ) ≤ (SC4 : ℝ) * val key ∧
-                   (SC4 : ℝ) * val key ≤ ((boundKey ab bb key).2 : ℝ))
-    (hchk : checkNegSum ab bb st = true) : evalAcc val st < 0 := by
-  unfold checkNegSum at hchk
-  simp only [decide_eq_true_eq] at hchk
-  have hlt : ((SC4 * st.2 + Trie.boundPen ab bb st.1 : Int) : ℝ) < 0 := by exact_mod_cast hchk
-  have hpen := evalTrieGo_le_boundPenGo val ab bb hbnd 0 1 st.1
-  have hsc : (0 : ℝ) < (SC4 : ℝ) := by norm_num [SC4]
-  have hmul : (SC4 : ℝ) * evalAcc val st < 0 := by
-    unfold evalAcc; unfold Trie.boundPen at hlt; push_cast at hlt; linarith
-  nlinarith
 
 lemma evalTrieGo_le_absSum (val : Nat → ℝ) (h1 : ∀ key, |val key| ≤ 1) :
     ∀ (acc sh : Nat) (t : Trie), evalTrieGo val acc sh t ≤ (t.absSum : ℝ)
@@ -255,60 +241,322 @@ lemma checkNegSumL1_sound (val : Nat → ℝ) (st : Acc)
   have := evalTrieGo_le_absSum val h1 0 1 st.1
   unfold evalAcc; push_cast at hlt; linarith
 
-lemma evalTrieGo_le_boundPenFastGo (val : Nat → ℝ) (ab bb : Box6) (thr : Nat)
-    (h1 : ∀ key, |val key| ≤ 1)
-    (hbnd : ∀ key, ((boundKey ab bb key).1 : ℝ) ≤ (SC4 : ℝ) * val key ∧
-                   (SC4 : ℝ) * val key ≤ ((boundKey ab bb key).2 : ℝ)) :
-    ∀ (acc sh : Nat) (t : Trie),
-      (SC4 : ℝ) * evalTrieGo val acc sh t ≤ (Trie.boundPenFastGo ab bb thr acc sh t : ℝ)
-  | _, _, .empty => by simp [evalTrieGo, Trie.boundPenFastGo]
-  | acc, _, .leaf c => by
-      simp only [evalTrieGo, Trie.boundPenFastGo]
-      by_cases hc0 : c = 0
-      · subst hc0; simp
-      · have hne : (c == 0) = false := beq_false_of_ne hc0
-        simp only [hne, Bool.false_eq_true, ↓reduceIte]
-        by_cases hlt : c.natAbs < thr
-        · simp only [hlt, ↓reduceIte]
-          have h1a := h1 acc
-          have hle : (c : ℝ) * val acc ≤ |(c : ℝ) * val acc| := le_abs_self _
-          rw [abs_mul] at hle
-          have habs : |(c : ℝ)| = ((c.natAbs : Int) : ℝ) := by
-            cases c with
-            | ofNat n => simp
-            | negSucc n =>
-                simp only [Int.cast_negSucc, Int.natAbs_negSucc, abs_neg]
-                rw [abs_of_nonneg (Nat.cast_nonneg _)]; simp
-          have hsc : (0 : ℝ) ≤ (SC4 : ℝ) := by norm_num [SC4]
-          have h2 : (c : ℝ) * val acc ≤ |(c : ℝ)| := by nlinarith [abs_nonneg (c : ℝ), abs_nonneg (val acc)]
-          push_cast; nlinarith
-        · simp only [hlt, ↓reduceIte]
-          obtain ⟨hlo, hhi⟩ := hbnd acc
-          have hmax : (c : ℝ) * ((SC4 : ℝ) * val acc) ≤
-              ((max (c * (boundKey ab bb acc).1) (c * (boundKey ab bb acc).2) : Int) : ℝ) := by
-            push_cast
-            rcases le_total (0 : ℝ) (c : ℝ) with hc | hc
-            · exact le_trans (mul_le_mul_of_nonneg_left hhi hc) (le_max_right _ _)
-            · exact le_trans (mul_le_mul_of_nonpos_left hlo hc) (le_max_left _ _)
-          linarith
-  | acc, sh, .node c0 c1 c2 c3 => by
-      simp only [evalTrieGo, Trie.boundPenFastGo]; push_cast
-      linarith [
-        evalTrieGo_le_boundPenFastGo val ab bb thr h1 hbnd acc (sh * 4) c0,
-        evalTrieGo_le_boundPenFastGo val ab bb thr h1 hbnd (acc + sh) (sh * 4) c1,
-        evalTrieGo_le_boundPenFastGo val ab bb thr h1 hbnd (acc + 2 * sh) (sh * 4) c2,
-        evalTrieGo_le_boundPenFastGo val ab bb thr h1 hbnd (acc + 3 * sh) (sh * 4) c3]
+/-! ### Soundness of DFS-Ordered `PairsAcc` (`Trie.toPairs`, `eqNegPairs`, `mergePairsAcc`, `absSumPairsGo`) -/
 
-lemma checkNegSumFast_sound (val : Nat → ℝ) (ab bb : Box6) (thr : Nat) (st : Acc)
-    (h1 : ∀ key, |val key| ≤ 1)
-    (hbnd : ∀ key, ((boundKey ab bb key).1 : ℝ) ≤ (SC4 : ℝ) * val key ∧
-                   (SC4 : ℝ) * val key ≤ ((boundKey ab bb key).2 : ℝ))
-    (hchk : checkNegSumFast ab bb thr st = true) : evalAcc val st < 0 := by
-  unfold checkNegSumFast at hchk; simp only [decide_eq_true_eq] at hchk
-  have hlt : ((SC4 * st.2 + Trie.boundPenFastGo ab bb thr 0 1 st.1 : Int) : ℝ) < 0 := by exact_mod_cast hchk
-  have hpen := evalTrieGo_le_boundPenFastGo val ab bb thr h1 hbnd 0 1 st.1
-  have hsc : (0 : ℝ) < (SC4 : ℝ) := by norm_num [SC4]
-  have hmul : (SC4 : ℝ) * evalAcc val st < 0 := by unfold evalAcc; push_cast at hlt; linarith
-  nlinarith
+noncomputable def evalPairs (val : Nat → ℝ) : List (Nat × Nat × Int) → ℝ
+  | [] => 0
+  | (_, k, v) :: rest => (v : ℝ) * val k + evalPairs val rest
+
+noncomputable def evalPairsAcc (val : Nat → ℝ) (p : PairsAcc) : ℝ :=
+  (p.2 : ℝ) + evalPairs val p.1
+
+lemma evalPairs_append (val : Nat → ℝ) : ∀ (xs ys : List (Nat × Nat × Int)),
+    evalPairs val (xs ++ ys) = evalPairs val xs + evalPairs val ys
+  | [], _ => by simp [evalPairs]
+  | (_, k, v) :: xs, ys => by simp only [List.cons_append, evalPairs, evalPairs_append val xs ys]; ring
+
+lemma evalPairs_reverseAux (val : Nat → ℝ) : ∀ (xs ys : List (Nat × Nat × Int)),
+    evalPairs val (xs.reverseAux ys) = evalPairs val xs + evalPairs val ys
+  | [], ys => by simp [List.reverseAux, evalPairs]
+  | (_, k, v) :: xs, ys => by
+      simp only [List.reverseAux, evalPairs_reverseAux val xs, evalPairs]; ring
+
+lemma evalPairs_reverse (val : Nat → ℝ) (xs : List (Nat × Nat × Int)) :
+    evalPairs val xs.reverse = evalPairs val xs := by
+  have h : xs.reverse = xs.reverseAux [] := rfl
+  rw [h, evalPairs_reverseAux]; simp [evalPairs]
+
+lemma evalPairs_toPairsGo (val : Nat → ℝ) :
+    ∀ (dfs key sh : Nat) (t : Trie) (acc : List (Nat × Nat × Int)),
+      evalPairs val (Trie.toPairsGo dfs key sh t acc) = evalTrieGo val key sh t + evalPairs val acc
+  | _, _, _, .empty, acc => by simp [Trie.toPairsGo, evalTrieGo]
+  | dfs, key, _, .leaf v, acc => by
+      unfold Trie.toPairsGo
+      split_ifs with hv
+      · simp only [beq_iff_eq] at hv; subst hv; simp [evalTrieGo]
+      · simp [evalTrieGo, evalPairs]
+  | dfs, key, sh, .node c0 c1 c2 c3, acc => by
+      unfold Trie.toPairsGo evalTrieGo
+      rw [evalPairs_toPairsGo val _ _ _ c0, evalPairs_toPairsGo val _ _ _ c1,
+          evalPairs_toPairsGo val _ _ _ c2, evalPairs_toPairsGo val _ _ _ c3]
+      ring
+
+lemma evalPairs_toPairs (val : Nat → ℝ) (t : Trie) :
+    evalPairs val t.toPairs = evalTrieGo val 0 1 t := by
+  simpa [Trie.toPairs, evalPairs] using evalPairs_toPairsGo val 0 0 1 t []
+
+lemma eqNegPairs_sound (val : Nat → ℝ) :
+    ∀ (xs ys : List (Nat × Nat × Int)), eqNegPairs xs ys = true →
+      evalPairs val xs + evalPairs val ys = 0
+  | [], [], _ => by simp [evalPairs]
+  | [], _ :: _, h => by simp [eqNegPairs] at h
+  | _ :: _, [], h => by simp [eqNegPairs] at h
+  | (_, k1, v1) :: xs, (_, k2, v2) :: ys, h => by
+      unfold eqNegPairs at h
+      split_ifs at h with hc
+      simp only [Bool.and_eq_true, beq_iff_eq] at hc
+      obtain ⟨rfl, hv⟩ := hc
+      have hrest := eqNegPairs_sound val xs ys h
+      have hvR : (v1 : ℝ) + (v2 : ℝ) = 0 := by exact_mod_cast hv
+      simp only [evalPairs]
+      have : (v1 : ℝ) * val k1 + (v2 : ℝ) * val k1 = ((v1 : ℝ) + (v2 : ℝ)) * val k1 := by ring
+      rw [hvR, zero_mul] at this
+      linarith
+
+lemma negPairsGo_eval (val : Nat → ℝ) :
+    ∀ (xs acc : List (Nat × Nat × Int)),
+      evalPairs val (negPairsGo xs acc) = evalPairs val acc - evalPairs val xs
+  | [], acc => by simp [negPairsGo, evalPairs_reverse, evalPairs]
+  | (d, k, v) :: xs, acc => by
+      simp only [negPairsGo, negPairsGo_eval val xs, evalPairs, Int.cast_neg]; ring
+
+lemma scalePairsGo_eval (val : Nat → ℝ) (s : Int) :
+    ∀ (xs acc : List (Nat × Nat × Int)),
+      evalPairs val (scalePairsGo s xs acc) = evalPairs val acc + (s : ℝ) * evalPairs val xs
+  | [], acc => by simp [scalePairsGo, evalPairs_reverse, evalPairs]
+  | (d, k, v) :: xs, acc => by
+      simp only [scalePairsGo, scalePairsGo_eval val s xs, evalPairs, Int.cast_mul]; ring
+
+lemma mergePairsGo_eval (val : Nat → ℝ) :
+    ∀ (f : Nat) (xs ys acc res : List (Nat × Nat × Int)),
+      mergePairsGo f xs ys acc = some res →
+      evalPairs val res = evalPairs val acc + evalPairs val xs + evalPairs val ys
+  | 0, [], [], acc, res, h => by
+      simp only [mergePairsGo, Option.some.injEq] at h; subst h
+      simp [evalPairs_reverse, evalPairs]
+  | 0, _ :: _, _, _, _, h => by simp [mergePairsGo] at h
+  | 0, [], _ :: _, _, _, h => by simp [mergePairsGo] at h
+  | _ + 1, [], ys, acc, res, h => by
+      simp only [mergePairsGo, Option.some.injEq] at h; subst h
+      rw [evalPairs_reverseAux]; simp [evalPairs]
+  | _ + 1, xs, [], acc, res, h => by
+      cases xs with
+      | nil => simp only [mergePairsGo, Option.some.injEq] at h; subst h; rw [evalPairs_reverseAux]; simp [evalPairs]
+      | cons hd tl => simp only [mergePairsGo, Option.some.injEq] at h; subst h; rw [evalPairs_reverseAux]; simp [evalPairs]
+  | f + 1, (d1, k1, v1) :: xs, (d2, k2, v2) :: ys, acc, res, h => by
+      unfold mergePairsGo at h
+      split_ifs at h with hlt1 hlt2 hk
+      · have ih := mergePairsGo_eval val f xs ((d2, k2, v2) :: ys) ((d1, k1, v1) :: acc) res h
+        simp only [evalPairs] at ih ⊢; linarith
+      · have ih := mergePairsGo_eval val f ((d1, k1, v1) :: xs) ys ((d2, k2, v2) :: acc) res h
+        simp only [evalPairs] at ih ⊢; linarith
+      · simp only [beq_iff_eq] at hk; subst hk
+        dsimp only at h
+        split_ifs at h with hs
+        · simp only [beq_iff_eq] at hs
+          have ih := mergePairsGo_eval val f xs ys acc res h
+          have hsR : (v1 : ℝ) + (v2 : ℝ) = 0 := by exact_mod_cast hs
+          simp only [evalPairs] at ih ⊢
+          have : (v1 : ℝ) * val k1 + (v2 : ℝ) * val k1 = ((v1 : ℝ) + (v2 : ℝ)) * val k1 := by ring
+          rw [hsR, zero_mul] at this; linarith
+        · have ih := mergePairsGo_eval val f xs ys ((d1, k1, v1 + v2) :: acc) res h
+          simp only [evalPairs, Int.cast_add] at ih ⊢; linarith
+
+lemma mergePairsAcc_eval (val : Nat → ℝ) {a b res : PairsAcc}
+    (h : mergePairsAcc a b = some res) :
+    evalPairsAcc val res = evalPairsAcc val a + evalPairsAcc val b := by
+  unfold mergePairsAcc at h
+  cases hm : mergePairsGo (a.1.length + b.1.length + 1) a.1 b.1 [] with
+  | none => rw [hm] at h; cases h
+  | some ps =>
+      rw [hm] at h; simp only [Option.some.injEq] at h; subst h
+      have he := mergePairsGo_eval val _ _ _ _ _ hm
+      simp only [evalPairsAcc, evalPairs, zero_add, Int.cast_add] at he ⊢; linarith
+
+lemma mergePairsPair_eval (val : Nat → ℝ) :
+    ∀ (xs ys : List PairsAcc), mergePairsPair xs = some ys →
+      (ys.map (evalPairsAcc val)).sum = (xs.map (evalPairsAcc val)).sum
+  | [], ys, h => by simp only [mergePairsPair, Option.some.injEq] at h; subst h; rfl
+  | [a], ys, h => by simp only [mergePairsPair, Option.some.injEq] at h; subst h; rfl
+  | a :: b :: rest, ys, h => by
+      unfold mergePairsPair at h
+      cases hab : mergePairsAcc a b with
+      | none => rw [hab] at h; cases h
+      | some ab =>
+          cases hrs : mergePairsPair rest with
+          | none => rw [hab, hrs] at h; cases h
+          | some rs =>
+              rw [hab, hrs] at h; simp only [Option.some.injEq] at h; subst h
+              simp only [List.map_cons, List.sum_cons, mergePairsAcc_eval val hab,
+                mergePairsPair_eval val rest rs hrs]
+              ring
+
+lemma mergePairsLoop_eval (val : Nat → ℝ) :
+    ∀ (f : Nat) (xs : List PairsAcc) (res : PairsAcc),
+      mergePairsLoop f xs = some res →
+      evalPairsAcc val res = (xs.map (evalPairsAcc val)).sum
+  | _, [], res, h => by
+      simp only [mergePairsLoop, Option.some.injEq] at h; subst h; simp [evalPairsAcc, evalPairs]
+  | _, [a], res, h => by
+      simp only [mergePairsLoop, Option.some.injEq] at h; subst h; simp
+  | 0, _ :: _ :: _, _, h => by simp [mergePairsLoop] at h
+  | f + 1, a :: b :: rest, res, h => by
+      unfold mergePairsLoop at h
+      cases hp : mergePairsPair (a :: b :: rest) with
+      | none => rw [hp] at h; cases h
+      | some xs' =>
+          rw [hp] at h
+          rw [mergePairsLoop_eval val f xs' res h, mergePairsPair_eval val _ xs' hp]
+
+lemma evalPairs_le_absSumPairsGo (val : Nat → ℝ) (h1 : ∀ key, |val key| ≤ 1) :
+    ∀ (xs : List (Nat × Nat × Int)) (acc : Int),
+      evalPairs val xs + (acc : ℝ) ≤ (absSumPairsGo xs acc : ℝ)
+  | [], acc => by simp [evalPairs, absSumPairsGo]
+  | (_, k, v) :: rest, acc => by
+      unfold absSumPairsGo evalPairs
+      have ih := evalPairs_le_absSumPairsGo val h1 rest (acc + (v.natAbs : Int))
+      have h1k := h1 k
+      have hle : (v : ℝ) * val k ≤ |(v : ℝ) * val k| := le_abs_self _
+      rw [abs_mul] at hle
+      have habs : |(v : ℝ)| = ((v.natAbs : Int) : ℝ) := by
+        cases v with
+        | ofNat n => simp
+        | negSucc n => simp only [Int.cast_negSucc, Int.natAbs_negSucc, abs_neg]; rw [abs_of_nonneg (Nat.cast_nonneg _)]; simp
+      simp only [Int.cast_add] at ih
+      nlinarith [abs_nonneg (v : ℝ), abs_nonneg (val k)]
+
+/-! ### Soundness of 16-Bucket `BucketsAcc` (`Trie.toBuckets16`, `eqNegBuckets`, `mergeBucketsLoop`, `absSumBucketsGo`) -/
+
+noncomputable def evalBuckets (val : Nat → ℝ) : List (List (Nat × Nat × Int)) → ℝ
+  | [] => 0
+  | b :: bs => evalPairs val b + evalBuckets val bs
+
+noncomputable def evalBucketsAcc (val : Nat → ℝ) (p : BucketsAcc) : ℝ :=
+  (p.2 : ℝ) + evalBuckets val p.1
+
+lemma evalBuckets_append (val : Nat → ℝ) : ∀ (xs ys : List (List (Nat × Nat × Int))),
+    evalBuckets val (xs ++ ys) = evalBuckets val xs + evalBuckets val ys
+  | [], _ => by simp [evalBuckets]
+  | b :: xs, ys => by simp only [List.cons_append, evalBuckets, evalBuckets_append val xs ys]; ring
+
+lemma evalBuckets_toBuckets4 (val : Nat → ℝ) (dfs key sh : Nat) (t : Trie) :
+    evalBuckets val (Trie.toBuckets4 dfs key sh t) = evalTrieGo val key sh t := by
+  cases t with
+  | empty => simp [Trie.toBuckets4, evalBuckets, evalPairs_toPairsGo, evalPairs, evalTrieGo]
+  | leaf v => simp [Trie.toBuckets4, evalBuckets, evalPairs_toPairsGo, evalPairs, evalTrieGo]
+  | node c0 c1 c2 c3 =>
+      simp only [Trie.toBuckets4, evalBuckets, evalPairs_toPairsGo, evalPairs, evalTrieGo, add_zero]
+      ring
+
+lemma evalBuckets_toBuckets16 (val : Nat → ℝ) (t : Trie) :
+    evalBuckets val t.toBuckets16 = evalTrieGo val 0 1 t := by
+  cases t with
+  | empty => simp [Trie.toBuckets16, evalBuckets, evalPairs_toPairsGo, evalPairs, evalTrieGo]
+  | leaf v => simp [Trie.toBuckets16, evalBuckets, evalPairs_toPairsGo, evalPairs, evalTrieGo]
+  | node c0 c1 c2 c3 =>
+      simp only [Trie.toBuckets16, evalBuckets_append, evalBuckets_toBuckets4, evalTrieGo,
+        Nat.zero_add, Nat.one_mul, Nat.mul_one]
+
+lemma eqNegBuckets_sound (val : Nat → ℝ) :
+    ∀ (xs ys : List (List (Nat × Nat × Int))), eqNegBuckets xs ys = true →
+      evalBuckets val xs + evalBuckets val ys = 0
+  | [], [], _ => by simp [evalBuckets]
+  | [], _ :: _, h => by simp [eqNegBuckets] at h
+  | _ :: _, [], h => by simp [eqNegBuckets] at h
+  | b1 :: xs, b2 :: ys, h => by
+      unfold eqNegBuckets at h
+      split_ifs at h with hb
+      have h1 := eqNegPairs_sound val b1 b2 hb
+      have h2 := eqNegBuckets_sound val xs ys h
+      simp only [evalBuckets]; linarith
+
+lemma evalPairs_negPairs (val : Nat → ℝ) : ∀ (xs : List (Nat × Nat × Int)),
+    evalPairs val (negPairs xs) = -evalPairs val xs
+  | [] => by simp [negPairs, evalPairs]
+  | (_, k, v) :: rest => by simp only [negPairs, evalPairs, Int.cast_neg, evalPairs_negPairs val rest]; ring
+
+lemma evalPairs_scalePairs (val : Nat → ℝ) (s : Int) : ∀ (xs : List (Nat × Nat × Int)),
+    evalPairs val (scalePairs s xs) = (s : ℝ) * evalPairs val xs
+  | [] => by simp [scalePairs, evalPairs]
+  | (_, k, v) :: rest => by simp only [scalePairs, evalPairs, Int.cast_mul, evalPairs_scalePairs val s rest]; ring
+
+lemma evalPairs_mergePairsFuel (val : Nat → ℝ) :
+    ∀ (f : Nat) (xs ys : List (Nat × Nat × Int)),
+      evalPairs val (mergePairsFuel f xs ys) = evalPairs val xs + evalPairs val ys
+  | 0, xs, ys => by simp [mergePairsFuel, evalPairs_append]
+  | _ + 1, [], ys => by simp [mergePairsFuel, evalPairs]
+  | _ + 1, x :: xs, [] => by simp [mergePairsFuel, evalPairs]
+  | f + 1, (d1, k1, v1) :: xs, (d2, k2, v2) :: ys => by
+      unfold mergePairsFuel
+      split_ifs with h1 h2 h3
+      · simp only [evalPairs, evalPairs_mergePairsFuel val f xs _]; ring
+      · simp only [evalPairs, evalPairs_mergePairsFuel val f _ ys]; ring
+      · simp only [beq_iff_eq] at h3; subst h3
+        dsimp only; split_ifs with h4
+        · simp only [beq_iff_eq] at h4
+          have hv : (v1 : ℝ) + (v2 : ℝ) = 0 := by exact_mod_cast h4
+          simp only [evalPairs, evalPairs_mergePairsFuel val f xs ys]
+          have : (v1 : ℝ) * val k1 + (v2 : ℝ) * val k1 = ((v1 : ℝ) + (v2 : ℝ)) * val k1 := by ring
+          rw [hv, zero_mul] at this; linarith
+        · simp only [evalPairs, evalPairs_mergePairsFuel val f xs ys, Int.cast_add]; ring
+      · simp only [evalPairs, evalPairs_mergePairsFuel val f xs _]; ring
+
+lemma evalPairs_mergePairs (val : Nat → ℝ) (xs ys : List (Nat × Nat × Int)) :
+    evalPairs val (mergePairs xs ys) = evalPairs val xs + evalPairs val ys :=
+  evalPairs_mergePairsFuel val 4096 xs ys
+
+lemma evalBuckets_map_neg (val : Nat → ℝ) : ∀ (bs : List (List (Nat × Nat × Int))),
+    evalBuckets val (bs.map negPairs) = -evalBuckets val bs
+  | [] => by simp [evalBuckets]
+  | b :: bs => by
+      simp only [List.map_cons, evalBuckets, evalPairs_negPairs, evalBuckets_map_neg val bs]; ring
+
+lemma evalBuckets_map_scale (val : Nat → ℝ) (s : Int) : ∀ (bs : List (List (Nat × Nat × Int))),
+    evalBuckets val (bs.map (scalePairs s)) = (s : ℝ) * evalBuckets val bs
+  | [] => by simp [evalBuckets]
+  | b :: bs => by
+      simp only [List.map_cons, evalBuckets, evalPairs_scalePairs, evalBuckets_map_scale val s bs]; ring
+
+lemma mergeBucketsList_eval (val : Nat → ℝ) :
+    ∀ (xs ys : List (List (Nat × Nat × Int))),
+      evalBuckets val (mergeBucketsList xs ys) = evalBuckets val xs + evalBuckets val ys
+  | [], ys => by simp [mergeBucketsList, evalBuckets]
+  | b1 :: xs, [] => by simp [mergeBucketsList, evalBuckets]
+  | b1 :: xs, b2 :: ys => by
+      simp only [mergeBucketsList, evalBuckets, evalPairs_mergePairs, mergeBucketsList_eval val xs ys]; ring
+
+lemma mergeBucketsAcc_eval (val : Nat → ℝ) (a b : BucketsAcc) :
+    evalBucketsAcc val (mergeBucketsAcc a b) = evalBucketsAcc val a + evalBucketsAcc val b := by
+  simp only [mergeBucketsAcc, evalBucketsAcc, mergeBucketsList_eval, Int.cast_add]; ring
+
+lemma mergeBucketsPair_eval (val : Nat → ℝ) :
+    ∀ (xs : List BucketsAcc),
+      ((mergeBucketsPair xs).map (evalBucketsAcc val)).sum = (xs.map (evalBucketsAcc val)).sum
+  | [] => rfl
+  | [_] => rfl
+  | a :: b :: rest => by
+      simp only [mergeBucketsPair, List.map_cons, List.sum_cons, mergeBucketsAcc_eval,
+        mergeBucketsPair_eval val rest]; ring
+
+lemma foldl_mergeBucketsAcc_eval (val : Nat → ℝ) :
+    ∀ (xs : List BucketsAcc) (init : BucketsAcc),
+      evalBucketsAcc val (xs.foldl mergeBucketsAcc init) =
+        evalBucketsAcc val init + (xs.map (evalBucketsAcc val)).sum
+  | [], init => by simp
+  | x :: xs, init => by
+      simp only [List.foldl_cons, List.map_cons, List.sum_cons,
+        foldl_mergeBucketsAcc_eval val xs, mergeBucketsAcc_eval]; ring
+
+lemma mergeBucketsLoop_eval (val : Nat → ℝ) :
+    ∀ (f : Nat) (xs : List BucketsAcc),
+      evalBucketsAcc val (mergeBucketsLoop f xs) = (xs.map (evalBucketsAcc val)).sum
+  | _, [] => by simp [mergeBucketsLoop, evalBucketsAcc, evalBuckets, evalPairs]
+  | _, [_] => by simp [mergeBucketsLoop]
+  | 0, a :: b :: rest => by
+      simp only [mergeBucketsLoop, foldl_mergeBucketsAcc_eval, List.map_cons, List.sum_cons]
+  | f + 1, a :: b :: rest => by
+      simp only [mergeBucketsLoop]
+      rw [mergeBucketsLoop_eval val f _, mergeBucketsPair_eval val _]
+
+lemma evalBuckets_le_absSumBuckets (val : Nat → ℝ) (h1 : ∀ key, |val key| ≤ 1) :
+    ∀ (bs : List (List (Nat × Nat × Int))),
+      evalBuckets val bs ≤ (absSumBuckets bs : ℝ)
+  | [] => by simp [evalBuckets, absSumBuckets]
+  | b :: bs => by
+      unfold absSumBuckets evalBuckets
+      have h1' := evalPairs_le_absSumPairsGo val h1 b 0
+      simp only [Int.cast_zero, add_zero] at h1'
+      have h2' := evalBuckets_le_absSumBuckets val h1 bs
+      push_cast; linarith
 
 end C1aLower.A1.M345

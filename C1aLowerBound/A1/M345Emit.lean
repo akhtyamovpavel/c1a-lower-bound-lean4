@@ -26,7 +26,7 @@ def fTerms1D (d : Int) : List (Nat × Nat × Int) × List (Nat × Nat × Int) :=
 /-- Exact integer terms `(f1, f2, coeff)` for 1D Toeplitz entry at signed lag `d`:
 - `blk = 0`: `f_d` (scale 1)
 - `blk = 1`: `2 * nu_d` (scale 2)
-- `blk = 2`: `5 * (7/5 - g)_d` (scale 5; `5 * (7/5 - 1) = 2`) -/
+- `blk = 2`: `100 * (143/100 - g)_d` (scale 100; `100 * (143/100 - 1) = 43`) -/
 def blkTerms1D (blk : Nat) (d : Int) : List (Nat × Nat × Int) × List (Nat × Nat × Int) :=
   if blk == 0 then fTerms1D d
   else if blk == 1 then
@@ -36,10 +36,10 @@ def blkTerms1D (blk : Nat) (d : Int) : List (Nat × Nat × Int) × List (Nat × 
   else
     let ad := d.natAbs
     let sgn : Int := if d > 0 then 1 else if d < 0 then -1 else 0
-    if d == 0 then ([(0, 0, 2)], [])
+    if d == 0 then ([(0, 0, 43)], [])
     else
-      ([(fc false ad, fc false ad, -5), (fc true ad, fc true ad, 5)],
-       [(fc false ad, fc true ad, 10 * sgn)])
+      ([(fc false ad, fc false ad, -100), (fc true ad, fc true ad, 100)],
+       [(fc false ad, fc true ad, 200 * sgn)])
 
 def addMonoTerms (st : Acc) (wf1 wf2 : Nat) (vBase : Int) : List (Nat × Nat × Int) → Acc
   | [] => st
@@ -188,12 +188,30 @@ def emitMatPSchurCols (k : Nat) (mult : Int) : List (Nat × List Int × List Int
       let st := emitMatPSchurInner k fp cp dp mult rest st
       emitMatPSchurCols k mult rest st
 
-/-- Column-transposed `matP_bound`: `(2 - 10 * sum_{k=1}^K |f_k|^4) * (sum c_p v_p)^2`. -/
+/-- Column-transposed weighted Gram emitter: adds `mult * (∑_w wc * wf1 * wf2) * ∑_r (∑_i col_i[r] * fi)^2`. -/
+def emitWGramInner (wTerms : List (Nat × Nat × Int)) (fi : Nat) (ci : List Int) (mult : Int) :
+    List (Nat × List Int) → Acc → Acc
+  | [], st => st
+  | (fj, cj) :: rest, st =>
+      let g := dotList ci cj
+      let st := if g == 0 then st else addMonoTerms st fi fj (2 * mult * g) wTerms
+      emitWGramInner wTerms fi ci mult rest st
+
+def emitWGramCols (wTerms : List (Nat × Nat × Int)) (mult : Int) :
+    List (Nat × List Int) → Acc → Acc
+  | [], st => st
+  | (fi, ci) :: rest, st =>
+      let g := dotList ci ci
+      let st := if g == 0 then st else addMonoTerms st fi fi (mult * g) wTerms
+      let st := emitWGramInner wTerms fi ci mult rest st
+      emitWGramCols wTerms mult rest st
+
+/-- Column-transposed `matP_bound`: `(43 - 200 * sum_{k=1}^K |f_k|^4) * (sum c_p v_p)^2`. -/
 def addMatPBoundPair (K fp fq : Nat) (s : Int) (st : Acc) : Acc :=
   let rec go : Nat → Acc → Acc
     | 0, st => st
-    | k + 1, st => go k (addVMono st (k + 1) fp fq (-10 * s))
-  go K (addMono st 0 0 fp fq (2 * s))
+    | k + 1, st => go k (addVMono st (k + 1) fp fq (-200 * s))
+  go K (addMono st 0 0 fp fq (43 * s))
 
 def emitMatPBoundInner (K fp : Nat) (cp : List Int) (mult : Int) :
     List (Nat × List Int) → Acc → Acc

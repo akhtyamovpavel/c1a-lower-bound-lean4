@@ -22,9 +22,9 @@ open MeasureTheory Set Real Finset C1aLower.A1.SineSDPMath
 noncomputable def blkWeight (D : NormDensity) (blk : Nat) (x : ℝ) : ℝ :=
   if blk == 0 then D.h x
   else if blk == 1 then 2 * D.h x * Real.cos (2 * Real.pi * x)
-  else 5 * (7 / 5 - conv D.h x)
+  else 100 * (143 / 100 - conv D.h x)
 
-lemma blkWeight_nonneg {D : NormDensity} (hΩ : D.Ω ≤ 7 / 5) (blk : Nat)
+lemma blkWeight_nonneg {D : NormDensity} (hΩ : D.Ω ≤ 143 / 100) (blk : Nat)
     {x : ℝ} (hx : x ∈ Set.Icc (-1 / 2 : ℝ) (1 / 2)) : 0 ≤ blkWeight D blk x := by
   unfold blkWeight
   split_ifs
@@ -56,12 +56,12 @@ lemma blkWeight_mul_cont_intervalIntegrable (D : NormDensity) (blk : Nat)
     have heq : (fun x => 2 * D.h x * Real.cos (2 * Real.pi * x) * φ x) =
         fun x => D.h x * (2 * Real.cos (2 * Real.pi * x) * φ x) := by ext x; ring
     rw [heq]; exact (D.h_mul_cont_integrable hcont hbdd).intervalIntegrable
-  · have h1 : IntervalIntegrable (fun x => 7 * φ x) volume (-1 / 2 : ℝ) (1 / 2) :=
-      (hφ.const_mul 7).intervalIntegrable _ _
-    have h2 : IntervalIntegrable (fun x => 5 * (conv D.h x * φ x)) volume (-1 / 2 : ℝ) (1 / 2) :=
-      (D.conv_mul_cont_intervalIntegrable hφ).const_mul 5
-    have heq : (fun x => 5 * (7 / 5 - conv D.h x) * φ x) =
-        fun x => 7 * φ x - 5 * (conv D.h x * φ x) := by ext x; ring
+  · have h1 : IntervalIntegrable (fun x => 143 * φ x) volume (-1 / 2 : ℝ) (1 / 2) :=
+      (hφ.const_mul 143).intervalIntegrable _ _
+    have h2 : IntervalIntegrable (fun x => 100 * (conv D.h x * φ x)) volume (-1 / 2 : ℝ) (1 / 2) :=
+      (D.conv_mul_cont_intervalIntegrable hφ).const_mul 100
+    have heq : (fun x => 100 * (143 / 100 - conv D.h x) * φ x) =
+        fun x => 143 * φ x - 100 * (conv D.h x * φ x) := by ext x; ring
     rw [heq]; exact h1.sub h2
 
 private lemma integral_h_Icc_eq (D : NormDensity) {φ : ℝ → ℝ} :
@@ -103,11 +103,11 @@ lemma evalWTerms_append (D : NormDensity) : ∀ (xs ys : List (Nat × Nat × Int
   | [], ys => by simp [evalWTerms]
   | (f1, f2, c) :: xs, ys => by simp [evalWTerms, evalWTerms_append D xs ys]; ring
 
-lemma evalWTerms_fTerms1D (D : NormDensity) {d : Int} (hd : d.natAbs ≤ 44) :
+lemma evalWTerms_fTerms1D (D : NormDensity) {d : Int} (hd : d.natAbs ≤ 144) :
     evalWTerms D (fTerms1D d).1 = blkMomRe D 0 d ∧
     evalWTerms D (fTerms1D d).2 = blkMomIm D 0 d ∧
-    (∀ t ∈ (fTerms1D d).1, t.1 = 0 ∧ validFac t.2.1 = true ∧ (d.natAbs ≤ 10 → smallFac t.2.1 = true)) ∧
-    (∀ t ∈ (fTerms1D d).2, t.1 = 0 ∧ validFac t.2.1 = true ∧ (d.natAbs ≤ 10 → smallFac t.2.1 = true)) := by
+    (∀ t ∈ (fTerms1D d).1, t.1 = 0 ∧ validFac t.2.1 = true ∧ (d.natAbs ≤ 15 → smallFac t.2.1 = true)) ∧
+    (∀ t ∈ (fTerms1D d).2, t.1 = 0 ∧ validFac t.2.1 = true ∧ (d.natAbs ≤ 15 → smallFac t.2.1 = true)) := by
   have hre0 : blkMomRe D 0 d = aMom D.h d.natAbs := by
     unfold blkMomRe blkWeight aMom
     simp only [beq_self_eq_true, ↓reduceIte]
@@ -157,13 +157,13 @@ lemma evalWTerms_fTerms1D (D : NormDensity) {d : Int} (hd : d.natAbs ≤ 44) :
       exact ⟨rfl, validFac_fc_b hpos hd, fun h10 => smallFac_fc_b hpos h10⟩
 
 lemma blkTerms1D_eval (D : NormDensity) {blk : Nat} {d : Int} (hblk : blk ≤ 2)
-    (hd : if blk == 1 then d.natAbs ≤ 43 else d.natAbs ≤ 44) :
+    (hd : if blk == 1 then d.natAbs ≤ 143 else d.natAbs ≤ 144) :
     evalWTerms D (blkTerms1D blk d).1 = blkMomRe D blk d ∧
     evalWTerms D (blkTerms1D blk d).2 = blkMomIm D blk d ∧
     (∀ t ∈ (blkTerms1D blk d).1, validFac t.1 = true ∧ validFac t.2.1 = true ∧
-      ((if blk == 1 then d.natAbs ≤ 9 else d.natAbs ≤ 10) → smallFac t.1 = true ∧ smallFac t.2.1 = true)) ∧
+      ((if blk == 1 then d.natAbs ≤ 14 else d.natAbs ≤ 15) → smallFac t.1 = true ∧ smallFac t.2.1 = true)) ∧
     (∀ t ∈ (blkTerms1D blk d).2, validFac t.1 = true ∧ validFac t.2.1 = true ∧
-      ((if blk == 1 then d.natAbs ≤ 9 else d.natAbs ≤ 10) → smallFac t.1 = true ∧ smallFac t.2.1 = true)) := by
+      ((if blk == 1 then d.natAbs ≤ 14 else d.natAbs ≤ 15) → smallFac t.1 = true ∧ smallFac t.2.1 = true)) := by
   have hcases : blk = 0 ∨ blk = 1 ∨ blk = 2 := by omega
   rcases hcases with rfl | rfl | rfl
   · simp only [blkTerms1D, beq_self_eq_true, ↓reduceIte]
@@ -225,11 +225,11 @@ lemma blkTerms1D_eval (D : NormDensity) {blk : Nat} {d : Int} (hblk : blk ≤ 2)
       · unfold blkMomRe blkWeight
         simp only [show (2 == 0) = false by decide, show (2 == 1) = false by decide, Bool.false_eq_true, ↓reduceIte,
           Int.cast_zero, mul_zero, zero_mul, Real.cos_zero, mul_one]
-        have h1 : IntervalIntegrable (fun _ : ℝ => (7 : ℝ)) volume (-1 / 2 : ℝ) (1 / 2) :=
+        have h1 : IntervalIntegrable (fun _ : ℝ => (143 : ℝ)) volume (-1 / 2 : ℝ) (1 / 2) :=
           intervalIntegrable_const
-        have h2 : IntervalIntegrable (fun x : ℝ => 5 * conv D.h x) volume (-1 / 2 : ℝ) (1 / 2) := by
-          simpa using (D.conv_mul_cont_intervalIntegrable (φ := fun _ => (1 : ℝ)) continuous_const).const_mul 5
-        have heq : (fun x => 5 * (7 / 5 - conv D.h x)) = fun x => 7 - 5 * conv D.h x := by ext x; ring
+        have h2 : IntervalIntegrable (fun x : ℝ => 100 * conv D.h x) volume (-1 / 2 : ℝ) (1 / 2) := by
+          simpa using (D.conv_mul_cont_intervalIntegrable (φ := fun _ => (1 : ℝ)) continuous_const).const_mul 100
+        have heq : (fun x => 100 * (143 / 100 - conv D.h x)) = fun x => 143 - 100 * conv D.h x := by ext x; ring
         rw [heq, intervalIntegral.integral_sub h1 h2, intervalIntegral.integral_const,
             intervalIntegral.integral_const_mul, D.integral_conv_Icc_eq_one]
         norm_num
@@ -237,7 +237,7 @@ lemma blkTerms1D_eval (D : NormDensity) {blk : Nat} {d : Int} (hblk : blk ≤ 2)
     · have hdz : d ≠ 0 := fun h => hd0 (beq_iff_eq.mpr h)
       have hpos : 1 ≤ d.natAbs := by omega
       simp only [hd0, Bool.false_eq_true, ↓reduceIte, evalWTerms, facVal_fc_a D hpos hd, facVal_fc_b D hpos, add_zero]
-      have hmomR : blkMomRe D 2 d = -5 * aMom D.h d.natAbs ^ 2 + 5 * bMom D.h d.natAbs ^ 2 := by
+      have hmomR : blkMomRe D 2 d = -100 * aMom D.h d.natAbs ^ 2 + 100 * bMom D.h d.natAbs ^ 2 := by
         unfold blkMomRe blkWeight
         simp only [show (2 == 0) = false by decide, show (2 == 1) = false by decide, Bool.false_eq_true, ↓reduceIte]
         have hcos_eq : ∀ x, Real.cos (2 * Real.pi * (d : ℝ) * x) = Real.cos (2 * Real.pi * (d.natAbs : ℝ) * x) := by
@@ -246,34 +246,34 @@ lemma blkTerms1D_eval (D : NormDensity) {blk : Nat} {d : Int} (hblk : blk ≤ 2)
             rw [hc]
           · have hc : (d : ℝ) = -(d.natAbs : ℝ) := by rw [h]; simp
             rw [hc, show 2 * Real.pi * -(d.natAbs : ℝ) * x = -(2 * Real.pi * (d.natAbs : ℝ) * x) by ring, Real.cos_neg]
-        have h1 : IntervalIntegrable (fun x : ℝ => 7 * Real.cos (2 * Real.pi * (d.natAbs : ℝ) * x)) volume (-1 / 2 : ℝ) (1 / 2) :=
+        have h1 : IntervalIntegrable (fun x : ℝ => 143 * Real.cos (2 * Real.pi * (d.natAbs : ℝ) * x)) volume (-1 / 2 : ℝ) (1 / 2) :=
           (by fun_prop : Continuous _).intervalIntegrable _ _
-        have h2 : IntervalIntegrable (fun x : ℝ => 5 * (conv D.h x * Real.cos (2 * Real.pi * (d.natAbs : ℝ) * x))) volume (-1 / 2 : ℝ) (1 / 2) :=
-          (D.conv_mul_cont_intervalIntegrable (by fun_prop)).const_mul 5
-        have heq : (fun x => 5 * (7 / 5 - conv D.h x) * Real.cos (2 * Real.pi * (d : ℝ) * x)) =
-            fun x => 7 * Real.cos (2 * Real.pi * (d.natAbs : ℝ) * x) -
-                     5 * (conv D.h x * Real.cos (2 * Real.pi * (d.natAbs : ℝ) * x)) := by
+        have h2 : IntervalIntegrable (fun x : ℝ => 100 * (conv D.h x * Real.cos (2 * Real.pi * (d.natAbs : ℝ) * x))) volume (-1 / 2 : ℝ) (1 / 2) :=
+          (D.conv_mul_cont_intervalIntegrable (by fun_prop)).const_mul 100
+        have heq : (fun x => 100 * (143 / 100 - conv D.h x) * Real.cos (2 * Real.pi * (d : ℝ) * x)) =
+            fun x => 143 * Real.cos (2 * Real.pi * (d.natAbs : ℝ) * x) -
+                     100 * (conv D.h x * Real.cos (2 * Real.pi * (d.natAbs : ℝ) * x)) := by
           ext x; rw [hcos_eq x]; ring
         rw [heq, intervalIntegral.integral_sub h1 h2, intervalIntegral.integral_const_mul,
             intervalIntegral.integral_const_mul, NormDensity.integral_cos_Icc_zero (by omega), D.integral_conv_cos_eq]
         ring
-      have hmomI : blkMomIm D 2 d = (if d > 0 then (10 : ℝ) else if d < 0 then -10 else 0) *
+      have hmomI : blkMomIm D 2 d = (if d > 0 then (200 : ℝ) else if d < 0 then -200 else 0) *
           (aMom D.h d.natAbs * bMom D.h d.natAbs) := by
         unfold blkMomIm blkWeight
         simp only [show (2 == 0) = false by decide, show (2 == 1) = false by decide, Bool.false_eq_true, ↓reduceIte]
-        have h1 : IntervalIntegrable (fun x : ℝ => 7 * Real.sin (2 * Real.pi * (d.natAbs : ℝ) * x)) volume (-1 / 2 : ℝ) (1 / 2) :=
+        have h1 : IntervalIntegrable (fun x : ℝ => 143 * Real.sin (2 * Real.pi * (d.natAbs : ℝ) * x)) volume (-1 / 2 : ℝ) (1 / 2) :=
           (by fun_prop : Continuous _).intervalIntegrable _ _
-        have h2 : IntervalIntegrable (fun x : ℝ => 5 * (conv D.h x * Real.sin (2 * Real.pi * (d.natAbs : ℝ) * x))) volume (-1 / 2 : ℝ) (1 / 2) :=
-          (D.conv_mul_cont_intervalIntegrable (by fun_prop)).const_mul 5
+        have h2 : IntervalIntegrable (fun x : ℝ => 100 * (conv D.h x * Real.sin (2 * Real.pi * (d.natAbs : ℝ) * x))) volume (-1 / 2 : ℝ) (1 / 2) :=
+          (D.conv_mul_cont_intervalIntegrable (by fun_prop)).const_mul 100
         rcases lt_trichotomy d 0 with hlt | rfl | hgt
         · have hneg : ¬(d > 0) := by omega
           simp only [hneg, hlt, ↓reduceIte]
           have hd_eq : (d : ℝ) = -(d.natAbs : ℝ) := by
             have h : d = -(d.natAbs : Int) := by omega
             rw [h]; simp
-          have heq : (fun x => 5 * (7 / 5 - conv D.h x) * -Real.sin (2 * Real.pi * (d : ℝ) * x)) =
-              fun x => 7 * Real.sin (2 * Real.pi * (d.natAbs : ℝ) * x) -
-                       5 * (conv D.h x * Real.sin (2 * Real.pi * (d.natAbs : ℝ) * x)) := by
+          have heq : (fun x => 100 * (143 / 100 - conv D.h x) * -Real.sin (2 * Real.pi * (d : ℝ) * x)) =
+              fun x => 143 * Real.sin (2 * Real.pi * (d.natAbs : ℝ) * x) -
+                       100 * (conv D.h x * Real.sin (2 * Real.pi * (d.natAbs : ℝ) * x)) := by
             ext x; rw [hd_eq, show 2 * Real.pi * -(d.natAbs : ℝ) * x = -(2 * Real.pi * (d.natAbs : ℝ) * x) by ring, Real.sin_neg]; ring
           rw [heq, intervalIntegral.integral_sub h1 h2, intervalIntegral.integral_const_mul,
               intervalIntegral.integral_const_mul, NormDensity.integral_sin_Icc_zero, D.integral_conv_sin_eq]
@@ -283,9 +283,9 @@ lemma blkTerms1D_eval (D : NormDensity) {blk : Nat} {d : Int} (hblk : blk ≤ 2)
           have hd_eq : (d : ℝ) = (d.natAbs : ℝ) := by
             have h : d = (d.natAbs : Int) := by omega
             rw [h]; simp
-          have heq : (fun x => 5 * (7 / 5 - conv D.h x) * -Real.sin (2 * Real.pi * (d : ℝ) * x)) =
-              fun x => -(7 * Real.sin (2 * Real.pi * (d.natAbs : ℝ) * x) -
-                         5 * (conv D.h x * Real.sin (2 * Real.pi * (d.natAbs : ℝ) * x))) := by
+          have heq : (fun x => 100 * (143 / 100 - conv D.h x) * -Real.sin (2 * Real.pi * (d : ℝ) * x)) =
+              fun x => -(143 * Real.sin (2 * Real.pi * (d.natAbs : ℝ) * x) -
+                         100 * (conv D.h x * Real.sin (2 * Real.pi * (d.natAbs : ℝ) * x))) := by
             ext x; rw [hd_eq]; ring
           rw [heq, intervalIntegral.integral_neg, intervalIntegral.integral_sub h1 h2, intervalIntegral.integral_const_mul,
               intervalIntegral.integral_const_mul, NormDensity.integral_sin_Icc_zero, D.integral_conv_sin_eq]
@@ -316,10 +316,10 @@ lemma addMonoTerms_eval (D : NormDensity) (wf1 wf2 : Nat) (vBase : Int) :
       push_cast; ring
 
 lemma emitToepLag_eval (D : NormDensity) {blk d : Nat} (hblk : blk ≤ 2)
-    (hd : if blk == 1 then d ≤ 43 else d ≤ 44) (qr qi mult : Int) :
+    (hd : if blk == 1 then d ≤ 143 else d ≤ 144) (qr qi mult : Int) :
     ∀ (wTerms : List (Nat × Nat × Int)) (st : Acc), st.WF →
       ((∀ w ∈ wTerms, w.1 = 0 ∧ w.2.1 = 0) ∨
-       ((if blk == 1 then d ≤ 9 else d ≤ 10) ∧ ∀ w ∈ wTerms, smallFac w.1 = true ∧ smallFac w.2.1 = true)) →
+       ((if blk == 1 then d ≤ 14 else d ≤ 15) ∧ ∀ w ∈ wTerms, smallFac w.1 = true ∧ smallFac w.2.1 = true)) →
       (emitToepLag st blk d qr qi mult wTerms).WF ∧
       evalAcc (varVal D) (emitToepLag st blk d qr qi mult wTerms) =
         evalAcc (varVal D) st + (if d == 0 then (mult : ℝ) else 2 * (mult : ℝ)) *
@@ -327,7 +327,7 @@ lemma emitToepLag_eval (D : NormDensity) {blk d : Nat} (hblk : blk ≤ 2)
   | [], st, hwf, _ => by simp [emitToepLag, evalWTerms, hwf]
   | (wf1, wf2, wc) :: rest, st, hwf, hw => by
       have hvalid : ∀ t : Nat × Nat × Int, validFac t.1 = true ∧ validFac t.2.1 = true ∧
-          ((if blk == 1 then (d : Int).natAbs ≤ 9 else (d : Int).natAbs ≤ 10) →
+          ((if blk == 1 then (d : Int).natAbs ≤ 14 else (d : Int).natAbs ≤ 15) →
             smallFac t.1 = true ∧ smallFac t.2.1 = true) → validMono4 wf1 wf2 t.1 t.2.1 := by
         intro t ht
         rcases hw with h0 | ⟨hd10, hsm⟩
@@ -388,7 +388,7 @@ lemma emitToepLag_eval (D : NormDensity) {blk d : Nat} (hblk : blk ≤ 2)
                 subst hd0; simp [blkMomIm_zero]
             rw [hzero]; ring
       have hw_tail : (∀ w ∈ rest, w.1 = 0 ∧ w.2.1 = 0) ∨
-          ((if blk == 1 then d ≤ 9 else d ≤ 10) ∧ ∀ w ∈ rest, smallFac w.1 = true ∧ smallFac w.2.1 = true) :=
+          ((if blk == 1 then d ≤ 14 else d ≤ 15) ∧ ∀ w ∈ rest, smallFac w.1 = true ∧ smallFac w.2.1 = true) :=
         hw.imp (fun h w hm => h w (by simp [hm])) (fun ⟨hd10, h⟩ => ⟨hd10, fun w hm => h w (by simp [hm])⟩)
       obtain ⟨hwf2, he2⟩ := emitToepLag_eval D hblk hd qr qi mult rest st1 hwf1 hw_tail
       refine ⟨hwf2, ?_⟩
@@ -400,9 +400,9 @@ lemma emitToepLag_eval (D : NormDensity) {blk d : Nat} (hblk : blk ≤ 2)
 lemma emitToepWeightedLoop_eval (D : NormDensity) {blk : Nat} (hblk : blk ≤ 2)
     (wTerms : List (Nat × Nat × Int)) (mult : Int) :
     ∀ (d0 : Nat) (qs : List (Int × Int)) (st : Acc), st.WF →
-      (if blk == 1 then d0 + qs.length ≤ 44 else d0 + qs.length ≤ 45) →
+      (if blk == 1 then d0 + qs.length ≤ 144 else d0 + qs.length ≤ 145) →
       ((∀ w ∈ wTerms, w.1 = 0 ∧ w.2.1 = 0) ∨
-       ((if blk == 1 then d0 + qs.length ≤ 10 else d0 + qs.length ≤ 11) ∧
+       ((if blk == 1 then d0 + qs.length ≤ 15 else d0 + qs.length ≤ 16) ∧
         ∀ w ∈ wTerms, smallFac w.1 = true ∧ smallFac w.2.1 = true)) →
       (emitToepWeightedLoop blk wTerms mult d0 qs st).WF ∧
       evalAcc (varVal D) (emitToepWeightedLoop blk wTerms mult d0 qs st) =
@@ -414,9 +414,9 @@ lemma emitToepWeightedLoop_eval (D : NormDensity) {blk : Nat} (hblk : blk ≤ 2)
   | _, [], st, hwf, _, _ => by simp [emitToepWeightedLoop, hwf]
   | d0, (qr, qi) :: rest, st, hwf, hbd, hw => by
       simp only [List.length_cons] at hbd hw
-      have hd : if blk == 1 then d0 ≤ 43 else d0 ≤ 44 := by split_ifs at hbd ⊢ <;> omega
+      have hd : if blk == 1 then d0 ≤ 143 else d0 ≤ 144 := by split_ifs at hbd ⊢ <;> omega
       have hw0 : (∀ w ∈ wTerms, w.1 = 0 ∧ w.2.1 = 0) ∨
-          ((if blk == 1 then d0 ≤ 9 else d0 ≤ 10) ∧ ∀ w ∈ wTerms, smallFac w.1 = true ∧ smallFac w.2.1 = true) :=
+          ((if blk == 1 then d0 ≤ 14 else d0 ≤ 15) ∧ ∀ w ∈ wTerms, smallFac w.1 = true ∧ smallFac w.2.1 = true) :=
         hw.imp id (fun ⟨h10, hsm⟩ => ⟨by split_ifs at h10 ⊢ <;> omega, hsm⟩)
       simp only [emitToepWeightedLoop]
       set st1 := if qr == 0 && qi == 0 then st else emitToepLag st blk d0 qr qi mult wTerms
@@ -435,10 +435,10 @@ lemma emitToepWeightedLoop_eval (D : NormDensity) {blk : Nat} (hblk : blk ≤ 2)
         · simp only [hq, Bool.false_eq_true, ↓reduceIte]
           rw [(emitToepLag_eval D hblk hd qr qi mult wTerms st hwf hw0).2]
           split_ifs <;> ring
-      have hbd' : if blk == 1 then (d0 + 1) + rest.length ≤ 44 else (d0 + 1) + rest.length ≤ 45 := by
+      have hbd' : if blk == 1 then (d0 + 1) + rest.length ≤ 144 else (d0 + 1) + rest.length ≤ 145 := by
         split_ifs at hbd ⊢ <;> omega
       have hw' : (∀ w ∈ wTerms, w.1 = 0 ∧ w.2.1 = 0) ∨
-          ((if blk == 1 then (d0 + 1) + rest.length ≤ 10 else (d0 + 1) + rest.length ≤ 11) ∧
+          ((if blk == 1 then (d0 + 1) + rest.length ≤ 15 else (d0 + 1) + rest.length ≤ 16) ∧
            ∀ w ∈ wTerms, smallFac w.1 = true ∧ smallFac w.2.1 = true) :=
         hw.imp id (fun ⟨h10, hsm⟩ => ⟨by split_ifs at h10 ⊢ <;> omega, hsm⟩)
       obtain ⟨hwf2, he2⟩ := emitToepWeightedLoop_eval D hblk wTerms mult (d0 + 1) rest st1 hwf1 hbd' hw'
@@ -728,13 +728,13 @@ lemma crosscorr_sum_eq_integral (D : NormDensity) (blk : Nat) {pR pI qR qI : Lis
         have hneg : (p : Int) - ((p + d : Nat) : Int) = -(d : Int) := by omega
         rw [hpos, hneg, blkMomRe_neg, blkMomIm_neg]; ring
 
-lemma emitToepWeighted_autocorr_sound {D : NormDensity} (hΩ : D.Ω ≤ 7 / 5)
+lemma emitToepWeighted_autocorr_sound {D : NormDensity} (hΩ : D.Ω ≤ 143 / 100)
     {blk : Nat} (hblk : blk ≤ 2) {wTerms : List (Nat × Nat × Int)} {mult : Int}
     (hwNN : 0 ≤ (mult : ℝ) * evalWTerms D wTerms)
     {reV imV : List Int} (hEq : reV.length = imV.length)
-    (hbd : if blk == 1 then reV.length ≤ 44 else reV.length ≤ 45)
+    (hbd : if blk == 1 then reV.length ≤ 144 else reV.length ≤ 145)
     (hwValid : (∀ w ∈ wTerms, w.1 = 0 ∧ w.2.1 = 0) ∨
-      ((if blk == 1 then reV.length ≤ 10 else reV.length ≤ 11) ∧
+      ((if blk == 1 then reV.length ≤ 15 else reV.length ≤ 16) ∧
        ∀ w ∈ wTerms, smallFac w.1 = true ∧ smallFac w.2.1 = true))
     {st : Acc} (hwf : st.WF) :
     (emitToepWeighted st blk (autocorr reV imV) wTerms mult).WF ∧
@@ -805,7 +805,7 @@ private lemma matPoly_bdd (D : NormDensity) (n : Nat) (z : List (Nat × List Int
           _ ≤ |facVal D bp| * max Bi 0 + Ti := by rw [abs_mul]; nlinarith [hBi x, hTi x, abs_nonneg (facVal D bp), le_max_left Bi 0]
 
 private lemma emitMatToepInner_eval (D : NormDensity) {blk n bp : Nat} (hblk : blk ≤ 2)
-    (hn : if blk == 1 then n ≤ 10 else n ≤ 11) (hbp : smallFac bp = true)
+    (hn : if blk == 1 then n ≤ 15 else n ≤ 16) (hbp : smallFac bp = true)
     (rp ip : List Int) (hrp : rp.length = n) (hip : ip.length = n) (mult : Int) :
     ∀ (rest : List (Nat × List Int × List Int)) (st : Acc), st.WF →
       (∀ t ∈ rest, smallFac t.1 = true ∧ t.2.1.length = n ∧ t.2.2.length = n) →
@@ -824,7 +824,7 @@ private lemma emitMatToepInner_eval (D : NormDensity) {blk n bp : Nat} (hblk : b
       have hlen : (crosscorr rp ip rq iq).length = n := by
         rw [← hrp]; exact crosscorrLoop_length rp ip rq iq rp ip rq iq (by omega) (by omega) (by omega)
       have hw : (∀ w ∈ [(bp, bq, (1 : Int))], w.1 = 0 ∧ w.2.1 = 0) ∨
-          ((if blk == 1 then 0 + (crosscorr rp ip rq iq).length ≤ 10 else 0 + (crosscorr rp ip rq iq).length ≤ 11) ∧
+          ((if blk == 1 then 0 + (crosscorr rp ip rq iq).length ≤ 15 else 0 + (crosscorr rp ip rq iq).length ≤ 16) ∧
            ∀ w ∈ [(bp, bq, (1 : Int))], smallFac w.1 = true ∧ smallFac w.2.1 = true) :=
         Or.inr ⟨by simpa [hlen] using hn, fun w hw => by simp at hw; rw [hw]; exact ⟨hbp, hh.1⟩⟩
       obtain ⟨hwf1, he1⟩ := emitToepWeightedLoop_eval D hblk [(bp, bq, 1)] mult 0 (crosscorr rp ip rq iq) st hwf
@@ -890,7 +890,7 @@ private lemma emitMatToepInner_eval (D : NormDensity) {blk n bp : Nat} (hblk : b
       rw [← hcomb, ← hpull]; ring
 
 lemma emitMatToepOne_eval (D : NormDensity) {blk n : Nat} (hblk : blk ≤ 2)
-    (hn : if blk == 1 then n ≤ 10 else n ≤ 11) (mult : Int) :
+    (hn : if blk == 1 then n ≤ 15 else n ≤ 16) (mult : Int) :
     ∀ (z : List (Nat × List Int × List Int)) (st : Acc), st.WF →
       (∀ t ∈ z, smallFac t.1 = true ∧ t.2.1.length = n ∧ t.2.2.length = n) →
       (emitMatToepOne blk mult z st).WF ∧
@@ -907,7 +907,7 @@ lemma emitMatToepOne_eval (D : NormDensity) {blk n : Nat} (hblk : blk ≤ 2)
       have hlen : (autocorr rp ip).length = n := by
         rw [← hh.2.1]; exact autocorrLoop_length rp ip rp ip (by omega)
       have hw : (∀ w ∈ [(bp, bp, (1 : Int))], w.1 = 0 ∧ w.2.1 = 0) ∨
-          ((if blk == 1 then 0 + (autocorr rp ip).length ≤ 10 else 0 + (autocorr rp ip).length ≤ 11) ∧
+          ((if blk == 1 then 0 + (autocorr rp ip).length ≤ 15 else 0 + (autocorr rp ip).length ≤ 16) ∧
            ∀ w ∈ [(bp, bp, (1 : Int))], smallFac w.1 = true ∧ smallFac w.2.1 = true) :=
         Or.inr ⟨by simpa [hlen] using hn, fun w hw => by simp at hw; rw [hw]; exact ⟨hh.1, hh.1⟩⟩
       obtain ⟨hwf1, he1⟩ := emitToepWeightedLoop_eval D hblk [(bp, bp, 1)] mult 0 (autocorr rp ip) st hwf
@@ -984,8 +984,8 @@ lemma emitMatToepOne_eval (D : NormDensity) {blk n : Nat} (hblk : blk ≤ 2)
         congr 1; ext x; simp only [matPolyRe, matPolyIm]; ring
       rw [← hcomb, ← hpull1, ← hpull2]; ring
 
-lemma emitMatToepOne_sound {D : NormDensity} (hΩ : D.Ω ≤ 7 / 5) {blk n : Nat} (hblk : blk ≤ 2)
-    (hn : if blk == 1 then n ≤ 10 else n ≤ 11) {mult : Int} (hmult : 0 ≤ mult)
+lemma emitMatToepOne_sound {D : NormDensity} (hΩ : D.Ω ≤ 143 / 100) {blk n : Nat} (hblk : blk ≤ 2)
+    (hn : if blk == 1 then n ≤ 15 else n ≤ 16) {mult : Int} (hmult : 0 ≤ mult)
     {z : List (Nat × List Int × List Int)}
     (hz : ∀ t ∈ z, smallFac t.1 = true ∧ t.2.1.length = n ∧ t.2.2.length = n)
     {st : Acc} (hwf : st.WF) :
@@ -1002,668 +1002,5 @@ lemma emitMatToepOne_sound {D : NormDensity} (hΩ : D.Ω ≤ 7 / 5) {blk n : Nat
   nlinarith
 
 /-! ### 2D Iterated-Integral Toeplitz Soundness (`emitToep2DLag` & `emitToep2DSeq` on `padRows`) -/
-
-lemma emitCrossTerms_eval (D : NormDensity) (v : Int) (ts1 ts2 : List (Nat × Nat × Int))
-    (h1 : ∀ t ∈ ts1, smallFac t.1 = true ∧ smallFac t.2.1 = true)
-    (h2 : ∀ t ∈ ts2, smallFac t.1 = true ∧ smallFac t.2.1 = true)
-    {st : Acc} (hwf : st.WF) :
-    (emitCrossTerms st v ts1 ts2).WF ∧
-    evalAcc (varVal D) (emitCrossTerms st v ts1 ts2) =
-      evalAcc (varVal D) st + (v : ℝ) * (evalWTerms D ts1 * evalWTerms D ts2) := by
-  have hinner : ∀ (a1 a2 : Nat) (c1 : Int) (ha1 : smallFac a1 = true) (ha2 : smallFac a2 = true)
-      (l2 : List (Nat × Nat × Int)) (hl2 : ∀ t ∈ l2, smallFac t.1 = true ∧ smallFac t.2.1 = true)
-      (s : Acc), s.WF →
-      (l2.foldl (fun st (b1, b2, c2) => addMono st a1 a2 b1 b2 (v * c1 * c2)) s).WF ∧
-      evalAcc (varVal D) (l2.foldl (fun st (b1, b2, c2) => addMono st a1 a2 b1 b2 (v * c1 * c2)) s) =
-        evalAcc (varVal D) s + (v : ℝ) * ((c1 : ℝ) * (facVal D a1 * facVal D a2)) * evalWTerms D l2 := by
-    intro a1 a2 c1 ha1 ha2 l2
-    induction l2 with
-    | nil => intro _ s hs; simp [evalWTerms, hs]
-    | cons hd tl ih =>
-        rcases hd with ⟨b1, b2, c2⟩
-        intro hl2 s hs
-        have hh := hl2 (b1, b2, c2) (by simp)
-        have htl : ∀ t ∈ tl, smallFac t.1 = true ∧ smallFac t.2.1 = true := fun t h => hl2 t (by simp [h])
-        simp only [List.foldl_cons]
-        obtain ⟨hwf1, he1⟩ := ih htl _ (addMono_wf hs _ _ _ _ _)
-        refine ⟨hwf1, ?_⟩
-        rw [he1, evalAcc_addMono D hs (Or.inr (Or.inr ⟨ha1, ha2, hh.1, hh.2⟩)), evalWTerms]
-        push_cast; ring
-  unfold emitCrossTerms
-  induction ts1 generalizing st with
-  | nil => simp [evalWTerms, hwf]
-  | cons hd tl ih =>
-      rcases hd with ⟨a1, a2, c1⟩
-      have hh := h1 (a1, a2, c1) (by simp)
-      have htl : ∀ t ∈ tl, smallFac t.1 = true ∧ smallFac t.2.1 = true := fun t h => h1 t (by simp [h])
-      simp only [List.foldl_cons]
-      obtain ⟨hwf1, he1⟩ := hinner a1 a2 c1 hh.1 hh.2 ts2 h2 st hwf
-      obtain ⟨hwf2, he2⟩ := ih htl hwf1
-      refine ⟨hwf2, ?_⟩
-      rw [he2, he1, evalWTerms]; ring
-
-noncomputable def mom2DRe (D : NormDensity) (blk1 blk2 : Nat) (d1 d2 : Int) : ℝ :=
-  blkMomRe D blk1 d1 * blkMomRe D blk2 d2 - blkMomIm D blk1 d1 * blkMomIm D blk2 d2
-
-noncomputable def mom2DIm (D : NormDensity) (blk1 blk2 : Nat) (d1 d2 : Int) : ℝ :=
-  blkMomRe D blk1 d1 * blkMomIm D blk2 d2 + blkMomIm D blk1 d1 * blkMomRe D blk2 d2
-
-lemma mom2DRe_neg (D : NormDensity) (blk1 blk2 : Nat) (d1 d2 : Int) :
-    mom2DRe D blk1 blk2 (-d1) (-d2) = mom2DRe D blk1 blk2 d1 d2 := by
-  unfold mom2DRe; rw [blkMomRe_neg, blkMomRe_neg, blkMomIm_neg, blkMomIm_neg]; ring
-
-lemma mom2DIm_neg (D : NormDensity) (blk1 blk2 : Nat) (d1 d2 : Int) :
-    mom2DIm D blk1 blk2 (-d1) (-d2) = -mom2DIm D blk1 blk2 d1 d2 := by
-  unfold mom2DIm; rw [blkMomRe_neg, blkMomRe_neg, blkMomIm_neg, blkMomIm_neg]; ring
-
-lemma emitToep2DLag_eval (D : NormDensity) {blk1 blk2 : Nat} {d1 d2 : Int}
-    (hb1 : blk1 ≤ 2) (hb2 : blk2 ≤ 2)
-    (hd1 : if blk1 == 1 then d1.natAbs ≤ 9 else d1.natAbs ≤ 10)
-    (hd2 : if blk2 == 1 then d2.natAbs ≤ 9 else d2.natAbs ≤ 10)
-    (rr ri mult : Int) {st : Acc} (hwf : st.WF) :
-    (emitToep2DLag st blk1 blk2 d1 d2 rr ri mult).WF ∧
-    evalAcc (varVal D) (emitToep2DLag st blk1 blk2 d1 d2 rr ri mult) =
-      evalAcc (varVal D) st + (if d1 == 0 && d2 == 0 then (mult : ℝ) else 2 * (mult : ℝ)) *
-        ((rr : ℝ) * mom2DRe D blk1 blk2 d1 d2 - (ri : ℝ) * mom2DIm D blk1 blk2 d1 d2) := by
-  obtain ⟨hr1, hi1, hvr1, hvi1⟩ := blkTerms1D_eval D (d := d1) hb1 (by split_ifs at hd1 ⊢ <;> omega)
-  obtain ⟨hr2, hi2, hvr2, hvi2⟩ := blkTerms1D_eval D (d := d2) hb2 (by split_ifs at hd2 ⊢ <;> omega)
-  have hsmr1 : ∀ t ∈ (blkTerms1D blk1 d1).1, smallFac t.1 = true ∧ smallFac t.2.1 = true :=
-    fun t ht => (hvr1 t ht).2.2 hd1
-  have hsmi1 : ∀ t ∈ (blkTerms1D blk1 d1).2, smallFac t.1 = true ∧ smallFac t.2.1 = true :=
-    fun t ht => (hvi1 t ht).2.2 hd1
-  have hsmr2 : ∀ t ∈ (blkTerms1D blk2 d2).1, smallFac t.1 = true ∧ smallFac t.2.1 = true :=
-    fun t ht => (hvr2 t ht).2.2 hd2
-  have hsmi2 : ∀ t ∈ (blkTerms1D blk2 d2).2, smallFac t.1 = true ∧ smallFac t.2.1 = true :=
-    fun t ht => (hvi2 t ht).2.2 hd2
-  unfold emitToep2DLag
-  by_cases h00 : (rr == 0 && ri == 0) = true
-  · simp only [h00, ↓reduceIte]; simp only [Bool.and_eq_true, beq_iff_eq] at h00
-    rw [h00.1, h00.2]; simp [hwf]
-  · simp only [h00, Bool.false_eq_true, ↓reduceIte]
-    set isZero := d1 == 0 && d2 == 0
-    set scD : Int := if isZero then mult else 2 * mult
-    set r1 := (blkTerms1D blk1 d1).1; set i1 := (blkTerms1D blk1 d1).2
-    set r2 := (blkTerms1D blk2 d2).1; set i2 := (blkTerms1D blk2 d2).2
-    set st1 := if rr == 0 then st else emitCrossTerms (emitCrossTerms st (scD * rr) r1 r2) (-(scD * rr)) i1 i2
-    have hwf1 : st1.WF := by
-      dsimp only [st1]; split_ifs
-      · exact hwf
-      · exact (emitCrossTerms_eval D _ i1 i2 hsmi1 hsmi2 (emitCrossTerms_eval D _ r1 r2 hsmr1 hsmr2 hwf).1).1
-    have he1 : evalAcc (varVal D) st1 = evalAcc (varVal D) st +
-        (scD : ℝ) * (rr : ℝ) * mom2DRe D blk1 blk2 d1 d2 := by
-      dsimp only [st1]; split_ifs with hrr
-      · simp [beq_iff_eq.mp hrr]
-      · have eA := emitCrossTerms_eval D (scD * rr) r1 r2 hsmr1 hsmr2 hwf
-        have eB := emitCrossTerms_eval D (-(scD * rr)) i1 i2 hsmi1 hsmi2 eA.1
-        rw [eB.2, eA.2, hr1, hr2, hi1, hi2]; unfold mom2DRe; push_cast; ring
-    have hsc_cast : (scD : ℝ) = if d1 == 0 && d2 == 0 then (mult : ℝ) else 2 * (mult : ℝ) := by
-      dsimp only [scD, isZero]; split_ifs <;> push_cast <;> rfl
-    by_cases hri : (isZero || ri == 0) = true
-    · simp only [hri, ↓reduceIte]; refine ⟨hwf1, ?_⟩
-      rw [he1, hsc_cast]
-      have hzero : (ri : ℝ) * mom2DIm D blk1 blk2 d1 d2 = 0 := by
-        simp only [isZero, Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq] at hri
-        rcases hri with ⟨rfl, rfl⟩ | rfl
-        · unfold mom2DIm; simp [blkMomIm_zero]
-        · simp
-      rw [hzero]; ring
-    · simp only [hri, Bool.false_eq_true, ↓reduceIte]
-      have eA := emitCrossTerms_eval D (-scD * ri) r1 i2 hsmr1 hsmi2 hwf1
-      have eB := emitCrossTerms_eval D (-scD * ri) i1 r2 hsmi1 hsmr2 eA.1
-      refine ⟨eB.1, ?_⟩
-      rw [eB.2, eA.2, he1, hr1, hr2, hi1, hi2]; unfold mom2DIm; push_cast; rw [hsc_cast]; ring
-
-lemma emitToep2DSeq_eval (D : NormDensity) {blk1 n1 blk2 n2 : Nat} (hb1 : blk1 ≤ 2) (hb2 : blk2 ≤ 2)
-    (hn1_pos : 1 ≤ n1) (hn2_pos : 1 ≤ n2)
-    (hn1 : if blk1 == 1 then n1 ≤ 10 else n1 ≤ 11)
-    (hn2 : if blk2 == 1 then n2 ≤ 10 else n2 ≤ 11) (mult : Int) :
-    ∀ (d1 : Nat) (d2 : Int) (qs : List (Int × Int)) (st : Acc), st.WF →
-      (-(n2 - 1 : Int) ≤ d2) → (d2 < (n2 : Int)) → (d1 = 0 → 0 ≤ d2) →
-      (emitToep2DSeq blk1 n1 blk2 n2 mult d1 d2 qs st).WF ∧
-      evalAcc (varVal D) (emitToep2DSeq blk1 n1 blk2 n2 mult d1 d2 qs st) =
-        evalAcc (varVal D) st + (mult : ℝ) *
-          ∑ k ∈ Finset.range qs.length,
-            let W : Nat := 2 * n2 - 1
-            let off : Nat := d1 * W + (d2 + (n2 - 1 : Int)).toNat
-            let idx : Nat := off + k
-            let dd1 : Nat := idx / W
-            let dd2 : Int := (idx % W : Nat) - (n2 - 1 : Int)
-            if dd1 ≥ n1 then 0
-            else (if dd1 == 0 && dd2 == 0 then (1 : ℝ) else 2) *
-              (((qs.getD k (0, 0)).1 : ℝ) * mom2DRe D blk1 blk2 (dd1 : Int) dd2 +
-               ((qs.getD k (0, 0)).2 : ℝ) * mom2DIm D blk1 blk2 (dd1 : Int) dd2)
-  | _, _, [], st, hwf, _, _, _ => by simp [emitToep2DSeq, hwf]
-  | d1, d2, (qr, qi) :: rest, st, hwf, hd2l, hd2h, hd10 => by
-      simp only [emitToep2DSeq]
-      set W : Nat := 2 * n2 - 1
-      have hWpos : 0 < W := by omega
-      have hoff_div : (d1 * W + (d2 + (n2 - 1 : Int)).toNat) / W = d1 := by
-        have hlt : (d2 + (n2 - 1 : Int)).toNat < W := by omega
-        rw [Nat.mul_comm, Nat.mul_add_div hWpos, Nat.div_eq_of_lt hlt, add_zero]
-      have hoff_mod : (d1 * W + (d2 + (n2 - 1 : Int)).toNat) % W = (d2 + (n2 - 1 : Int)).toNat := by
-        have hlt : (d2 + (n2 - 1 : Int)).toNat < W := by omega
-        rw [Nat.mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt hlt]
-      by_cases hge : d1 ≥ n1
-      · simp only [hge, ↓reduceIte, hwf, true_and]
-        have hzero : ∀ k ∈ Finset.range ((qr, qi) :: rest).length,
-            ((d1 * W + (d2 + (n2 - 1 : Int)).toNat + k) / W) ≥ n1 := by
-          intro k _
-          have h1 : d1 * W ≤ d1 * W + (d2 + (n2 - 1 : Int)).toNat + k := by omega
-          have h2 : d1 ≤ (d1 * W + (d2 + (n2 - 1 : Int)).toNat + k) / W := by
-            calc d1 = (d1 * W) / W := (Nat.mul_div_cancel d1 hWpos).symm
-              _ ≤ _ := Nat.div_le_div_right h1
-          omega
-        rw [Finset.sum_eq_zero (fun k hk => if_pos (hzero k hk))]; ring
-      · simp only [hge, ↓reduceIte]
-        have hd1_lt : d1 < n1 := by omega
-        have hd1_bd : if blk1 == 1 then (d1 : Int).natAbs ≤ 9 else (d1 : Int).natAbs ≤ 10 := by
-          split_ifs at hn1 ⊢ <;> omega
-        have hd2_bd : if blk2 == 1 then d2.natAbs ≤ 9 else d2.natAbs ≤ 10 := by
-          split_ifs at hn2 ⊢ <;> omega
-        obtain ⟨hwf1, he1⟩ := emitToep2DLag_eval D hb1 hb2 hd1_bd hd2_bd qr (-qi) mult hwf
-        have hstep_off : ∀ (d1' : Nat) (d2' : Int),
-            (d1' * W + (d2' + (n2 - 1 : Int)).toNat) = d1 * W + (d2 + (n2 - 1 : Int)).toNat + 1 →
-            (-(n2 - 1 : Int) ≤ d2') → (d2' < (n2 : Int)) → (d1' = 0 → 0 ≤ d2') →
-            (emitToep2DSeq blk1 n1 blk2 n2 mult d1' d2' rest
-              (emitToep2DLag st blk1 blk2 (d1 : Int) d2 qr (-qi) mult)).WF ∧
-            evalAcc (varVal D) (emitToep2DSeq blk1 n1 blk2 n2 mult d1' d2' rest
-              (emitToep2DLag st blk1 blk2 (d1 : Int) d2 qr (-qi) mult)) =
-            evalAcc (varVal D) st + (mult : ℝ) *
-              ∑ k ∈ Finset.range ((qr, qi) :: rest).length,
-                let off : Nat := d1 * W + (d2 + (n2 - 1 : Int)).toNat
-                let idx : Nat := off + k
-                let dd1 : Nat := idx / W
-                let dd2 : Int := (idx % W : Nat) - (n2 - 1 : Int)
-                if dd1 ≥ n1 then 0
-                else (if dd1 == 0 && dd2 == 0 then (1 : ℝ) else 2) *
-                  (((((qr, qi) :: rest).getD k (0, 0)).1 : ℝ) * mom2DRe D blk1 blk2 (dd1 : Int) dd2 +
-                   ((((qr, qi) :: rest).getD k (0, 0)).2 : ℝ) * mom2DIm D blk1 blk2 (dd1 : Int) dd2) := by
-          intro d1' d2' hoff' hl' hh' h0'
-          obtain ⟨hwf2, he2⟩ := emitToep2DSeq_eval D hb1 hb2 hn1_pos hn2_pos hn1 hn2 mult d1' d2' rest _ hwf1 hl' hh' h0'
-          refine ⟨hwf2, ?_⟩
-          rw [he2, he1]
-          simp only [List.length_cons, Finset.sum_range_succ', Nat.add_zero, List.getD,
-            List.getElem?_cons_zero, Option.getD_some, List.getElem?_cons_succ]
-          have h0_eq : ((d1 * W + (d2 + (n2 - 1 : Int)).toNat) % W : Nat) - (n2 - 1 : Int) = d2 := by
-            rw [hoff_mod]; omega
-          simp only [hoff_div, h0_eq, hge, ↓reduceIte]
-          have htail_eq : ∑ k ∈ Finset.range rest.length,
-              (if (d1 * W + (d2 + (n2 - 1 : Int)).toNat + (k + 1)) / W ≥ n1 then (0 : ℝ)
-               else (if (d1 * W + (d2 + (n2 - 1 : Int)).toNat + (k + 1)) / W == 0 &&
-                        (((d1 * W + (d2 + (n2 - 1 : Int)).toNat + (k + 1)) % W : Nat) - (n2 - 1 : Int)) == 0
-                     then (1 : ℝ) else 2) *
-                 (((rest[k]?.getD (0, 0)).1 : ℝ) * mom2DRe D blk1 blk2 (((d1 * W + (d2 + (n2 - 1 : Int)).toNat + (k + 1)) / W : Nat) : Int)
-                    (((d1 * W + (d2 + (n2 - 1 : Int)).toNat + (k + 1)) % W : Nat) - (n2 - 1 : Int)) +
-                  ((rest[k]?.getD (0, 0)).2 : ℝ) * mom2DIm D blk1 blk2 (((d1 * W + (d2 + (n2 - 1 : Int)).toNat + (k + 1)) / W : Nat) : Int)
-                    (((d1 * W + (d2 + (n2 - 1 : Int)).toNat + (k + 1)) % W : Nat) - (n2 - 1 : Int)))) =
-              ∑ k ∈ Finset.range rest.length,
-              (if (d1' * W + (d2' + (n2 - 1 : Int)).toNat + k) / W ≥ n1 then (0 : ℝ)
-               else (if (d1' * W + (d2' + (n2 - 1 : Int)).toNat + k) / W == 0 &&
-                        (((d1' * W + (d2' + (n2 - 1 : Int)).toNat + k) % W : Nat) - (n2 - 1 : Int)) == 0
-                     then (1 : ℝ) else 2) *
-                 (((rest[k]?.getD (0, 0)).1 : ℝ) * mom2DRe D blk1 blk2 (((d1' * W + (d2' + (n2 - 1 : Int)).toNat + k) / W : Nat) : Int)
-                    (((d1' * W + (d2' + (n2 - 1 : Int)).toNat + k) % W : Nat) - (n2 - 1 : Int)) +
-                  ((rest[k]?.getD (0, 0)).2 : ℝ) * mom2DIm D blk1 blk2 (((d1' * W + (d2' + (n2 - 1 : Int)).toNat + k) / W : Nat) : Int)
-                    (((d1' * W + (d2' + (n2 - 1 : Int)).toNat + k) % W : Nat) - (n2 - 1 : Int)))) := by
-            refine Finset.sum_congr rfl fun k _ => ?_
-            rw [show d1 * W + (d2 + (n2 - 1 : Int)).toNat + (k + 1) = d1' * W + (d2' + (n2 - 1 : Int)).toNat + k by omega]
-          rw [htail_eq]
-          have h0_bool : ((d1 : Int) == 0 && d2 == 0) = (d1 == 0 && d2 == 0) := by
-            cases d1 with
-            | zero => simp
-            | succ n =>
-                have h1 : (((n + 1 : Nat) : Int) == 0) = false := beq_eq_false_iff_ne.mpr (by omega)
-                have h2 : ((n + 1 : Nat) == 0) = false := beq_eq_false_iff_ne.mpr (by omega)
-                rw [h1, h2]
-          rw [h0_bool]; push_cast
-          split_ifs <;> ring
-        split_ifs with hlt
-        · exact hstep_off d1 (d2 + 1) (by omega) (by omega) (by omega) (fun h => by have := hd10 h; omega)
-        · exact hstep_off (d1 + 1) (-(n2 - 1 : Int)) (by rw [Nat.succ_mul]; dsimp only [W]; omega) (by omega) (by omega) (by omega)
-
-lemma padRowsLoop_length (n2 : Nat) (zs : List Int) (hz : zs.length = n2 - 1) :
-    ∀ (r : Nat) (xs : List Int), xs.length = r * n2 → (padRowsLoop n2 zs r xs).length = r * (n2 + (n2 - 1))
-  | 0, _, _ => by simp [padRowsLoop]
-  | r + 1, xs, hlen => by
-      simp only [padRowsLoop, List.length_append, List.length_take, hz]
-      rw [padRowsLoop_length n2 zs hz r (xs.drop n2) (by rw [List.length_drop, hlen, Nat.succ_mul, Nat.add_sub_cancel])]
-      have hmin : min n2 xs.length = n2 := Nat.min_eq_left (by rw [hlen]; nlinarith)
-      rw [hmin]; ring
-
-lemma padRows_length {n1 n2 : Nat} (hn2 : 1 ≤ n2) {xs : List Int} (hx : xs.length = n1 * n2) :
-    (padRows n1 n2 xs).length = n1 * (2 * n2 - 1) := by
-  unfold padRows
-  rw [padRowsLoop_length n2 (List.replicate (n2 - 1) 0) (List.length_replicate) n1 xs hx]
-  congr 1; omega
-
-lemma padRowsLoop_getD (n2 : Nat) (hn2 : 1 ≤ n2) :
-    ∀ (r : Nat) (xs : List Int) (j : Nat), xs.length = r * n2 → j < r * (2 * n2 - 1) →
-      (padRowsLoop n2 (List.replicate (n2 - 1) 0) r xs).getD j 0 =
-        if j % (2 * n2 - 1) < n2 then xs.getD ((j / (2 * n2 - 1)) * n2 + j % (2 * n2 - 1)) 0 else 0
-  | 0, _, _, _, hj => by simp at hj
-  | r + 1, xs, j, hlen, hj => by
-      set W := 2 * n2 - 1
-      have hW : W = n2 + (n2 - 1) := by omega
-      have hWpos : 0 < W := by omega
-      have htake_len : (xs.take n2).length = n2 := by rw [List.length_take, hlen]; exact Nat.min_eq_left (by nlinarith)
-      simp only [padRowsLoop]
-      by_cases hjW : j < W
-      · have hdiv : j / W = 0 := Nat.div_eq_of_lt hjW
-        have hmod : j % W = j := Nat.mod_eq_of_lt hjW
-        rw [hdiv, hmod, Nat.zero_mul, Nat.zero_add]
-        by_cases hjn2 : j < n2
-        · simp only [hjn2, ↓reduceIte]
-          have h1 : ((xs.take n2 ++ List.replicate (n2 - 1) 0 ++ padRowsLoop n2 (List.replicate (n2 - 1) 0) r (xs.drop n2)).getD j 0) =
-              (xs.take n2).getD j 0 := by
-            simp only [List.getD, List.append_assoc, List.getElem?_append_left (by rw [htake_len]; exact hjn2)]
-          rw [h1]; simp only [List.getD, List.getElem?_take_of_lt hjn2]
-        · simp only [hjn2, ↓reduceIte]
-          have hsub : j - n2 < (List.replicate (n2 - 1) (0 : Int)).length := by rw [List.length_replicate]; omega
-          have h1 : ((xs.take n2 ++ (List.replicate (n2 - 1) 0 ++ padRowsLoop n2 (List.replicate (n2 - 1) 0) r (xs.drop n2))).getD j 0) =
-              (List.replicate (n2 - 1) 0).getD (j - n2) 0 := by
-            simp only [List.getD]
-            rw [List.getElem?_append_right (by rw [htake_len]; omega), htake_len]
-            rw [List.getElem?_append_left (by exact hsub)]
-          rw [List.append_assoc, h1]
-          simp only [List.getD, List.getElem?_replicate, show j - n2 < n2 - 1 by omega, ↓reduceIte, Option.getD_some]
-      · have hge : W ≤ j := by omega
-        have hpref_len : (xs.take n2 ++ List.replicate (n2 - 1) 0).length = W := by
-          rw [List.length_append, htake_len, List.length_replicate]; omega
-        have h1 : ((xs.take n2 ++ List.replicate (n2 - 1) 0 ++ padRowsLoop n2 (List.replicate (n2 - 1) 0) r (xs.drop n2)).getD j 0) =
-            (padRowsLoop n2 (List.replicate (n2 - 1) 0) r (xs.drop n2)).getD (j - W) 0 := by
-          simp only [List.getD]
-          rw [List.getElem?_append_right (by rw [hpref_len]; exact hge), hpref_len]
-        have hsubW : j - W < r * (2 * n2 - 1) := by
-          have : j < r * W + W := by simpa [W, Nat.succ_mul] using hj
-          change j - W < r * W; omega
-        rw [h1, padRowsLoop_getD n2 hn2 r (xs.drop n2) (j - W) (by rw [List.length_drop, hlen, Nat.succ_mul, Nat.add_sub_cancel]) hsubW]
-        have hdiv : j / W = (j - W) / W + 1 := by
-          have := Nat.div_eq_sub_div hWpos hge; omega
-        have hmod : j % W = (j - W) % W := by
-          have := Nat.mod_eq_sub_mod hge; exact this
-        rw [hdiv, hmod]
-        split_ifs
-        · simp only [List.getD, List.getElem?_drop]; congr 2; ring
-        · rfl
-
-lemma padRows_getD {n1 n2 : Nat} (hn2 : 1 ≤ n2) {xs : List Int} (hx : xs.length = n1 * n2)
-    {j : Nat} (hj : j < n1 * (2 * n2 - 1)) :
-    (padRows n1 n2 xs).getD j 0 =
-      if j % (2 * n2 - 1) < n2 then xs.getD ((j / (2 * n2 - 1)) * n2 + j % (2 * n2 - 1)) 0 else 0 :=
-  padRowsLoop_getD n2 hn2 n1 xs j hx hj
-
-noncomputable def poly2DPadRe (Pr Pi : List Int) (n1 n2 : Nat) (x y : ℝ) : ℝ :=
-  let W := 2 * n2 - 1
-  ∑ j ∈ Finset.range (n1 * W),
-    ((Pr.getD j 0 : ℝ) * Real.cos (2 * Real.pi * (((j / W : Nat) : ℝ) * x + ((j % W : Nat) : ℝ) * y)) -
-     (Pi.getD j 0 : ℝ) * Real.sin (2 * Real.pi * (((j / W : Nat) : ℝ) * x + ((j % W : Nat) : ℝ) * y)))
-
-noncomputable def poly2DPadIm (Pr Pi : List Int) (n1 n2 : Nat) (x y : ℝ) : ℝ :=
-  let W := 2 * n2 - 1
-  ∑ j ∈ Finset.range (n1 * W),
-    ((Pr.getD j 0 : ℝ) * Real.sin (2 * Real.pi * (((j / W : Nat) : ℝ) * x + ((j % W : Nat) : ℝ) * y)) +
-     (Pi.getD j 0 : ℝ) * Real.cos (2 * Real.pi * (((j / W : Nat) : ℝ) * x + ((j % W : Nat) : ℝ) * y)))
-
-private lemma mom2D_iter_cos (D : NormDensity) (blk1 blk2 : Nat) (d1 d2 : Int) :
-    (∫ x in (-1 / 2 : ℝ)..(1 / 2), blkWeight D blk1 x *
-      (∫ y in (-1 / 2 : ℝ)..(1 / 2), blkWeight D blk2 y *
-        Real.cos (2 * Real.pi * ((d1 : ℝ) * x + (d2 : ℝ) * y)))) =
-      mom2DRe D blk1 blk2 d1 d2 := by
-  have hinner : ∀ x : ℝ, (∫ y in (-1 / 2 : ℝ)..(1 / 2), blkWeight D blk2 y *
-      Real.cos (2 * Real.pi * ((d1 : ℝ) * x + (d2 : ℝ) * y))) =
-      Real.cos (2 * Real.pi * (d1 : ℝ) * x) * blkMomRe D blk2 d2 +
-      (-Real.sin (2 * Real.pi * (d1 : ℝ) * x)) * (-blkMomIm D blk2 d2) := by
-    intro x
-    have heq : (fun y => blkWeight D blk2 y * Real.cos (2 * Real.pi * ((d1 : ℝ) * x + (d2 : ℝ) * y))) =
-        fun y => Real.cos (2 * Real.pi * (d1 : ℝ) * x) * (blkWeight D blk2 y * Real.cos (2 * Real.pi * (d2 : ℝ) * y)) +
-                 Real.sin (2 * Real.pi * (d1 : ℝ) * x) * (blkWeight D blk2 y * (-Real.sin (2 * Real.pi * (d2 : ℝ) * y))) := by
-      ext y
-      have harg : 2 * Real.pi * ((d1 : ℝ) * x + (d2 : ℝ) * y) =
-          2 * Real.pi * (d1 : ℝ) * x + 2 * Real.pi * (d2 : ℝ) * y := by ring
-      rw [harg, Real.cos_add]; ring
-    have i1 := (blkWeight_mul_cont_intervalIntegrable D blk2 (φ := fun y => Real.cos (2 * Real.pi * (d2 : ℝ) * y))
-      (by fun_prop) ⟨1, fun y => Real.abs_cos_le_one _⟩).const_mul (Real.cos (2 * Real.pi * (d1 : ℝ) * x))
-    have i2 := (blkWeight_mul_cont_intervalIntegrable D blk2 (φ := fun y => -Real.sin (2 * Real.pi * (d2 : ℝ) * y))
-      (by fun_prop) ⟨1, fun y => by rw [abs_neg]; exact Real.abs_sin_le_one _⟩).const_mul (Real.sin (2 * Real.pi * (d1 : ℝ) * x))
-    rw [heq, intervalIntegral.integral_add i1 i2, intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
-    unfold blkMomRe blkMomIm; ring
-  simp_rw [hinner]
-  have heq2 : (fun x => blkWeight D blk1 x *
-      (Real.cos (2 * Real.pi * (d1 : ℝ) * x) * blkMomRe D blk2 d2 +
-       (-Real.sin (2 * Real.pi * (d1 : ℝ) * x)) * (-blkMomIm D blk2 d2))) =
-      fun x => blkMomRe D blk2 d2 * (blkWeight D blk1 x * Real.cos (2 * Real.pi * (d1 : ℝ) * x)) +
-               (-blkMomIm D blk2 d2) * (blkWeight D blk1 x * (-Real.sin (2 * Real.pi * (d1 : ℝ) * x))) := by
-    ext x; ring
-  have j1 := (blkWeight_mul_cont_intervalIntegrable D blk1 (φ := fun x => Real.cos (2 * Real.pi * (d1 : ℝ) * x))
-    (by fun_prop) ⟨1, fun x => Real.abs_cos_le_one _⟩).const_mul (blkMomRe D blk2 d2)
-  have j2 := (blkWeight_mul_cont_intervalIntegrable D blk1 (φ := fun x => -Real.sin (2 * Real.pi * (d1 : ℝ) * x))
-    (by fun_prop) ⟨1, fun x => by rw [abs_neg]; exact Real.abs_sin_le_one _⟩).const_mul (-blkMomIm D blk2 d2)
-  rw [heq2, intervalIntegral.integral_add j1 j2, intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
-  unfold mom2DRe blkMomRe blkMomIm; ring
-
-private lemma mom2D_iter_neg_sin (D : NormDensity) (blk1 blk2 : Nat) (d1 d2 : Int) :
-    (∫ x in (-1 / 2 : ℝ)..(1 / 2), blkWeight D blk1 x *
-      (∫ y in (-1 / 2 : ℝ)..(1 / 2), blkWeight D blk2 y *
-        (-Real.sin (2 * Real.pi * ((d1 : ℝ) * x + (d2 : ℝ) * y))))) =
-      mom2DIm D blk1 blk2 d1 d2 := by
-  have hinner : ∀ x : ℝ, (∫ y in (-1 / 2 : ℝ)..(1 / 2), blkWeight D blk2 y *
-      (-Real.sin (2 * Real.pi * ((d1 : ℝ) * x + (d2 : ℝ) * y)))) =
-      (-Real.sin (2 * Real.pi * (d1 : ℝ) * x)) * blkMomRe D blk2 d2 +
-      Real.cos (2 * Real.pi * (d1 : ℝ) * x) * blkMomIm D blk2 d2 := by
-    intro x
-    have heq : (fun y => blkWeight D blk2 y * (-Real.sin (2 * Real.pi * ((d1 : ℝ) * x + (d2 : ℝ) * y)))) =
-        fun y => (-Real.sin (2 * Real.pi * (d1 : ℝ) * x)) * (blkWeight D blk2 y * Real.cos (2 * Real.pi * (d2 : ℝ) * y)) +
-                 Real.cos (2 * Real.pi * (d1 : ℝ) * x) * (blkWeight D blk2 y * (-Real.sin (2 * Real.pi * (d2 : ℝ) * y))) := by
-      ext y
-      have harg : 2 * Real.pi * ((d1 : ℝ) * x + (d2 : ℝ) * y) =
-          2 * Real.pi * (d1 : ℝ) * x + 2 * Real.pi * (d2 : ℝ) * y := by ring
-      rw [harg, Real.sin_add]; ring
-    have i1 := (blkWeight_mul_cont_intervalIntegrable D blk2 (φ := fun y => Real.cos (2 * Real.pi * (d2 : ℝ) * y))
-      (by fun_prop) ⟨1, fun y => Real.abs_cos_le_one _⟩).const_mul (-Real.sin (2 * Real.pi * (d1 : ℝ) * x))
-    have i2 := (blkWeight_mul_cont_intervalIntegrable D blk2 (φ := fun y => -Real.sin (2 * Real.pi * (d2 : ℝ) * y))
-      (by fun_prop) ⟨1, fun y => by rw [abs_neg]; exact Real.abs_sin_le_one _⟩).const_mul (Real.cos (2 * Real.pi * (d1 : ℝ) * x))
-    rw [heq, intervalIntegral.integral_add i1 i2, intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
-    unfold blkMomRe blkMomIm; ring
-  simp_rw [hinner]
-  have heq2 : (fun x => blkWeight D blk1 x *
-      ((-Real.sin (2 * Real.pi * (d1 : ℝ) * x)) * blkMomRe D blk2 d2 +
-       Real.cos (2 * Real.pi * (d1 : ℝ) * x) * blkMomIm D blk2 d2)) =
-      fun x => blkMomRe D blk2 d2 * (blkWeight D blk1 x * (-Real.sin (2 * Real.pi * (d1 : ℝ) * x))) +
-               blkMomIm D blk2 d2 * (blkWeight D blk1 x * Real.cos (2 * Real.pi * (d1 : ℝ) * x)) := by
-    ext x; ring
-  have j1 := (blkWeight_mul_cont_intervalIntegrable D blk1 (φ := fun x => -Real.sin (2 * Real.pi * (d1 : ℝ) * x))
-    (by fun_prop) ⟨1, fun x => by rw [abs_neg]; exact Real.abs_sin_le_one _⟩).const_mul (blkMomRe D blk2 d2)
-  have j2 := (blkWeight_mul_cont_intervalIntegrable D blk1 (φ := fun x => Real.cos (2 * Real.pi * (d1 : ℝ) * x))
-    (by fun_prop) ⟨1, fun x => Real.abs_cos_le_one _⟩).const_mul (blkMomIm D blk2 d2)
-  rw [heq2, intervalIntegral.integral_add j1 j2, intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
-  unfold mom2DIm blkMomRe blkMomIm; ring
-
-private lemma poly2DPad_sq_expand (Pr Pi : List Int) (n1 n2 : Nat) (x y : ℝ) :
-    poly2DPadRe Pr Pi n1 n2 x y ^ 2 + poly2DPadIm Pr Pi n1 n2 x y ^ 2 =
-      ∑ p ∈ Finset.range (n1 * (2 * n2 - 1)), ∑ q ∈ Finset.range (n1 * (2 * n2 - 1)),
-        let W := 2 * n2 - 1
-        let d1 : Int := ((q / W : Nat) : Int) - ((p / W : Nat) : Int)
-        let d2 : Int := ((q % W : Nat) : Int) - ((p % W : Nat) : Int)
-        (((Pr.getD p 0 : ℝ) * (Pr.getD q 0 : ℝ) + (Pi.getD p 0 : ℝ) * (Pi.getD q 0 : ℝ)) *
-          Real.cos (2 * Real.pi * ((d1 : ℝ) * x + (d2 : ℝ) * y)) +
-         ((Pr.getD p 0 : ℝ) * (Pi.getD q 0 : ℝ) - (Pi.getD p 0 : ℝ) * (Pr.getD q 0 : ℝ)) *
-          (-Real.sin (2 * Real.pi * ((d1 : ℝ) * x + (d2 : ℝ) * y)))) := by
-  unfold poly2DPadRe poly2DPadIm
-  rw [sq, sq]
-  simp only [Finset.sum_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => ?_
-  set W := 2 * n2 - 1
-  have hc := Real.cos_sub (2 * Real.pi * (((q / W : Nat) : ℝ) * x + ((q % W : Nat) : ℝ) * y))
-                          (2 * Real.pi * (((p / W : Nat) : ℝ) * x + ((p % W : Nat) : ℝ) * y))
-  have hs := Real.sin_sub (2 * Real.pi * (((q / W : Nat) : ℝ) * x + ((q % W : Nat) : ℝ) * y))
-                          (2 * Real.pi * (((p / W : Nat) : ℝ) * x + ((p % W : Nat) : ℝ) * y))
-  have ha : 2 * Real.pi * (((((q / W : Nat) : Int) - ((p / W : Nat) : Int) : Int) : ℝ) * x +
-                           ((((q % W : Nat) : Int) - ((p % W : Nat) : Int) : Int) : ℝ) * y) =
-      2 * Real.pi * (((q / W : Nat) : ℝ) * x + ((q % W : Nat) : ℝ) * y) -
-      2 * Real.pi * (((p / W : Nat) : ℝ) * x + ((p % W : Nat) : ℝ) * y) := by
-    simp only [Int.cast_sub, Int.cast_natCast]; ring
-  rw [ha, hc, hs]; ring
-
-private lemma poly2DPad_iter_integral (D : NormDensity) (blk1 blk2 : Nat)
-    (Pr Pi : List Int) (n1 n2 : Nat) :
-    (∫ x in (-1 / 2 : ℝ)..(1 / 2), blkWeight D blk1 x *
-      (∫ y in (-1 / 2 : ℝ)..(1 / 2), blkWeight D blk2 y *
-        (poly2DPadRe Pr Pi n1 n2 x y ^ 2 + poly2DPadIm Pr Pi n1 n2 x y ^ 2))) =
-      ∑ p ∈ Finset.range (n1 * (2 * n2 - 1)), ∑ q ∈ Finset.range (n1 * (2 * n2 - 1)),
-        let W := 2 * n2 - 1
-        let d1 : Int := ((q / W : Nat) : Int) - ((p / W : Nat) : Int)
-        let d2 : Int := ((q % W : Nat) : Int) - ((p % W : Nat) : Int)
-        (((Pr.getD p 0 : ℝ) * (Pr.getD q 0 : ℝ) + (Pi.getD p 0 : ℝ) * (Pi.getD q 0 : ℝ)) *
-          mom2DRe D blk1 blk2 d1 d2 +
-         ((Pr.getD p 0 : ℝ) * (Pi.getD q 0 : ℝ) - (Pi.getD p 0 : ℝ) * (Pr.getD q 0 : ℝ)) *
-          mom2DIm D blk1 blk2 d1 d2) := by
-  set W := 2 * n2 - 1
-  set M := n1 * W
-  let a : Nat → Nat → ℝ := fun p q => (Pr.getD p 0 : ℝ) * (Pr.getD q 0 : ℝ) + (Pi.getD p 0 : ℝ) * (Pi.getD q 0 : ℝ)
-  let b : Nat → Nat → ℝ := fun p q => (Pr.getD p 0 : ℝ) * (Pi.getD q 0 : ℝ) - (Pi.getD p 0 : ℝ) * (Pr.getD q 0 : ℝ)
-  let d1 : Nat → Nat → Int := fun p q => ((q / W : Nat) : Int) - ((p / W : Nat) : Int)
-  let d2 : Nat → Nat → Int := fun p q => ((q % W : Nat) : Int) - ((p % W : Nat) : Int)
-  have hinner : ∀ x : ℝ, (∫ y in (-1 / 2 : ℝ)..(1 / 2), blkWeight D blk2 y *
-      (poly2DPadRe Pr Pi n1 n2 x y ^ 2 + poly2DPadIm Pr Pi n1 n2 x y ^ 2)) =
-      ∑ p ∈ Finset.range M, ∑ q ∈ Finset.range M,
-        (a p q * (∫ y in (-1 / 2 : ℝ)..(1 / 2), blkWeight D blk2 y * Real.cos (2 * Real.pi * ((d1 p q : ℝ) * x + (d2 p q : ℝ) * y))) +
-         b p q * (∫ y in (-1 / 2 : ℝ)..(1 / 2), blkWeight D blk2 y * (-Real.sin (2 * Real.pi * ((d1 p q : ℝ) * x + (d2 p q : ℝ) * y))))) := by
-    intro x
-    have heq : (fun y => blkWeight D blk2 y * (poly2DPadRe Pr Pi n1 n2 x y ^ 2 + poly2DPadIm Pr Pi n1 n2 x y ^ 2)) =
-        fun y => ∑ p ∈ Finset.range M, ∑ q ∈ Finset.range M,
-          (a p q * (blkWeight D blk2 y * Real.cos (2 * Real.pi * ((d1 p q : ℝ) * x + (d2 p q : ℝ) * y))) +
-           b p q * (blkWeight D blk2 y * (-Real.sin (2 * Real.pi * ((d1 p q : ℝ) * x + (d2 p q : ℝ) * y))))) := by
-      ext y; rw [poly2DPad_sq_expand, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun p _ => ?_; rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun q _ => by dsimp only [a, b, d1, d2]; ring
-    have hc : ∀ p q, IntervalIntegrable (fun y => a p q * (blkWeight D blk2 y *
-        Real.cos (2 * Real.pi * ((d1 p q : ℝ) * x + (d2 p q : ℝ) * y)))) volume (-1 / 2 : ℝ) (1 / 2) :=
-      fun p q => (blkWeight_mul_cont_intervalIntegrable D blk2 (by fun_prop) ⟨1, fun y => Real.abs_cos_le_one _⟩).const_mul _
-    have hs : ∀ p q, IntervalIntegrable (fun y => b p q * (blkWeight D blk2 y *
-        (-Real.sin (2 * Real.pi * ((d1 p q : ℝ) * x + (d2 p q : ℝ) * y))))) volume (-1 / 2 : ℝ) (1 / 2) :=
-      fun p q => (blkWeight_mul_cont_intervalIntegrable D blk2 (by fun_prop)
-        ⟨1, fun y => by rw [abs_neg]; exact Real.abs_sin_le_one _⟩).const_mul _
-    rw [heq, intervalIntegral.integral_finsetSum fun p _ =>
-          intervalIntegrable_sum_fun (Finset.range M) _ fun q _ => (hc p q).add (hs p q)]
-    refine Finset.sum_congr rfl fun p _ => ?_
-    rw [intervalIntegral.integral_finsetSum fun q _ => (hc p q).add (hs p q)]
-    refine Finset.sum_congr rfl fun q _ => ?_
-    rw [intervalIntegral.integral_add (hc p q) (hs p q), intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
-  simp_rw [hinner]
-  have hcos_eq : ∀ p q x, (∫ y in (-1 / 2 : ℝ)..(1 / 2), blkWeight D blk2 y *
-      Real.cos (2 * Real.pi * ((d1 p q : ℝ) * x + (d2 p q : ℝ) * y))) =
-      Real.cos (2 * Real.pi * (d1 p q : ℝ) * x) * blkMomRe D blk2 (d2 p q) +
-      Real.sin (2 * Real.pi * (d1 p q : ℝ) * x) * blkMomIm D blk2 (d2 p q) := by
-    intro p q x
-    have h := blkWeight_mul_cont_intervalIntegrable D blk2 (φ := fun y => Real.cos (2 * Real.pi * (d2 p q : ℝ) * y))
-      (by fun_prop) ⟨1, fun y => Real.abs_cos_le_one _⟩
-    have h' := blkWeight_mul_cont_intervalIntegrable D blk2 (φ := fun y => -Real.sin (2 * Real.pi * (d2 p q : ℝ) * y))
-      (by fun_prop) ⟨1, fun y => by rw [abs_neg]; exact Real.abs_sin_le_one _⟩
-    have heq : (fun y => blkWeight D blk2 y * Real.cos (2 * Real.pi * ((d1 p q : ℝ) * x + (d2 p q : ℝ) * y))) =
-        fun y => Real.cos (2 * Real.pi * (d1 p q : ℝ) * x) * (blkWeight D blk2 y * Real.cos (2 * Real.pi * (d2 p q : ℝ) * y)) +
-                 Real.sin (2 * Real.pi * (d1 p q : ℝ) * x) * (blkWeight D blk2 y * (-Real.sin (2 * Real.pi * (d2 p q : ℝ) * y))) := by
-      ext y; rw [show 2 * Real.pi * ((d1 p q : ℝ) * x + (d2 p q : ℝ) * y) =
-        2 * Real.pi * (d1 p q : ℝ) * x + 2 * Real.pi * (d2 p q : ℝ) * y by ring, Real.cos_add]; ring
-    rw [heq, intervalIntegral.integral_add (h.const_mul _) (h'.const_mul _),
-        intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]; unfold blkMomRe blkMomIm; ring
-  have hsin_eq : ∀ p q x, (∫ y in (-1 / 2 : ℝ)..(1 / 2), blkWeight D blk2 y *
-      (-Real.sin (2 * Real.pi * ((d1 p q : ℝ) * x + (d2 p q : ℝ) * y)))) =
-      (-Real.sin (2 * Real.pi * (d1 p q : ℝ) * x)) * blkMomRe D blk2 (d2 p q) +
-      Real.cos (2 * Real.pi * (d1 p q : ℝ) * x) * blkMomIm D blk2 (d2 p q) := by
-    intro p q x
-    have h := blkWeight_mul_cont_intervalIntegrable D blk2 (φ := fun y => Real.cos (2 * Real.pi * (d2 p q : ℝ) * y))
-      (by fun_prop) ⟨1, fun y => Real.abs_cos_le_one _⟩
-    have h' := blkWeight_mul_cont_intervalIntegrable D blk2 (φ := fun y => -Real.sin (2 * Real.pi * (d2 p q : ℝ) * y))
-      (by fun_prop) ⟨1, fun y => by rw [abs_neg]; exact Real.abs_sin_le_one _⟩
-    have heq : (fun y => blkWeight D blk2 y * (-Real.sin (2 * Real.pi * ((d1 p q : ℝ) * x + (d2 p q : ℝ) * y)))) =
-        fun y => (-Real.sin (2 * Real.pi * (d1 p q : ℝ) * x)) * (blkWeight D blk2 y * Real.cos (2 * Real.pi * (d2 p q : ℝ) * y)) +
-                 Real.cos (2 * Real.pi * (d1 p q : ℝ) * x) * (blkWeight D blk2 y * (-Real.sin (2 * Real.pi * (d2 p q : ℝ) * y))) := by
-      ext y; rw [show 2 * Real.pi * ((d1 p q : ℝ) * x + (d2 p q : ℝ) * y) =
-        2 * Real.pi * (d1 p q : ℝ) * x + 2 * Real.pi * (d2 p q : ℝ) * y by ring, Real.sin_add]; ring
-    rw [heq, intervalIntegral.integral_add (h.const_mul _) (h'.const_mul _),
-        intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]; unfold blkMomRe blkMomIm; ring
-  have hint_c : ∀ p q, IntervalIntegrable (fun x => a p q * (blkWeight D blk1 x *
-      (∫ y in (-1 / 2 : ℝ)..(1 / 2), blkWeight D blk2 y * Real.cos (2 * Real.pi * ((d1 p q : ℝ) * x + (d2 p q : ℝ) * y)))))
-      volume (-1 / 2 : ℝ) (1 / 2) := by
-    intro p q; simp_rw [hcos_eq p q]
-    refine (blkWeight_mul_cont_intervalIntegrable D blk1 (by fun_prop)
-      ⟨|blkMomRe D blk2 (d2 p q)| + |blkMomIm D blk2 (d2 p q)|, fun x => ?_⟩).const_mul _
-    calc _ ≤ |Real.cos (2 * Real.pi * (d1 p q : ℝ) * x) * blkMomRe D blk2 (d2 p q)| +
-             |Real.sin (2 * Real.pi * (d1 p q : ℝ) * x) * blkMomIm D blk2 (d2 p q)| := abs_add_le _ _
-      _ ≤ _ := by rw [abs_mul, abs_mul]; nlinarith [Real.abs_cos_le_one (2 * Real.pi * (d1 p q : ℝ) * x),
-          Real.abs_sin_le_one (2 * Real.pi * (d1 p q : ℝ) * x), abs_nonneg (blkMomRe D blk2 (d2 p q)), abs_nonneg (blkMomIm D blk2 (d2 p q))]
-  have hint_s : ∀ p q, IntervalIntegrable (fun x => b p q * (blkWeight D blk1 x *
-      (∫ y in (-1 / 2 : ℝ)..(1 / 2), blkWeight D blk2 y * (-Real.sin (2 * Real.pi * ((d1 p q : ℝ) * x + (d2 p q : ℝ) * y))))))
-      volume (-1 / 2 : ℝ) (1 / 2) := by
-    intro p q; simp_rw [hsin_eq p q]
-    refine (blkWeight_mul_cont_intervalIntegrable D blk1 (by fun_prop)
-      ⟨|blkMomRe D blk2 (d2 p q)| + |blkMomIm D blk2 (d2 p q)|, fun x => ?_⟩).const_mul _
-    calc _ ≤ |(-Real.sin (2 * Real.pi * (d1 p q : ℝ) * x)) * blkMomRe D blk2 (d2 p q)| +
-             |Real.cos (2 * Real.pi * (d1 p q : ℝ) * x) * blkMomIm D blk2 (d2 p q)| := abs_add_le _ _
-      _ ≤ _ := by rw [abs_mul, abs_mul, abs_neg]; nlinarith [Real.abs_cos_le_one (2 * Real.pi * (d1 p q : ℝ) * x),
-          Real.abs_sin_le_one (2 * Real.pi * (d1 p q : ℝ) * x), abs_nonneg (blkMomRe D blk2 (d2 p q)), abs_nonneg (blkMomIm D blk2 (d2 p q))]
-  have houter : (fun x => blkWeight D blk1 x * ∑ p ∈ Finset.range M, ∑ q ∈ Finset.range M,
-      (a p q * (∫ y in (-1 / 2 : ℝ)..(1 / 2), blkWeight D blk2 y * Real.cos (2 * Real.pi * ((d1 p q : ℝ) * x + (d2 p q : ℝ) * y))) +
-       b p q * (∫ y in (-1 / 2 : ℝ)..(1 / 2), blkWeight D blk2 y * (-Real.sin (2 * Real.pi * ((d1 p q : ℝ) * x + (d2 p q : ℝ) * y)))))) =
-      fun x => ∑ p ∈ Finset.range M, ∑ q ∈ Finset.range M,
-        (a p q * (blkWeight D blk1 x * (∫ y in (-1 / 2 : ℝ)..(1 / 2), blkWeight D blk2 y * Real.cos (2 * Real.pi * ((d1 p q : ℝ) * x + (d2 p q : ℝ) * y)))) +
-         b p q * (blkWeight D blk1 x * (∫ y in (-1 / 2 : ℝ)..(1 / 2), blkWeight D blk2 y * (-Real.sin (2 * Real.pi * ((d1 p q : ℝ) * x + (d2 p q : ℝ) * y)))))) := by
-    ext x; rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun p _ => ?_; rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun q _ => by ring
-  rw [houter, intervalIntegral.integral_finsetSum fun p _ =>
-        intervalIntegrable_sum_fun (Finset.range M) _ fun q _ => (hint_c p q).add (hint_s p q)]
-  refine Finset.sum_congr rfl fun p _ => ?_
-  rw [intervalIntegral.integral_finsetSum fun q _ => (hint_c p q).add (hint_s p q)]
-  refine Finset.sum_congr rfl fun q _ => ?_
-  rw [intervalIntegral.integral_add (hint_c p q) (hint_s p q),
-      intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
-      mom2D_iter_cos, mom2D_iter_neg_sin]
-
-lemma toep2D_autocorr_nonneg {D : NormDensity} (hΩ : D.Ω ≤ 7 / 5) {blk1 n1 blk2 n2 : Nat}
-    (hn1 : 1 ≤ n1) (hn2 : 1 ≤ n2) {Cr Ci : List Int} (hCr : Cr.length = n1 * n2) (hCi : Ci.length = n1 * n2) :
-    let W := 2 * n2 - 1
-    let wTot := n1 * W
-    let qs := autocorr (padRows n1 n2 Cr) (padRows n1 n2 Ci)
-    0 ≤ ∑ k ∈ Finset.range wTot,
-      let idx := (n2 - 1) + k
-      let dd1 := idx / W
-      let dd2 : Int := (idx % W : Nat) - (n2 - 1 : Int)
-      if dd1 ≥ n1 then 0
-      else (if dd1 == 0 && dd2 == 0 then (1 : ℝ) else 2) *
-        (((qs.getD k (0, 0)).1 : ℝ) * mom2DRe D blk1 blk2 (dd1 : Int) dd2 +
-         ((qs.getD k (0, 0)).2 : ℝ) * mom2DIm D blk1 blk2 (dd1 : Int) dd2) := by
-  dsimp only
-  set W := 2 * n2 - 1
-  set wTot := n1 * W
-  set Pr := padRows n1 n2 Cr
-  set Pi := padRows n1 n2 Ci
-  have hPr_len : Pr.length = wTot := padRows_length hn2 hCr
-  have hPi_len : Pi.length = wTot := padRows_length hn2 hCi
-  have hWpos : 0 < W := by omega
-  have hnn_int : 0 ≤ ∫ x in (-1 / 2 : ℝ)..(1 / 2), blkWeight D blk1 x *
-      (∫ y in (-1 / 2 : ℝ)..(1 / 2), blkWeight D blk2 y *
-        (poly2DPadRe Pr Pi n1 n2 x y ^ 2 + poly2DPadIm Pr Pi n1 n2 x y ^ 2)) :=
-    intervalIntegral.integral_nonneg (by norm_num) fun x hx =>
-      mul_nonneg (blkWeight_nonneg hΩ blk1 hx)
-        (intervalIntegral.integral_nonneg (by norm_num) fun y hy =>
-          mul_nonneg (blkWeight_nonneg hΩ blk2 hy) (by positivity))
-  rw [poly2DPad_iter_integral, sum_sq_split_diag] at hnn_int
-  have hzero_pad : ∀ p < wTot, ¬(p % W < n2) → Pr.getD p 0 = 0 ∧ Pi.getD p 0 = 0 := by
-    intro p hp hnot
-    exact ⟨by rw [padRows_getD hn2 hCr hp, if_neg hnot], by rw [padRows_getD hn2 hCi hp, if_neg hnot]⟩
-  have hpair_eq : ∀ k ∈ Finset.Ico 1 wTot, ∀ p ∈ Finset.range (wTot - k),
-      let idx := (n2 - 1) + k
-      let dd1 := idx / W
-      let dd2 : Int := (idx % W : Nat) - (n2 - 1 : Int)
-      (((Pr.getD p 0 : ℝ) * (Pr.getD (p + k) 0 : ℝ) + (Pi.getD p 0 : ℝ) * (Pi.getD (p + k) 0 : ℝ)) *
-          mom2DRe D blk1 blk2 (((p + k) / W : Nat) - (p / W : Nat)) (((p + k) % W : Nat) - (p % W : Nat)) +
-       ((Pr.getD p 0 : ℝ) * (Pi.getD (p + k) 0 : ℝ) - (Pi.getD p 0 : ℝ) * (Pr.getD (p + k) 0 : ℝ)) *
-          mom2DIm D blk1 blk2 (((p + k) / W : Nat) - (p / W : Nat)) (((p + k) % W : Nat) - (p % W : Nat))) +
-      (((Pr.getD (p + k) 0 : ℝ) * (Pr.getD p 0 : ℝ) + (Pi.getD (p + k) 0 : ℝ) * (Pi.getD p 0 : ℝ)) *
-          mom2DRe D blk1 blk2 ((p / W : Nat) - ((p + k) / W : Nat)) ((p % W : Nat) - ((p + k) % W : Nat)) +
-       ((Pr.getD (p + k) 0 : ℝ) * (Pi.getD p 0 : ℝ) - (Pi.getD (p + k) 0 : ℝ) * (Pr.getD p 0 : ℝ)) *
-          mom2DIm D blk1 blk2 ((p / W : Nat) - ((p + k) / W : Nat)) ((p % W : Nat) - ((p + k) % W : Nat))) =
-      if dd1 ≥ n1 then 0
-      else 2 * (((Pr.getD p 0 : ℝ) * (Pr.getD (p + k) 0 : ℝ) + (Pi.getD p 0 : ℝ) * (Pi.getD (p + k) 0 : ℝ)) *
-                  mom2DRe D blk1 blk2 (dd1 : Int) dd2 +
-                ((Pr.getD p 0 : ℝ) * (Pi.getD (p + k) 0 : ℝ) - (Pi.getD p 0 : ℝ) * (Pr.getD (p + k) 0 : ℝ)) *
-                  mom2DIm D blk1 blk2 (dd1 : Int) dd2) := by
-    intro k hk p hp
-    simp only [Finset.mem_Ico] at hk; simp only [Finset.mem_range] at hp
-    by_cases hvalid : p % W < n2 ∧ (p + k) % W < n2
-    · obtain ⟨hp2, hq2⟩ := hvalid
-      have hp_eq := Nat.div_add_mod p W
-      have hq_eq := Nat.div_add_mod (p + k) W
-      have hp1_lt : p / W < n1 := Nat.div_lt_of_lt_mul (by rw [Nat.mul_comm]; exact lt_of_lt_of_le (by omega) (le_refl wTot))
-      have hq1_lt : (p + k) / W < n1 := Nat.div_lt_of_lt_mul (by rw [Nat.mul_comm]; exact lt_of_lt_of_le (by omega) (le_refl wTot))
-      have hq1_ge : p / W ≤ (p + k) / W := Nat.div_le_div_right (by omega)
-      have hrem_lt : (p + k) % W + (n2 - 1) - p % W < W := by omega
-      have hrem_ge : p % W ≤ (p + k) % W + (n2 - 1) := by omega
-      have hidx_eq : (n2 - 1) + k = ((p + k) / W - p / W) * W + ((p + k) % W + (n2 - 1) - p % W) := by
-        have h1 : W * ((p + k) / W) + (p + k) % W = W * (p / W) + p % W + k := by omega
-        have h2 : W * ((p + k) / W - p / W) = W * ((p + k) / W) - W * (p / W) := Nat.mul_sub_left_distrib _ _ _
-        have h3 : W * (p / W) ≤ W * ((p + k) / W) := Nat.mul_le_mul_left W hq1_ge
-        rw [Nat.mul_comm ((p + k) / W - p / W) W, h2]; omega
-      have hdd1 : ((n2 - 1) + k) / W = (p + k) / W - p / W := by
-        rw [hidx_eq, Nat.mul_comm, Nat.mul_add_div hWpos, Nat.div_eq_of_lt hrem_lt, add_zero]
-      have hdd2 : (((n2 - 1) + k) % W : Nat) - (n2 - 1 : Int) = ((p + k) % W : Nat) - (p % W : Nat) := by
-        rw [hidx_eq, Nat.mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt hrem_lt]; omega
-      have hnotge : ¬(((n2 - 1) + k) / W ≥ n1) := by
-        rw [hdd1]; have hle : (p + k) / W - p / W ≤ (p + k) / W := Nat.sub_le _ _; omega
-      have hd1_eq : (((p + k) / W : Nat) : Int) - ((p / W : Nat) : Int) = ((((n2 - 1) + k) / W : Nat) : Int) := by omega
-      have hneg1 : ((p / W : Nat) : Int) - (((p + k) / W : Nat) : Int) = -((((n2 - 1) + k) / W : Nat) : Int) := by omega
-      have hneg2 : ((p % W : Nat) : Int) - (((p + k) % W : Nat) : Int) = -((((n2 - 1) + k) % W : Nat) - (n2 - 1 : Int)) := by omega
-      dsimp only
-      simp only [hnotge, ↓reduceIte]
-      rw [hd1_eq, ← hdd2, hneg1, hneg2, mom2DRe_neg, mom2DIm_neg]; ring
-    · simp only [not_and_or] at hvalid
-      rcases hvalid with hnp | hnq
-      · obtain ⟨hr, hi⟩ := hzero_pad p (by omega) hnp
-        dsimp only; rw [hr, hi]; split_ifs <;> simp
-      · obtain ⟨hr, hi⟩ := hzero_pad (p + k) (by omega) hnq
-        dsimp only; rw [hr, hi]; split_ifs <;> simp
-  have hwTot_pos : 0 < wTot := Nat.mul_pos (by omega) hWpos
-  have hrng : Finset.range wTot = insert 0 (Finset.Ico 1 wTot) := by
-    ext k; simp only [Finset.mem_range, Finset.mem_insert, Finset.mem_Ico]; omega
-  have hsum_eq : (∑ k ∈ Finset.range wTot,
-      if ((n2 - 1) + k) / W ≥ n1 then (0 : ℝ)
-      else (if ((n2 - 1) + k) / W == 0 && ((((n2 - 1) + k) % W : Nat) - (n2 - 1 : Int)) == 0 then (1 : ℝ) else 2) *
-        ((((autocorr Pr Pi).getD k (0, 0)).1 : ℝ) * mom2DRe D blk1 blk2 ((((n2 - 1) + k) / W : Nat) : Int) ((((n2 - 1) + k) % W : Nat) - (n2 - 1 : Int)) +
-         (((autocorr Pr Pi).getD k (0, 0)).2 : ℝ) * mom2DIm D blk1 blk2 ((((n2 - 1) + k) / W : Nat) : Int) ((((n2 - 1) + k) % W : Nat) - (n2 - 1 : Int)))) =
-      (∑ p ∈ Finset.range wTot,
-        (((Pr.getD p 0 : ℝ) * (Pr.getD p 0 : ℝ) + (Pi.getD p 0 : ℝ) * (Pi.getD p 0 : ℝ)) *
-          mom2DRe D blk1 blk2 (((p / W : Nat) : Int) - (p / W : Nat)) (((p % W : Nat) : Int) - (p % W : Nat)) +
-         ((Pr.getD p 0 : ℝ) * (Pi.getD p 0 : ℝ) - (Pi.getD p 0 : ℝ) * (Pr.getD p 0 : ℝ)) *
-          mom2DIm D blk1 blk2 (((p / W : Nat) : Int) - (p / W : Nat)) (((p % W : Nat) : Int) - (p % W : Nat)))) +
-      ∑ k ∈ Finset.Ico 1 wTot, ∑ p ∈ Finset.range (wTot - k),
-        ((((Pr.getD p 0 : ℝ) * (Pr.getD (p + k) 0 : ℝ) + (Pi.getD p 0 : ℝ) * (Pi.getD (p + k) 0 : ℝ)) *
-          mom2DRe D blk1 blk2 (((p + k) / W : Nat) - (p / W : Nat)) (((p + k) % W : Nat) - (p % W : Nat)) +
-         ((Pr.getD p 0 : ℝ) * (Pi.getD (p + k) 0 : ℝ) - (Pi.getD p 0 : ℝ) * (Pr.getD (p + k) 0 : ℝ)) *
-          mom2DIm D blk1 blk2 (((p + k) / W : Nat) - (p / W : Nat)) (((p + k) % W : Nat) - (p % W : Nat))) +
-        (((Pr.getD (p + k) 0 : ℝ) * (Pr.getD p 0 : ℝ) + (Pi.getD (p + k) 0 : ℝ) * (Pi.getD p 0 : ℝ)) *
-          mom2DRe D blk1 blk2 ((p / W : Nat) - ((p + k) / W : Nat)) ((p % W : Nat) - ((p + k) % W : Nat)) +
-         ((Pr.getD (p + k) 0 : ℝ) * (Pi.getD p 0 : ℝ) - (Pi.getD (p + k) 0 : ℝ) * (Pr.getD p 0 : ℝ)) *
-          mom2DIm D blk1 blk2 ((p / W : Nat) - ((p + k) / W : Nat)) ((p % W : Nat) - ((p + k) % W : Nat)))) := by
-    rw [hrng, Finset.sum_insert (by simp)]
-    congr 1
-    · have h0div : (n2 - 1 + 0) / W = 0 := Nat.div_eq_of_lt (by omega)
-      have h0mod : (n2 - 1 + 0) % W = n2 - 1 := Nat.mod_eq_of_lt (by omega)
-      have h0d2 : ((n2 - 1 : Nat) : Int) - (n2 - 1 : Int) = 0 := by omega
-      have h0notge : ¬(0 ≥ n1) := by omega
-      rw [h0div, h0mod, h0d2]; simp only [h0notge, ↓reduceIte]
-      simp only [beq_self_eq_true, Bool.and_self, ↓reduceIte, one_mul, Nat.cast_zero, sub_self]
-      unfold autocorr
-      rw [autocorrLoop_getD Pr Pi Pr Pi 0 (by omega) (by omega)]
-      simp only [List.drop_zero, Int.cast_add, Int.cast_sub, dotList_eq_sum Pr Pr hPr_len hPr_len,
-        dotList_eq_sum Pi Pi hPi_len hPi_len, dotList_eq_sum Pr Pi hPr_len hPi_len, dotList_eq_sum Pi Pr hPi_len hPr_len]
-      have h0im : mom2DIm D blk1 blk2 0 0 = 0 := by unfold mom2DIm; simp [blkMomIm_zero]
-      rw [h0im, mul_zero, add_zero, ← Finset.sum_add_distrib, Finset.sum_mul, ← hrng]
-      refine Finset.sum_congr rfl fun p _ => by ring
-    · refine Finset.sum_congr rfl fun k hk => ?_
-      have hk' := Finset.mem_Ico.mp hk
-      have hsum_k := Finset.sum_congr rfl (hpair_eq k hk)
-      rw [hsum_k]
-      by_cases hge : ((n2 - 1) + k) / W ≥ n1
-      · simp only [hge, ↓reduceIte, Finset.sum_const_zero]
-      · simp only [hge, ↓reduceIte]
-        have hnot00 : (((n2 - 1) + k) / W == 0 && ((((n2 - 1) + k) % W : Nat) - (n2 - 1 : Int)) == 0) = false := by
-          cases h1 : (((n2 - 1) + k) / W == 0)
-          · simp
-          · simp only [Bool.true_and, beq_iff_eq] at h1
-            have hmod : ((n2 - 1) + k) % W = (n2 - 1) + k := by
-              have hdm := Nat.div_add_mod ((n2 - 1) + k) W
-              rw [h1, mul_zero, zero_add] at hdm; exact hdm
-            simp only [Bool.true_and, beq_eq_false_iff_ne, ne_eq, hmod]; omega
-        rw [hnot00]; simp only [Bool.false_eq_true, ↓reduceIte]
-        unfold autocorr
-        rw [autocorrLoop_getD Pr Pi Pr Pi k (by omega) (by omega)]
-        simp only [Int.cast_add, Int.cast_sub,
-          dotList_drop_eq_sum Pr Pr k hPr_len hPr_len (by omega),
-          dotList_drop_eq_sum Pi Pi k hPi_len hPi_len (by omega),
-          dotList_drop_eq_sum Pr Pi k hPr_len hPi_len (by omega),
-          dotList_drop_eq_sum Pi Pr k hPi_len hPr_len (by omega)]
-        simp only [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib, Finset.sum_mul, Finset.mul_sum]
-  rw [hsum_eq]; exact hnn_int
 
 end C1aLower.A1.M345

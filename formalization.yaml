@@ -2,28 +2,28 @@
 version: "v0.4"
 
 project:
-  name: "Unconditional lower bound C1a >= 140/100 for Tao's Sidon autocorrelation constant"
+  name: "Unconditional lower bound C1a >= 143/100 for Tao's Sidon autocorrelation constant"
   description: >-
-    Unconditional Lean 4 formalization proving the lower bound C1a >= 140/100 = 1.40
+    Unconditional Lean 4 formalization proving the lower bound C1a >= 143/100 = 1.43
     for Terence Tao's Optimization Constant 1a (the Sidon-set autocorrelation
     constant C1a), improving on 1.2748 (Matolcsi-Vinuesa 2010), 1.2802
     (Ivanisvili-Xie 2026), 1.292 (Piterbarg-Bajaj-Vincent 2026), the author's
     earlier Lean 4 bounds 13/10 = 1.30 (PALOMAR-2026-11-27-000088 v1),
-    131/100, 13115/10000, 135/100, 137/100, and 138/100 = 1.38, as well as the
-    unformalized 1.36028952297* bound ([Asm2026]). The statement surface in
+    131/100, 13115/10000, 135/100, 137/100, 138/100, and 140/100 = 1.40, as well
+    as the unformalized 1.36028952297* bound ([Asm2026]). The statement surface in
     Challenge.lean uses only canonical Mathlib and reproduces verbatim the L^2
     definition of Constant1a.C1a from FormalConjectures
     (FormalConjectures/OptimizationConstants/1a.lean, commit 9097e2f90e66).
     The proof reduces an arbitrary nonnegative square-integrable function to a
     normalized density h on [-1/4, 1/4] with Omega = sup (h * h) in [1, 2],
-    certifies 23 global OBBT bounds on (a_1..a_6, b_1..b_6) at Omega <= 7/5,
-    and closes the resulting 6D OBBT box in 118 leaves (C1aLowerBound/A1/Cert1400/Main.lean:
-    23 OBBT + 118 leaves, 189,567 packed Nat chunks across 550 zero-Mathlib
-    shards in 3 balanced build lanes + OBBTData/OBBT/Main, 69.2 MB) via a 9-level
-    4-way trie (base-21 deg4 keys) + QTrie coalescing + B96 Kronecker-SWAR kernel
-    verifier (M345*, 12 modules) checked
-    in Lean's kernel with decide +kernel and independently audited with leanchecker
-    and nanoda_bin using only standard axioms (propext, Quot.sound, Classical.choice).
+    certifies 216 exact discrete-step Fourier endpoint bounds (M345EndpointData.lean),
+    and closes the entire 11D sine-moment domain at Omega <= 143/100 in 47 leaves
+    (C1aLowerBound/A1/Cert1430/Main.lean: 321 zero-Mathlib shards in 3 balanced
+    build lanes + Main, 66 MB) via a 10-level 4-way trie (base-31 deg4 keys) +
+    QTrie2 coalescing + B96 Kronecker-SWAR + 16-bucket zero-Trie.add stream
+    kernel verifier (M345*, 13 modules) checked in Lean's kernel with decide +kernel
+    and independently audited with leanchecker and nanoda_bin using only standard
+    axioms (propext, Quot.sound, Classical.choice).
   authors:
     - "Pavel Akhtyamov"
   license: "Apache-2.0"
@@ -42,22 +42,22 @@ classification:
     - "05B10"
 
 sources:
-  - title: "Lower bound C1a >= 140/100 for the Sidon autocorrelation constant via Master3Body V2 Fourier-moment Fejer-Riesz SDP, global OBBT, and 118-leaf 6D branch-and-bound certificates"
+  - title: "Lower bound C1a >= 143/100 for the Sidon autocorrelation constant via M345 V4 Fourier-moment Fejer-Riesz SDP, 216 discrete-step Fourier endpoint bounds, and 47-leaf 11D branch-and-bound certificates"
     authors:
       - "Pavel Akhtyamov"
     type: "original-proof"
     relationship: "other"
     author_endorsement: "participated"
     note: >-
-      Original proof formalized in Lean 4 establishing C1a >= 140/100 = 1.40
-      via unweighted/weighted Parseval, base, polynomial-weighted, matrix, and 2D
-      Hermitian Toeplitz Fejer-Riesz PSD certificates (T_f, T_nu, 5*(7/5 - T_g)),
-      coupled moment matrices (M_ab, C_ab - M_ab, M_master, Schur/Parseval matrix
-      blocks), 3D SOCP cones, 23 global OBBT bounds, and 118-leaf 6D binary
-      branch-and-bound kernel verification (189,567 Nat chunks across 550
-      zero-Mathlib shards in 3 balanced build lanes + OBBTData/OBBT/Main) via
+      Original proof formalized in Lean 4 establishing C1a >= 143/100 = 1.43
+      via unweighted/weighted Parseval, base, box-weighted, and matrix Hermitian
+      Toeplitz Fejer-Riesz PSD certificates (T_f, T_nu, 200*(143/100 - T_g)),
+      coupled moment matrices (C_ab - M_ab, M_master, Schur/Parseval matrix
+      blocks), 3D SOCP cones, 216 verified discrete-step Fourier endpoint bounds,
+      and 47-leaf 11D sine-moment binary branch-and-bound kernel verification
+      (321 zero-Mathlib shards in 3 balanced build lanes + Main, 66 MB) via
       decide +kernel, improving on 1.2748, 1.2802, 1.292, 1.30, 1.31, 1.3115,
-      1.35, 1.37, 1.38, and the unformalized 1.36028952297* bound ([Asm2026]).
+      1.35, 1.37, 1.38, 1.40, and the unformalized 1.36028952297* bound ([Asm2026]).
   - title: "Lower bound C1a >= 13/10 for the Sidon autocorrelation constant via a 5-tent Bochner-admissible kernel and Fejer-Riesz certificate"
     authors:
       - "Pavel Akhtyamov"
@@ -114,8 +114,8 @@ related_formalizations:
     note: >-
       Prior merged Lean 4 proof of C1a >= 13/10 by Pavel Akhtyamov (PR #7260,
       commit 8213c746fbf208233da35ae66e643dc06034c173), later improved to
-      131/100, 13115/10000, 135/100, 137/100, and 138/100, and now superseded by the
-      C1a >= 140/100 proof in this repository.
+      131/100, 13115/10000, 135/100, 137/100, 138/100, and 140/100, and now
+      superseded by the C1a >= 143/100 proof in this repository.
   - id: "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66/FormalConjectures/OptimizationConstants/1a.lean"
     relationship: "adapts"
     note: >-
@@ -125,8 +125,8 @@ related_formalizations:
 
 status:
   scope: >-
-    Complete unconditional proof of the lower bound Constant1a.c1a_ge_140_div_100
-    ((140 / 100 : ℝ) ≤ Constant1a.C1a) in C1aLowerBound/A1/Cert1400/Main.lean
+    Complete unconditional proof of the lower bound Constant1a.c1a_ge_143_div_100
+    ((143 / 100 : ℝ) ≤ Constant1a.C1a) in C1aLowerBound/A1/Cert1430/Main.lean
     and exported by Solution.lean, with zero sorry outside Challenge.lean and
     only Lean's standard axioms (propext, Quot.sound, Classical.choice).
   sorry_count: 0
@@ -147,15 +147,14 @@ automation:
         Lean 4 + Mathlib formalization directed by Pavel Akhtyamov using
         Antigravity with Gemini 4 Neon.
       prompting_notes: >-
-        Human-directed proof engineering: formulating the Master3Body V2 (M345)
-        Fourier-moment Fejer-Riesz SDP relaxation (Parseval, 1D/matrix/2D
-        Hermitian Toeplitz blocks, M_ab, C_ab - M_ab, M_master, Schur/Parseval
-        matrix blocks, 3D SOCP, RLT, and 23 global OBBT bounds), building the
-        verified 7-level octal-trie + B96 Kronecker-SWAR kernel verifier
-        (M345*, 11 modules), and generating and sharding the 1.40 branch-and-bound
-        certificate (Cert1400: 23 OBBT + 118 leaves, 257,212 packed 40x36-bit
-        Nat chunks across 686 zero-Mathlib shards in 2 lanes) for decide +kernel
-        and nanoda_bin verification in Lean 4.
+        Human-directed proof engineering: formulating the M345 V4 Fourier-moment
+        Fejer-Riesz SDP relaxation combined with 216 exact discrete-step Fourier
+        endpoint inequalities, building the verified 10-level 4-way trie + QTrie2
+        + B96 Kronecker-SWAR + 16-bucket zero-Trie.add stream kernel verifier
+        (M345*, 13 modules), and generating and sharding the 47-leaf 1.43
+        branch-and-bound certificate (Cert1430: 321 zero-Mathlib shards in 3
+        balanced lanes + Main, 66 MB) for decide +kernel and nanoda_bin
+        verification in Lean 4.
   notes: >-
     Pavel Akhtyamov directed the mathematical strategy, certificate design, and
     Lean 4 formalization with AI assistance from Antigravity (Gemini 4 Neon), and
@@ -180,16 +179,16 @@ review:
 alignment:
   namespace: "Constant1a"
   statements:
-    - source: "Tao's Optimization constant 1a: unconditional lower bound C1a >= 140/100 = 1.40"
-      lean: "Constant1a.c1a_ge_140_div_100"
+    - source: "Tao's Optimization constant 1a: unconditional lower bound C1a >= 143/100 = 1.43"
+      lean: "Constant1a.c1a_ge_143_div_100"
       module: "Solution"
       status: "proved"
-      note: "Proves (140 / 100 : ℝ) ≤ Constant1a.C1a from C1aLower.A1.Cert1400.C1a_ge_140_div_100 in C1aLowerBound/A1/Cert1400/Main.lean."
-    - source: "Internal Master3Body V2 Fourier-moment Fejer-Riesz SDP lower bound theorem C1a >= 140/100"
-      lean: "C1aLower.A1.Cert1400.C1a_ge_140_div_100"
-      module: "C1aLowerBound.A1.Cert1400.Main"
+      note: "Proves (143 / 100 : ℝ) ≤ Constant1a.C1a from C1aLower.A1.Cert1430.c1a_ge_143_div_100 in C1aLowerBound/A1/Cert1430/Main.lean."
+    - source: "Internal M345 V4 Fourier-moment Fejer-Riesz SDP + discrete-step endpoint lower bound theorem C1a >= 143/100"
+      lean: "C1aLower.A1.Cert1430.c1a_ge_143_div_100"
+      module: "C1aLowerBound.A1.Cert1430.Main"
       status: "proved"
-      note: "Main theorem in C1aLowerBound/A1/Cert1400/Main.lean proving (140 / 100 : ℝ) ≤ Constant1a.C1a."
+      note: "Main theorem in C1aLowerBound/A1/Cert1430/Main.lean proving (143 / 100 : ℝ) ≤ Constant1a.C1a."
 
 acknowledgements: >-
   Lean 4, Mathlib, FormalConjectures (google-deepmind/formal-conjectures),

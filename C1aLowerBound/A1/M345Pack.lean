@@ -7,26 +7,27 @@ module
 public import C1aLowerBound.A1.M345Fast
 
 /-!
-# Packed 36-Bit `Nat`-Chunk Stream Decoder for `M345Cert` (`M345Pack`)
+# Packed 40-Bit `Nat`-Chunk Stream Decoder for `M345 V4` (`M345Pack`)
 
-Packs an entire `M345Cert` (or split part) into a flat `List Nat` of 40×36-bit chunks:
-- PSD factor entries (`max ~ 8.7e9 < 2^34`): 1×36-bit word (`readI36`, 9 hex chars)
-- Linear/SOC weights (`max ~ 2e27 < 2^91`): 3×36-bit words (`readN108`/`readI108`)
-- `Acc` coefficients (`max ~ 1e29`): 4×36-bit words (`readI144`)
-- `2D_R` Sym/Anti matrices unpack on-the-fly from `45`/`36` triangle entries to `9×9` flat lists!
+Packs an entire `M345Cert` (or split part) into a flat `List Nat` of 36×40-bit chunks:
+- PSD factor entries (`max ~ 2e11 < 2^38 < 2^39`): 1×40-bit word (`readI40`, 10 hex chars)
+- Linear/SOC/free weights (`max ~ 5e18 < 2^63 < 2^79`): 2×40-bit words (`readN80`/`readI80`)
+- `Acc` coefficients (`max ~ 10^{31} < 2^{110} < 2^{119}`): 3×40-bit words (`readI120`)
+- Direct 160-bit `unpackAcc160` packs 9×`(key40, val120)` pairs per chunk into depth-10 `Trie`!
 -/
 
 @[expose] public section
 
 namespace C1aLower.A1.M345
 
-def B36 : Nat := 0x1000000000
-def H36 : Nat := 0x800000000
-def B72 : Nat := 0x1000000000000000000
-def B108 : Nat := 0x1000000000000000000000000000
-def H108 : Nat := 0x800000000000000000000000000
-def H144 : Nat := 0x800000000000000000000000000000000000
-def CHUNK_WORDS : Nat := 40
+def B20  : Nat := 0x100000
+def B40W : Nat := 0x10000000000
+def H40  : Nat := 0x8000000000
+def B80  : Nat := 0x100000000000000000000
+def H80  : Nat := 0x80000000000000000000
+def B120 : Nat := 0x1000000000000000000000000000000
+def H120 : Nat := 0x800000000000000000000000000000
+def CHUNK_WORDS : Nat := 144
 
 structure Cur where
   cur  : Nat
@@ -35,148 +36,133 @@ structure Cur where
 
 def readW : Cur → Nat × Cur
   | ⟨_, 0, []⟩ => (0, ⟨0, 0, []⟩)
-  | ⟨_, 0, x :: xs⟩ => (x % B36, ⟨x / B36, CHUNK_WORDS - 1, xs⟩)
-  | ⟨cur, r + 1, xs⟩ => (cur % B36, ⟨cur / B36, r, xs⟩)
+  | ⟨_, 0, x :: xs⟩ => (x % B40W, ⟨x / B40W, CHUNK_WORDS - 1, xs⟩)
+  | ⟨cur, r + 1, xs⟩ => (cur % B40W, ⟨cur / B40W, r, xs⟩)
 
-def readI36 (c : Cur) : Int × Cur :=
+def readI40 (c : Cur) : Int × Cur :=
   let (w, c) := readW c
-  ((w : Int) - (H36 : Int), c)
+  ((w : Int) - (H40 : Int), c)
 
-def readN108 (c : Cur) : Nat × Cur :=
+def readN80 (c : Cur) : Nat × Cur :=
   let (w0, c) := readW c
   let (w1, c) := readW c
-  let (w2, c) := readW c
-  (w0 + w1 * B36 + w2 * B72, c)
+  (w0 + w1 * B40W, c)
 
-def readI108 (c : Cur) : Int × Cur :=
-  let (raw, c) := readN108 c
-  ((raw : Int) - (H108 : Int), c)
-
-def readI144 (c : Cur) : Int × Cur :=
-  let (w0, c) := readW c
-  let (w1, c) := readW c
-  let (w2, c) := readW c
-  let (w3, c) := readW c
-  (((w0 + w1 * B36 + w2 * B72 + w3 * B108 : Nat) : Int) - (H144 : Int), c)
+def readI80 (c : Cur) : Int × Cur :=
+  let (raw, c) := readN80 c
+  ((raw : Int) - (H80 : Int), c)
 
 def readList {α : Type} (f : Cur → α × Cur) : Nat → Cur → List α → List α × Cur
   | 0, c, acc => (acc.reverse, c)
   | n + 1, c, acc => let (x, c) := f c; readList f n c (x :: acc)
 
-def readVec36 (c : Cur) : List Int × Cur :=
-  let (n, c) := readW c
-  readList readI36 n c []
+def readVec40N (n : Nat) (c : Cur) : List Int × Cur :=
+  readList readI40 n c []
 
-def readVec36N (n : Nat) (c : Cur) : List Int × Cur :=
-  readList readI36 n c []
-
-def unpackAccLoop : Nat → Cur → Acc → Acc
-  | 0, _, st => st
-  | n + 1, c, st =>
-      let (key, c) := readW c
-      let (v, c) := readI144 c
-      unpackAccLoop n c (addKey st key v)
-
-def unpackAcc (chunks : List Nat) : Acc :=
-  let c : Cur := ⟨0, 0, chunks⟩
-  let (c0, c) := readI144 c
-  let (n, c) := readW c
-  unpackAccLoop n c (Trie.empty, c0)
-
-def B144 : Nat := 0x1000000000000000000000000000000000000
-
-def unpackChunk180 : Nat → Nat → Trie → Trie
+def unpackChunk160 : Nat → Nat → Trie → Trie
   | 0, _, t => t
   | k + 1, x, t =>
-      let key := x % B36
-      let x1 := x / B36
-      let v : Int := ((x1 % B144 : Nat) : Int) - (H144 : Int)
-      let t' := if v == 0 then t else Trie.add 9 key v t
-      unpackChunk180 k (x1 / B144) t'
+      let key := x % B40W
+      let x1 := x / B40W
+      let v : Int := ((x1 % B120 : Nat) : Int) - (H120 : Int)
+      let t' := if v == 0 then t else Trie.add 10 key v t
+      unpackChunk160 k (x1 / B120) t'
 
-def unpackAcc180Loop : List Nat → Nat → Trie → Trie
-  | [], _, t => t
-  | x :: xs, n, t =>
-      if n == 0 then t
-      else if n ≤ 8 then unpackChunk180 n x t
-      else unpackAcc180Loop xs (n - 8) (unpackChunk180 8 x t)
+def unpackAcc160List : List Nat → Nat → List Trie → List Trie
+  | [], _, acc => acc
+  | x :: xs, n, acc =>
+      if n == 0 then acc
+      else if n ≤ 18 then unpackChunk160 n x .empty :: acc
+      else unpackAcc160List xs (n - 18) (unpackChunk160 18 x .empty :: acc)
 
-/-- Direct 180-bit chunk decoder for `neg` accumulators (`c0` + `n` in head chunk, then 8×180-bit `(key, val)` per chunk!). -/
-def unpackAcc180 : List Nat → Acc
+def mergeTriePair : List Trie → List Trie
+  | a :: b :: rest => Trie.merge a b :: mergeTriePair rest
+  | xs => xs
+
+def mergeTrieAll : Nat → List Trie → Trie
+  | _, [] => .empty
+  | _, [t] => t
+  | 0, t :: ts => ts.foldl Trie.merge t
+  | f + 1, ts => mergeTrieAll f (mergeTriePair ts)
+
+/-- Direct 160-bit chunk decoder for `neg` accumulators (tree-merged sorted 18-entry chunks -> O(log N) WHNF depth!). -/
+def unpackAcc160 : List Nat → Acc
   | [] => (.empty, 0)
   | hdr :: body =>
-      let c0 : Int := ((hdr % B144 : Nat) : Int) - (H144 : Int)
-      let n := (hdr / B144) % B36
-      (unpackAcc180Loop body n .empty, c0)
+      let c0 : Int := ((hdr % B120 : Nat) : Int) - (H120 : Int)
+      let n := (hdr / B120) % B40W
+      (mergeTrieAll 12 (unpackAcc160List body n []), c0)
+
+def unpackPairsChunk160 : Nat → Nat → List (Nat × Nat × Int) → List (Nat × Nat × Int)
+  | 0, _, acc => acc
+  | k + 1, x, acc =>
+      let key := x % B20
+      let x1 := x / B20
+      let dfs := x1 % B20
+      let x2 := x1 / B20
+      let v : Int := ((x2 % B120 : Nat) : Int) - (H120 : Int)
+      unpackPairsChunk160 k (x2 / B120) ((dfs, key, v) :: acc)
+
+def unpackPairsList160 : List Nat → Nat → List (Nat × Nat × Int) → List (Nat × Nat × Int)
+  | [], _, acc => acc
+  | x :: xs, n, acc =>
+      if n == 0 then acc
+      else if n ≤ 18 then unpackPairsChunk160 n x acc
+      else unpackPairsList160 xs (n - 18) (unpackPairsChunk160 18 x acc)
+
+/-- Zero-`Trie.add` 160-bit decoder for `neg` pair-streams (`O(N)` tail-recursive, DFS-ordered!). -/
+def unpackPairs160 : List Nat → PairsAcc
+  | [] => ([], 0)
+  | hdr :: body =>
+      let c0 : Int := ((hdr % B120 : Nat) : Int) - (H120 : Int)
+      let n := (hdr / B120) % B40W
+      (unpackPairsList160 body n [], c0)
+
+/-- Zero-`Trie.add` 16-bucket 160-bit decoder (max bucket ≤ 800, zero `deep recursion`!). -/
+def unpackBuckets160 (raw : Int × List (Nat × List Nat)) : BucketsAcc :=
+  (raw.2.map (fun (n, cs) => unpackPairsList160 cs n []), raw.1)
 
 def readScalar (c : Cur) : ScalarTerm × Cur :=
   let (tag, c) := readW c
-  match tag with
-  | 0 => let (w, c) := readN108 c; (.b1 w, c)
-  | 1 => let (w, c) := readN108 c; (.a1u1 w, c)
-  | 2 => let (w, c) := readN108 c; (.b1z1 w, c)
-  | 3 => let (k, c) := readW c; let (w, c) := readN108 c; (.uz1 k w, c)
-  | 4 => let (k, c) := readW c; let (w, c) := readN108 c; (.vk k w, c)
-  | 5 => let (r, c) := readW c; let (k, c) := readW c; let (w, c) := readN108 c; (.v2z r k w, c)
-  | 6 => let (r, c) := readW c; let (k, c) := readW c; let (w, c) := readN108 c; (.v2u r k w, c)
-  | 7 => let (K, c) := readW c; let (i, c) := readW c; let (j, c) := readW c; let (w, c) := readN108 c; (.uzwNN K i j w, c)
-  | 8 => let (Kf, c) := readW c; let (w, c) := readN108 c; (.parseval Kf w, c)
-  | 9 => let (r, c) := readW c; let (K, c) := readW c; let (w, c) := readN108 c; (.parsevalZ r K w, c)
-  | 10 => let (r, c) := readW c; let (K, c) := readW c; let (w, c) := readN108 c; (.parsevalU r K w, c)
-  | 11 => let (b, c) := readW c; let (r, c) := readW c; let (w, c) := readN108 c; (.boxLo (b != 0) r w, c)
-  | 12 => let (b, c) := readW c; let (r, c) := readW c; let (w, c) := readN108 c; (.boxHi (b != 0) r w, c)
-  | 13 => let (b, c) := readW c; let (r, c) := readW c; let (w, c) := readN108 c; (.boxQ (b != 0) r w, c)
-  | 14 => let (r, c) := readW c; let (q, c) := readW c; let (kd, c) := readW c; let (w, c) := readN108 c; (.rlt r q kd w, c)
-  | _ =>
-      let (b, c) := readW c; let (k, c) := readW c; let (hi, c) := readW c
-      let (bnd, c) := readI36 c; let (w, c) := readN108 c
-      (.obbt (b != 0) k (hi != 0) bnd w, c)
+  let (a, c) := readW c
+  let (b, c) := readW c
+  let (d, c) := readW c
+  let (w, c) := readN80 c
+  let sc :=
+    if tag == 0 then .constHalf w
+    else if tag == 1 then .b1 w
+    else if tag == 2 then .a1u1 w
+    else if tag == 3 then .b1z1 w
+    else if tag == 4 then .uz1 a w
+    else if tag == 5 then .vk a w
+    else if tag == 6 then .v2z a b w
+    else if tag == 7 then .v2u a b w
+    else if tag == 8 then .uzwNN a b d w
+    else if tag == 9 then .parseval a w
+    else if tag == 10 then .parsevalZ a b w
+    else .parsevalU a b w
+  (sc, c)
 
 def readWPoly (c : Cur) : WPoly × Cur :=
   let (tag, c) := readW c
-  match tag with
-  | 0 => (.one, c)
-  | 1 => (.b1, c)
-  | 2 => (.oneSubB1, c)
-  | 3 => (.b1SubZ1, c)
-  | 4 => let (r, c) := readW c; (.oneSubUZ r, c)
-  | 5 => let (b, c) := readW c; let (r, c) := readW c; (.boxLo (b != 0) r, c)
-  | 6 => let (b, c) := readW c; let (r, c) := readW c; (.boxHi (b != 0) r, c)
-  | _ => let (b, c) := readW c; let (r, c) := readW c; (.boxQ (b != 0) r, c)
-
-def readTriRows (n : Nat) (isAnti : Bool) (c : Cur) : List (List Int) × Cur :=
-  let rec go : Nat → Cur → List (List Int) → List (List Int) × Cur
-    | 0, c, acc => (acc.reverse, c)
-    | rem + 1, c, acc =>
-        let len := if isAnti then rem else rem + 1
-        let (row, c) := readVec36N len c
-        let row := if isAnti then 0 :: row else row
-        go rem c (row :: acc)
-  go n c []
-
-/-- Expands upper-triangular rows (`row i` has entries `j = i .. n-1`) into a flat `n × n` symmetric/anti matrix. -/
-def expandTri (sgn : Int) (rows : List (List Int)) : List Int :=
-  let rec go : List (List Int) → List (List Int) → List Int
-    | _, [] => []
-    | prevCols, r :: rs =>
-        let prefixVals := (prevCols.map (fun col => match col with | x :: _ => sgn * x | [] => 0)).reverse
-        let nextCols := prevCols.map (fun col => match col with | _ :: rest => rest | [] => [])
-        let nextCols := (match r with | _ :: tail => tail | [] => []) :: nextCols
-        prefixVals ++ r ++ go nextCols rs
-  go [] rows
+  let (r, c) := readW c
+  let wp :=
+    if tag == 0 then .one
+    else if tag == 1 then .boxLo r
+    else if tag == 2 then .boxHi r
+    else .boxQ r
+  (wp, c)
 
 def unpackCert (chunks : List Nat) : M345Cert :=
   let c : Cur := ⟨0, 0, chunks⟩
   let (n0, c) := readW c
-  let (zeroParseval, c) := readList (fun c => let (k, c) := readW c; let (w, c) := readI108 c; ((k, w), c)) n0 c []
-  let (n1, c) := readW c
-  let (scalars, c) := readList readScalar n1 c []
+  let (zeroParseval, c) := readList (fun c => let (k, c) := readW c; let (w, c) := readI80 c; ((k, w), c)) n0 c []
   let readSoc := fun c =>
-    let (k, c) := readW c; let (al, c) := readI108 c; let (be, c) := readI108 c; let (ga, c) := readI108 c
+    let (k, c) := readW c; let (al, c) := readI80 c; let (be, c) := readI80 c; let (ga, c) := readI80 c
     ((k, al, be, ga), c)
   let readSocRK := fun c =>
     let (r, c) := readW c; let (k, c) := readW c
-    let (al, c) := readI108 c; let (be, c) := readI108 c; let (ga, c) := readI108 c
+    let (al, c) := readI80 c; let (be, c) := readI80 c; let (ga, c) := readI80 c
     ((r, k, al, be, ga), c)
   let (n2, c) := readW c; let (soc3, c) := readList readSoc n2 c []
   let (n3, c) := readW c; let (soc3Z, c) := readList readSocRK n3 c []
@@ -185,7 +171,7 @@ def unpackCert (chunks : List Nat) : M345Cert :=
   let (wToep, c) := readList (fun c =>
     let (blk, c) := readW c; let (wp, c) := readWPoly c
     let (nv, c) := readW c; let (len, c) := readW c
-    let (vs, c) := readList (fun c => let (r, c) := readVec36N len c; let (i, c) := readVec36N len c; ((r, i), c)) nv c []
+    let (vs, c) := readList (fun c => let (r, c) := readVec40N len c; let (i, c) := readVec40N len c; ((r, i), c)) nv c []
     ((blk, wp, vs), c)) n5 c []
   let (n6, c) := readW c
   let (matToep, c) := readList (fun c =>
@@ -193,25 +179,30 @@ def unpackCert (chunks : List Nat) : M345Cert :=
     let (basis, c) := readList readW m c []
     let (nf, c) := readW c; let (len, c) := readW c
     let (facs, c) := readList (fun c =>
-      readList (fun c => let (r, c) := readVec36N len c; let (i, c) := readVec36N len c; ((r, i), c)) m c []) nf c []
+      readList (fun c => let (r, c) := readVec40N len c; let (i, c) := readVec40N len c; ((r, i), c)) m c []) nf c []
     ((blk, basis, facs), c)) n6 c []
   let (n7, c) := readW c
   let (gramCols, c) := readList (fun c =>
     let (d, c) := readW c; let (rk, c) := readW c
-    readList (fun c => let (f1, c) := readW c; let (f2, c) := readW c; let (v, c) := readVec36N rk c; ((f1, f2, v), c)) d c []) n7 c []
+    readList (fun c => let (f1, c) := readW c; let (f2, c) := readW c; let (v, c) := readVec40N rk c; ((f1, f2, v), c)) d c []) n7 c []
+  let (n7w, c) := readW c
+  let (wGramCols, c) := readList (fun c =>
+    let (wp, c) := readWPoly c; let (d, c) := readW c; let (rk, c) := readW c
+    let (cols, c) := readList (fun c => let (f, c) := readW c; let (v, c) := readVec40N rk c; ((f, v), c)) d c []
+    ((wp, cols), c)) n7w c []
   let (hasCab, c) := readW c
   let (cabCols, c) :=
     if hasCab == 0 then (none, c)
     else
       let (kc, c) := readW c; let (rk, c) := readW c
-      let (ca, c) := readList (readVec36N rk) kc c []
-      let (cb, c) := readList (readVec36N rk) kc c []
+      let (ca, c) := readList (readVec40N rk) kc c []
+      let (cb, c) := readList (readVec40N rk) kc c []
       (some (ca, cb), c)
   let (n8, c) := readW c
   let (matPSchur, c) := readList (fun c =>
     let (k, c) := readW c; let (nb, c) := readW c; let (rk, c) := readW c
     let (cols, c) := readList (fun c =>
-      let (fp, c) := readW c; let (cp, c) := readVec36N rk c; let (dp, c) := readVec36N rk c
+      let (fp, c) := readW c; let (cp, c) := readVec40N rk c; let (dp, c) := readVec40N rk c
       ((fp, cp, dp), c)) nb c []
     ((k, cols), c)) n8 c []
   let (hasPB, c) := readW c
@@ -220,22 +211,10 @@ def unpackCert (chunks : List Nat) : M345Cert :=
     else
       let (K, c) := readW c; let (nb, c) := readW c; let (rk, c) := readW c
       let (cols, c) := readList (fun c =>
-        let (fp, c) := readW c; let (cp, c) := readVec36N rk c; ((fp, cp), c)) nb c []
+        let (fp, c) := readW c; let (cp, c) := readVec40N rk c; ((fp, cp), c)) nb c []
       (some (K, cols), c)
-  let (n9, c) := readW c
-  let (toep2D, _) := readList (fun c =>
-    let (blk1, c) := readW c; let (n1, c) := readW c; let (blk2, c) := readW c; let (n2, c) := readW c
-    let (mode, c) := readW c; let (nm, c) := readW c
-    let (mats, c) :=
-      if mode == 0 then
-        readList (fun c => let (r, c) := readVec36N (n1 * n2) c; let (i, c) := readVec36N (n1 * n2) c; ((r, i), c)) nm c []
-      else
-        let isAnti := mode == 2; let sgn : Int := if isAnti then -1 else 1
-        readList (fun c =>
-          let (rr, c) := readTriRows n1 isAnti c
-          let (ri, c) := readTriRows n1 isAnti c
-          ((expandTri sgn rr, expandTri sgn ri), c)) nm c []
-    ((blk1, n1, blk2, n2, mats), c)) n9 c []
-  { zeroParseval, scalars, soc3, soc3Z, soc3U, wToep, matToep, gramCols, cabCols, matPSchur, matPBound, toep2D }
+  let (n1, c) := readW c
+  let (scalars, _) := readList readScalar n1 c []
+  { zeroParseval, scalars, soc3, soc3Z, soc3U, wToep, matToep, gramCols, wGramCols, cabCols, matPSchur, matPBound }
 
 end C1aLower.A1.M345
