@@ -2,37 +2,41 @@
 version: "v0.4"
 
 project:
-  name: "Unconditional lower bound C1a >= 143/100 for Tao's Sidon autocorrelation constant"
+  name: "Unconditional lower bound C1a >= 144/100 for Tao's Sidon autocorrelation constant"
   description: >-
-    Unconditional Lean 4 formalization proving the lower bound C1a >= 143/100 = 1.43
+    Unconditional Lean 4 formalization proving the lower bound C1a >= 144/100 = 1.44
     for Terence Tao's Optimization Constant 1a (the Sidon-set autocorrelation
     constant C1a), improving on 1.2748 (Matolcsi-Vinuesa 2010), 1.2802
     (Ivanisvili-Xie 2026), 1.292 (Piterbarg-Bajaj-Vincent 2026), the author's
     earlier Lean 4 bounds 13/10 = 1.30 (PALOMAR-2026-11-27-000088 v1),
-    131/100 (v2), 13115/10000, 135/100, 137/100, 138/100 (v3), and 140/100 = 1.40,
-    as well as the unformalized 1.36028952297 bound ([Asm2026]). The statement surface in
-    Challenge.lean uses only canonical Mathlib and reproduces verbatim the L^2
-    definition of Constant1a.C1a from FormalConjectures
+    131/100 (v2), 13115/10000, 135/100, 137/100, 138/100 (v3), 140/100 = 1.40,
+    and 143/100 = 1.43, as well as the unformalized 1.36028952297 bound ([Asm2026]).
+    The statement surface in Challenge.lean uses only canonical Mathlib and
+    reproduces verbatim the L^2 definition of Constant1a.C1a from FormalConjectures
     (FormalConjectures/OptimizationConstants/1a.lean, commit 9097e2f90e66).
     The proof handles the zero-mass case directly, normalizes positive-mass
     nonnegative L^2 functions to a unit-mass density h on [-1/4, 1/4] with an
     upper bound Omega on the normalized autoconvolution (discharging Omega > 2
-    immediately since 2 > 143/100), certifies 15 distinct endpoint Fourier-moment
-    inequalities (epSpec0..epSpec14 in M345EndpointData.lean, derived in
-    M345EndpointCore.lean and M345Endpoint.lean from integer polynomial
-    certificates for pointwise trigonometric minorants combined with
-    continuous integral estimates, and applied in 101 weighted applications
-    across the 47 leaf closures via runEndpoints_sound), and closes the
-    remaining 11D sine-moment domain at Omega <= 143/100 in 47 leaves
-    (C1aLowerBound/A1/Cert1430/Main.lean: 321 zero-Mathlib leaf shards in 3
-    balanced build lanes + Main, 346 Lean files total, 66 MB) via a 10-level
-    4-way trie (base-31 deg4 keys) + QTrie2 coalescing + B96 Kronecker-SWAR +
-    16-bucket zero-Trie.add stream kernel verifier (15 M345* modules: 12 core
-    verifier modules + 3 endpoint modules) checked in Lean's kernel via
-    decide +kernel using only standard axioms (propext, Quot.sound, Classical.choice).
-    Author-side local checks (lake build, leanexport, nanoda_bin 0.4.17 on Lean
-    v4.35.0-rc2) passed on the Lean proof at commit 72d41a0e (whose Lean files are
-    unchanged here); Palomar's independent verification results are recorded separately.
+    immediately since 2 > 144/100), proves the sharpened sech-AM-GM-Holder
+    continuous endpoint bound 1.58558 (M345EndpointBound.lean), certifies 11
+    distinct Fejer-Riesz endpoint Fourier-moment inequalities (epSpec0..epSpec10
+    in M345EndpointData.lean, applied in 509 weighted applications across the 52
+    leaf closures via runEndpoints_sound), adds a complete Period-2 half-integer
+    harmonic extension (11 M345Period2* modules: Machin pi enclosure, 29-tap
+    Bernstein and binomial sampling with 43 precomputed Buckets100 tables,
+    4*cos^3 and 16*cos^5 modulated seam windows with l^2 Bessel tails,
+    half-integer Bessel, 10 rank-1 2x2 PSD blocks, and 3 paired Toeplitz PSD
+    blocks R, 2*cos(pi*t)*R, and R*R~ applied on 49 of the 52 leaves), and closes
+    the remaining 15D sine-moment domain at Omega <= 144/100 in 52 leaves
+    (C1aLowerBound/A1/Cert1440/Main.lean: 555 zero-Mathlib leaf shards in 3
+    balanced build lanes + Main, 592 Lean files total, 87 MB) via a uniform
+    20-bit 10-level 4-way trie + QTrie2 coalescing + B96 Kronecker-SWAR +
+    16-bucket zero-Trie.add stream kernel verifier (27 M345* modules total)
+    checked in Lean's kernel via decide +kernel using only standard axioms
+    (propext, Quot.sound, Classical.choice).
+    Author-side local checks (lake build, leanchecker, leanexport, nanoda_bin
+    0.4.17 on Lean v4.35.0-rc2) verify the complete proof with zero sorry outside
+    Challenge.lean; Palomar's independent verification results are recorded separately.
   authors:
     - "Pavel Akhtyamov"
   license: "Apache-2.0"
@@ -51,25 +55,25 @@ classification:
     - "05B10"
 
 sources:
-  - title: "Lower bound C1a >= 143/100 for the Sidon autocorrelation constant via M345 V4 Fourier-moment Fejer-Riesz SDP, 15 certified Fourier-moment endpoint inequalities, and 47-leaf 11D branch-and-bound certificates"
+  - title: "Lower bound C1a >= 144/100 for the Sidon autocorrelation constant via M345 V4 Fourier-moment Fejer-Riesz SDP, Period-2 half-harmonic extension, 11 sharpened 1.58558 endpoint inequalities, and 52-leaf 15D branch-and-bound certificates"
     authors:
       - "Pavel Akhtyamov"
     type: "original-proof"
     relationship: "other"
     author_endorsement: "participated"
     note: >-
-      Original proof formalized in Lean 4 establishing C1a >= 143/100 = 1.43
-      via unweighted/weighted Parseval, base, box-weighted, and matrix Hermitian
-      Toeplitz Fejer-Riesz PSD certificates (T_f, T_nu, 200*(143/100 - T_g)),
+      Original proof formalized in Lean 4 establishing C1a >= 144/100 = 1.44
+      via unweighted/weighted Parseval, base/box-weighted/matrix Hermitian
+      Toeplitz Fejer-Riesz PSD certificates (T_f, T_nu, 200*(144/100 - T_g)),
       coupled moment matrices (C_ab - M_ab, M_master, Schur/Parseval matrix
-      blocks), 3D SOCP cones, 15 distinct certified endpoint Fourier-moment
-      inequalities (derived from certified pointwise trigonometric minorants
-      and continuous integral estimates, used in 101 weighted applications across
-      the 47 leaf closures), and 47-leaf 11D sine-moment binary branch-and-bound
-      kernel verification
-      (321 zero-Mathlib shards in 3 balanced build lanes + Main, 66 MB) via
-      decide +kernel, improving on 1.2748, 1.2802, 1.292, 1.30, 1.31, 1.3115,
-      1.35, 1.37, 1.38, 1.40, and the unformalized 1.36028952297 bound ([Asm2026]).
+      blocks), 3D SOCP cones, a Period-2 half-integer harmonic extension (49 of
+      52 leaves), 11 distinct certified Fejer-Riesz endpoint Fourier-moment
+      inequalities using the sharpened 1.58558 sech-AM-GM-Holder bound (509
+      weighted applications across 52 leaves), and 52-leaf 15D sine-moment binary
+      branch-and-bound kernel verification (555 zero-Mathlib shards in 3 balanced
+      build lanes + Main, 87 MB) via decide +kernel, improving on 1.2748, 1.2802,
+      1.292, 1.30, 1.31, 1.3115, 1.35, 1.37, 1.38, 1.40, 1.43, and the
+      unformalized 1.36028952297 bound ([Asm2026]).
   - title: "Lower bound C1a >= 13/10 for the Sidon autocorrelation constant via a 5-tent Bochner-admissible kernel and Fejer-Riesz certificate"
     authors:
       - "Pavel Akhtyamov"
@@ -126,8 +130,8 @@ related_formalizations:
     note: >-
       Prior merged Lean 4 proof of C1a >= 13/10 by Pavel Akhtyamov (PR #7260,
       commit 8213c746fbf208233da35ae66e643dc06034c173), later improved to
-      131/100, 13115/10000, 135/100, 137/100, 138/100, and 140/100, and now
-      superseded by the C1a >= 143/100 proof in this repository.
+      131/100, 13115/10000, 135/100, 137/100, 138/100, 140/100, and 143/100,
+      and now superseded by the C1a >= 144/100 proof in this repository.
   - id: "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66/FormalConjectures/OptimizationConstants/1a.lean"
     relationship: "adapts"
     note: >-
@@ -137,8 +141,8 @@ related_formalizations:
 
 status:
   scope: >-
-    Complete unconditional proof of the lower bound Constant1a.c1a_ge_143_div_100
-    ((143 / 100 : ℝ) ≤ Constant1a.C1a) in C1aLowerBound/A1/Cert1430/Main.lean
+    Complete unconditional proof of the lower bound Constant1a.c1a_ge_144_div_100
+    ((144 / 100 : ℝ) ≤ Constant1a.C1a) in C1aLowerBound/A1/Cert1440/Main.lean
     and exported by Solution.lean, with zero sorry outside Challenge.lean and
     only Lean's standard axioms (propext, Quot.sound, Classical.choice).
   sorry_count: 0
@@ -160,16 +164,18 @@ automation:
         Antigravity with Gemini 4 Neon.
       prompting_notes: >-
         Human-directed proof engineering: formulating the M345 V4 Fourier-moment
-        Fejer-Riesz SDP relaxation combined with 15 distinct certified endpoint
-        Fourier-moment inequalities (proved via certified pointwise trigonometric
-        minorants and continuous integral estimates, applied 101 times with
-        weights across 47 leaves), building the verified 10-level 4-way trie + QTrie2
-        + B96 Kronecker-SWAR + 16-bucket zero-Trie.add stream kernel verifier
-        (15 M345* modules: 12 core verifier + 3 endpoint modules), and generating
-        and sharding the 47-leaf 1.43 branch-and-bound certificate (Cert1430:
-        321 zero-Mathlib leaf shards in 3 balanced lanes + Main, 346 Lean files
-        total, 66 MB) for decide +kernel and nanoda_bin
-        verification in Lean 4.
+        Fejer-Riesz SDP relaxation combined with the sharpened 1.58558 sech-AM-GM-Holder
+        endpoint bound (11 distinct Fejer-Riesz endpoint inequalities, 509 weighted
+        applications), the Period-2 half-integer harmonic extension (11 modules:
+        Machin pi, 29-tap Bernstein & binomial sampling with 43 Buckets100 tables,
+        4*cos^3 & 16*cos^5 seam windows with l^2 Bessel tails, half-integer Bessel,
+        10 2x2 PSD blocks, and 3 paired Toeplitz PSD blocks on 49/52 leaves),
+        building the verified uniform 20-bit 10-level 4-way trie + QTrie2 + B96
+        Kronecker-SWAR + 16-bucket zero-Trie.add stream kernel verifier (27 M345*
+        modules total), and generating and sharding the 52-leaf 1.44 15D
+        branch-and-bound certificate (Cert1440: 555 zero-Mathlib leaf shards in
+        3 balanced lanes + Main, 592 Lean files total, 87 MB) for decide +kernel
+        and nanoda_bin verification in Lean 4.
   notes: >-
     Pavel Akhtyamov directed the mathematical strategy, certificate design, and
     Lean 4 formalization with AI assistance from Antigravity (Gemini 4 Neon), and
@@ -186,27 +192,26 @@ review:
   status: "self-assessed"
   reviewers: []
   notes: >-
-    Author-side local checks passed with lake build, leanexport, and nanoda_bin
-    0.4.17 on Lean v4.35.0-rc2 at commit 72d41a0e (all Lean source files are
-    identical in this commit; only README.md and formalization.yaml were refined
-    for documentation precision), with zero sorry outside Challenge.lean and only
-    standard axioms. Palomar Preflight CI also passed on 72d41a0e; Palomar's own
-    submission verification is reported separately by the registry. No
-    independent human referee report has been completed.
+    Author-side local checks passed with lake build, leanchecker, leanexport,
+    and nanoda_bin 0.4.17 on Lean v4.35.0-rc2, with zero sorry outside
+    Challenge.lean and only standard axioms (propext, Quot.sound,
+    Classical.choice). Palomar's own submission verification is reported
+    separately by the registry. No independent human referee report has been
+    completed.
 
 alignment:
   namespace: "Constant1a"
   statements:
-    - source: "Tao's Optimization constant 1a: unconditional lower bound C1a >= 143/100 = 1.43"
-      lean: "Constant1a.c1a_ge_143_div_100"
+    - source: "Tao's Optimization constant 1a: unconditional lower bound C1a >= 144/100 = 1.44"
+      lean: "Constant1a.c1a_ge_144_div_100"
       module: "Solution"
       status: "proved"
-      note: "Proves (143 / 100 : ℝ) ≤ Constant1a.C1a from C1aLower.A1.Cert1430.c1a_ge_143_div_100 in C1aLowerBound/A1/Cert1430/Main.lean."
-    - source: "Internal M345 V4 Fourier-moment Fejer-Riesz SDP + 15 certified endpoint inequalities lower bound theorem C1a >= 143/100"
-      lean: "C1aLower.A1.Cert1430.c1a_ge_143_div_100"
-      module: "C1aLowerBound.A1.Cert1430.Main"
+      note: "Proves (144 / 100 : ℝ) ≤ Constant1a.C1a from C1aLower.A1.Cert1440.c1a_ge_144_div_100 in C1aLowerBound/A1/Cert1440/Main.lean."
+    - source: "Internal M345 V4 Fourier-moment Fejer-Riesz SDP + Period-2 + 11 sharpened 1.58558 endpoint inequalities lower bound theorem C1a >= 144/100"
+      lean: "C1aLower.A1.Cert1440.c1a_ge_144_div_100"
+      module: "C1aLowerBound.A1.Cert1440.Main"
       status: "proved"
-      note: "Main theorem in C1aLowerBound/A1/Cert1430/Main.lean proving (143 / 100 : ℝ) ≤ Constant1a.C1a."
+      note: "Main theorem in C1aLowerBound/A1/Cert1440/Main.lean proving (144 / 100 : ℝ) ≤ Constant1a.C1a."
 
 acknowledgements: >-
   Lean 4, Mathlib, FormalConjectures (google-deepmind/formal-conjectures),

@@ -7,9 +7,10 @@ module
 public import C1aLowerBound.A1.NormBound
 public import C1aLowerBound.A1.M345Pack
 public import C1aLowerBound.A1.M345SwarSound
+public import C1aLowerBound.A1.M345Period2Sound
 
 /-!
-# End-to-End Bridge for `M345 V4`: Split-Cert Closing, `Box11` Partition, and `C1a ≥ 143/100` (`M345Bridge`)
+# End-to-End Bridge for `M345 V4`: Split-Cert Closing, `Box15` Partition, and `C1a ≥ 144/100` (`M345Bridge`)
 -/
 
 @[expose] public section
@@ -89,13 +90,13 @@ lemma NegList.to_forall {D : NormDensity} :
       · exact ⟨hwf, hle⟩
       · exact rest.to_forall a ha
 
-lemma NegList.step160 {D : NormDensity} {bb : Box11} (hΩ : D.Ω ≤ 143 / 100)
+lemma NegList.step160 {D : NormDensity} {bb : Box15} (hΩ : D.Ω ≤ 144 / 100)
     (hbb : bb.holdsB D) (raw neg : List Nat)
     (h : checkPartEq bb (unpackCert raw) (unpackAcc160 neg) = true)
     {as : List Acc} (rest : NegList D as) : NegList D (unpackAcc160 neg :: as) :=
   .cons (unpackAcc160_wf neg) (checkPartEq_sound hΩ hbb (unpackAcc160_wf neg) h) rest
 
-lemma NegList.closePartL1 {D : NormDensity} {bb : Box11} (hΩ : D.Ω ≤ 143 / 100)
+lemma NegList.closePartL1 {D : NormDensity} {bb : Box15} (hΩ : D.Ω ≤ 144 / 100)
     (hbb : bb.holdsB D) {raw : List Nat} {eps : List (Nat × Nat)} {as : List Acc}
     (h : NegList D as) (hchk : checkPartCloseL1 bb (unpackCert raw) eps as = true) : False := by
   unfold checkPartCloseL1 at hchk
@@ -138,13 +139,13 @@ lemma NegListP.to_forall {D : NormDensity} :
       · exact hle
       · exact rest.to_forall p hp
 
-lemma NegListP.step160 {D : NormDensity} {bb : Box11} (hΩ : D.Ω ≤ 143 / 100)
+lemma NegListP.step160 {D : NormDensity} {bb : Box15} (hΩ : D.Ω ≤ 144 / 100)
     (hbb : bb.holdsB D) (raw neg : List Nat)
     (h : checkPartEqP bb (unpackCert raw) (unpackPairs160 neg) = true)
     {ps : List PairsAcc} (rest : NegListP D ps) : NegListP D (unpackPairs160 neg :: ps) :=
   .cons (checkPartEqP_sound hΩ hbb h) rest
 
-lemma NegListP.closePartL1 {D : NormDensity} {bb : Box11} (hΩ : D.Ω ≤ 143 / 100)
+lemma NegListP.closePartL1 {D : NormDensity} {bb : Box15} (hΩ : D.Ω ≤ 144 / 100)
     (hbb : bb.holdsB D) {raw : List Nat} {eps : List (Nat × Nat)} {ps : List PairsAcc}
     (h : NegListP D ps) (hchk : checkPartCloseL1P bb (unpackCert raw) eps ps = true) : False := by
   unfold checkPartCloseL1P at hchk
@@ -205,13 +206,13 @@ lemma NegListB.to_forall {D : NormDensity} :
       · exact hle
       · exact rest.to_forall p hp
 
-lemma NegListB.step160 {D : NormDensity} {bb : Box11} (hΩ : D.Ω ≤ 143 / 100)
+lemma NegListB.step160 {D : NormDensity} {bb : Box15} (hΩ : D.Ω ≤ 144 / 100)
     (hbb : bb.holdsB D) (raw : List Nat) (neg : Int × List (Nat × List Nat))
     (h : checkPartEqB bb (unpackCert raw) (unpackBuckets160 neg) = true)
     {ps : List BucketsAcc} (rest : NegListB D ps) : NegListB D (unpackBuckets160 neg :: ps) :=
   .cons (checkPartEqB_sound hΩ hbb h) rest
 
-lemma NegListB.closePartL1 {D : NormDensity} {bb : Box11} (hΩ : D.Ω ≤ 143 / 100)
+lemma NegListB.closePartL1 {D : NormDensity} {bb : Box15} (hΩ : D.Ω ≤ 144 / 100)
     (hbb : bb.holdsB D) {raw : List Nat} {eps : List (Nat × Nat)} {ps : List BucketsAcc}
     (h : NegListB D ps) (hchk : checkPartCloseL1B bb (unpackCert raw) eps ps = true) : False := by
   unfold checkPartCloseL1B at hchk
@@ -250,18 +251,87 @@ lemma NegListB.closePartL1 {D : NormDensity} {bb : Box11} (hΩ : D.Ω ≤ 143 / 
           push_cast at hlt
           unfold evalBucketsAcc at htotGe; linarith
 
-lemma splitBoxB {D : NormDensity} {bb bL bR : Box11} (hbb : bb.holdsB D) (r : Nat) (mid : Int)
+private lemma NegListB.closePartL1P2Aux {D : NormDensity} {bb : Box15} (hΩ : D.Ω ≤ 144 / 100)
+    (hbb : bb.holdsB D) {raw : List Nat} {eps : List (Nat × Nat)} {ps : List BucketsAcc}
+    {p2Neg : Option BucketsAcc}
+    (h : NegListB D ps)
+    (hp2 : ∀ b, p2Neg = some b → evalBucketsAcc (varVal D) b ≤ 0)
+    (hchk : checkPartCloseL1BP2Neg bb (unpackCert raw) eps p2Neg ps = true) : False := by
+  unfold checkPartCloseL1BP2Neg at hchk
+  cases hrun : runCertFast bb (unpackCert raw) with
+  | none => rw [hrun] at hchk; cases hchk
+  | some st =>
+      cases hep : runEndpoints eps with
+      | none => rw [hrun, hep] at hchk; cases hchk
+      | some stEp =>
+          rw [hrun, hep] at hchk
+          dsimp only at hchk
+          simp only [decide_eq_true_eq] at hchk
+          obtain ⟨_, hstGe⟩ := runCertFast_sound hΩ hbb hrun
+          obtain ⟨_, hgeEp⟩ := runEndpoints_sound hΩ hep
+          set negTot := mergeBucketsLoop 10 ps
+          have hnegLe : evalBucketsAcc (varVal D) negTot ≤ 0 := by
+            rw [mergeBucketsLoop_eval (varVal D) 10 ps]
+            exact list_sum_nonpos _ fun r hr => by
+              simp only [List.mem_map] at hr; rcases hr with ⟨p, hp, rfl⟩; exact h.to_forall p hp
+          set reg := mergeBucketsAcc (st.1.toBuckets16, st.2) (negTot.1.map negPairs, -negTot.2)
+          have hregGe : 0 ≤ evalBucketsAcc (varVal D) reg := by
+            show 0 ≤ evalBucketsAcc (varVal D) (mergeBucketsAcc _ _)
+            rw [mergeBucketsAcc_eval]
+            simp only [evalBucketsAcc, evalBuckets_toBuckets16, evalBuckets_map_neg, Int.cast_neg] at hnegLe ⊢
+            unfold evalAcc at hstGe; linarith
+          set tot0 := mergeBucketsAcc (reg.1.map (scalePairs BSCALE2), BSCALE2 * reg.2) (stEp.1.toBuckets16, stEp.2)
+          have htot0Ge : 0 ≤ evalBucketsAcc (varVal D) tot0 := by
+            show 0 ≤ evalBucketsAcc (varVal D) (mergeBucketsAcc _ _)
+            rw [mergeBucketsAcc_eval]
+            simp only [evalBucketsAcc, evalBuckets_toBuckets16, evalBuckets_map_scale, Int.cast_mul] at hregGe ⊢
+            have hsc : 0 ≤ (BSCALE2 : ℝ) * ((reg.2 : ℝ) + evalBuckets (varVal D) reg.1) :=
+              mul_nonneg (by norm_num [BSCALE2]) hregGe
+            unfold evalAcc at hgeEp; linarith
+          set tot := match p2Neg with
+            | none => tot0
+            | some p2N => mergeBucketsAcc tot0 (p2N.1.map negPairs, -p2N.2)
+          have htotGe : 0 ≤ evalBucketsAcc (varVal D) tot := by
+            cases hp : p2Neg with
+            | none => simpa [tot, hp] using htot0Ge
+            | some p2N =>
+                have hp2Le := hp2 p2N hp
+                simp only [tot, hp]
+                rw [mergeBucketsAcc_eval]
+                simp only [evalBucketsAcc, evalBuckets_map_neg, Int.cast_neg] at hp2Le htot0Ge ⊢
+                linarith
+          have habs := evalBuckets_le_absSumBuckets (varVal D) (abs_varVal_le_one D) tot.1
+          have hlt : ((tot.2 + absSumBuckets tot.1 : Int) : ℝ) < 0 := by exact_mod_cast hchk
+          push_cast at hlt
+          unfold evalBucketsAcc at htotGe; linarith
+
+lemma NegListB.closePartL1P2None {D : NormDensity} {bb : Box15} (hΩ : D.Ω ≤ 144 / 100)
+    (hbb : bb.holdsB D) {raw : List Nat} {eps : List (Nat × Nat)} {ps : List BucketsAcc}
+    (h : NegListB D ps)
+    (hchk : checkPartCloseL1BP2Neg bb (unpackCert raw) eps none ps = true) : False :=
+  NegListB.closePartL1P2Aux hΩ hbb h (fun _ hb => by cases hb) hchk
+
+lemma NegListB.closePartL1P2Some {D : NormDensity} {bb : Box15} (hΩ : D.Ω ≤ 144 / 100)
+    (hbb : bb.holdsB D) {raw : List Nat} {eps : List (Nat × Nat)} {ps : List BucketsAcc}
+    {p2 : P2Cert} {p2Neg : BucketsAcc}
+    (h : NegListB D ps)
+    (hp2 : checkP2EqB p2 p2Neg = true)
+    (hchk : checkPartCloseL1BP2Neg bb (unpackCert raw) eps (some p2Neg) ps = true) : False :=
+  NegListB.closePartL1P2Aux hΩ hbb h (fun _ hb => by
+    simp only [Option.some.injEq] at hb; subst hb; exact checkP2EqB_sound hΩ hp2) hchk
+
+lemma splitBoxB {D : NormDensity} {bb bL bR : Box15} (hbb : bb.holdsB D) (r : Nat) (mid : Int)
     (hL : bb.tightHi r mid = bL) (hR : bb.tightLo r mid = bR)
     (fL : bL.holdsB D → False) (fR : bR.holdsB D → False) : False := by
   rcases le_total (10000 * bMom D.h r) (mid : ℝ) with h | h
-  · exact fL (hL ▸ Box11.tightHi_holdsB hbb h)
-  · exact fR (hR ▸ Box11.tightLo_holdsB hbb h)
+  · exact fL (hL ▸ Box15.tightHi_holdsB hbb h)
+  · exact fR (hR ▸ Box15.tightLo_holdsB hbb h)
 
-theorem C1a_ge_143_of_refutation (hD : ∀ D : NormDensity, D.Ω ≤ 143 / 100 → False) :
-    (143 / 100 : ℝ) ≤ Constant1a.C1a :=
+theorem C1a_ge_144_of_refutation (hD : ∀ D : NormDensity, D.Ω ≤ 144 / 100 → False) :
+    (144 / 100 : ℝ) ≤ Constant1a.C1a :=
   C1a_ge_of_normalized_bound (by norm_num) fun h hm h0 hsupp hl2 hint h1 Ω hΩ =>
     normDensity_of_normalized (by norm_num) (fun D => by
       by_contra hlt; push Not at hlt
-      exact hD D (by linarith : D.Ω ≤ 143 / 100)) hm h0 hsupp hl2 hint h1 hΩ
+      exact hD D (by linarith : D.Ω ≤ 144 / 100)) hm h0 hsupp hl2 hint h1 hΩ
 
 end C1aLower.A1.M345

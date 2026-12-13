@@ -26,7 +26,7 @@ def fTerms1D (d : Int) : List (Nat × Nat × Int) × List (Nat × Nat × Int) :=
 /-- Exact integer terms `(f1, f2, coeff)` for 1D Toeplitz entry at signed lag `d`:
 - `blk = 0`: `f_d` (scale 1)
 - `blk = 1`: `2 * nu_d` (scale 2)
-- `blk = 2`: `100 * (143/100 - g)_d` (scale 100; `100 * (143/100 - 1) = 43`) -/
+- `blk = 2`: `100 * (144/100 - g)_d` (scale 100; `100 * (144/100 - 1) = 44`) -/
 def blkTerms1D (blk : Nat) (d : Int) : List (Nat × Nat × Int) × List (Nat × Nat × Int) :=
   if blk == 0 then fTerms1D d
   else if blk == 1 then
@@ -36,7 +36,7 @@ def blkTerms1D (blk : Nat) (d : Int) : List (Nat × Nat × Int) × List (Nat × 
   else
     let ad := d.natAbs
     let sgn : Int := if d > 0 then 1 else if d < 0 then -1 else 0
-    if d == 0 then ([(0, 0, 43)], [])
+    if d == 0 then ([(0, 0, 44)], [])
     else
       ([(fc false ad, fc false ad, -100), (fc true ad, fc true ad, 100)],
        [(fc false ad, fc true ad, 200 * sgn)])
@@ -206,12 +206,12 @@ def emitWGramCols (wTerms : List (Nat × Nat × Int)) (mult : Int) :
       let st := emitWGramInner wTerms fi ci mult rest st
       emitWGramCols wTerms mult rest st
 
-/-- Column-transposed `matP_bound`: `(43 - 200 * sum_{k=1}^K |f_k|^4) * (sum c_p v_p)^2`. -/
+/-- Column-transposed `matP_bound`: `(44 - 200 * sum_{k=1}^K |f_k|^4) * (sum c_p v_p)^2`. -/
 def addMatPBoundPair (K fp fq : Nat) (s : Int) (st : Acc) : Acc :=
   let rec go : Nat → Acc → Acc
     | 0, st => st
     | k + 1, st => go k (addVMono st (k + 1) fp fq (-200 * s))
-  go K (addMono st 0 0 fp fq (43 * s))
+  go K (addMono st 0 0 fp fq (44 * s))
 
 def emitMatPBoundInner (K fp : Nat) (cp : List Int) (mult : Int) :
     List (Nat × List Int) → Acc → Acc

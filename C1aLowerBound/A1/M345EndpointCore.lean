@@ -87,13 +87,15 @@ structure EndpointSpec where
   pFR : List Int
   deriving Repr
 
-/-- Complete pure-`Int` validity check of an endpoint minorant for `M = 143/100`. -/
+/-- Complete pure-`Int` validity check of an endpoint minorant for `M = 144/100`
+using the `sech`–AM-GM–Hölder bound `E(1/2) < 158558/100000`. -/
 def checkEndpointSpec (ep : EndpointSpec) : Bool :=
   decide (1 ≤ ep.m) &&
   decide (ep.coeffs.length ≤ ep.m + 1) &&
-  decide (ep.coeffs.length ≤ 145) &&
+  decide (ep.coeffs.length ≤ 209) &&
   decide (0 < ep.R) &&
-  decide (314 * (ep.m : Int) * ep.R * ep.R * 100 ≥ 200 * 143 * BSCALE2 * BSCALE2 * BSCALE2 * BSCALE2) &&
+  decide (100000 * 100000 * 2 * 314 * (ep.m : Int) * ep.R * ep.R ≥
+    158558 * 158558 * 144 * BSCALE2 * BSCALE2 * BSCALE2 * BSCALE2) &&
   let ex := exactPhiCosCoeffs ep.m BSCALE2 ep.coeffs
   let ac := realAutocorrCos ep.pFR
   let sh4 : Int := ((1 : Nat) <<< (2 * ep.m) : Nat)

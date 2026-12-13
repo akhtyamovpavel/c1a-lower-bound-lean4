@@ -19,38 +19,38 @@ open Real Finset C1aLower.A1.SineSDPMath C1aLower.A1.TwoGridMath
 lemma smallFac_zero : smallFac 0 = true := by decide
 lemma validFac_zero : validFac 0 = true := by decide
 
-lemma smallFac_fc_a {k : Nat} (hk1 : 1 ≤ k) (hk2 : k ≤ 15) : smallFac (fc false k) = true := by
+lemma smallFac_fc_a {k : Nat} (hk1 : 1 ≤ k) (hk2 : k ≤ 21) : smallFac (fc false k) = true := by
   have hk0 : (k == 0) = false := by simp; omega
   unfold smallFac fc; simp only [hk0, Bool.false_eq_true, ↓reduceIte, Bool.or_eq_true, Bool.and_eq_true,
     decide_eq_true_eq]; left; right; exact ⟨hk1, hk2⟩
 
-lemma smallFac_fc_b {k : Nat} (hk1 : 1 ≤ k) (hk2 : k ≤ 15) : smallFac (fc true k) = true := by
+lemma smallFac_fc_b {k : Nat} (hk1 : 1 ≤ k) (hk2 : k ≤ 21) : smallFac (fc true k) = true := by
   have hk0 : (k == 0) = false := by simp; omega
   unfold smallFac fc; simp only [hk0, Bool.false_eq_true, ↓reduceIte, Bool.or_eq_true, Bool.and_eq_true,
     beq_iff_eq, decide_eq_true_eq]; right; omega
 
-lemma smallFac_fc (isB : Bool) {k : Nat} (hk1 : 1 ≤ k) (hk2 : k ≤ 15) : smallFac (fc isB k) = true := by
+lemma smallFac_fc (isB : Bool) {k : Nat} (hk1 : 1 ≤ k) (hk2 : k ≤ 21) : smallFac (fc isB k) = true := by
   cases isB
   · exact smallFac_fc_a hk1 hk2
   · exact smallFac_fc_b hk1 hk2
 
-lemma validFac_fc_a {k : Nat} (hk1 : 1 ≤ k) (hk2 : k ≤ 144) : validFac (fc false k) = true := by
+lemma validFac_fc_a {k : Nat} (hk1 : 1 ≤ k) (hk2 : k ≤ 208) : validFac (fc false k) = true := by
   have hk0 : (k == 0) = false := by simp; omega
   unfold validFac fc; simp only [hk0, Bool.false_eq_true, ↓reduceIte, Bool.or_eq_true, Bool.and_eq_true,
     decide_eq_true_eq]; left; right; exact ⟨hk1, hk2⟩
 
-lemma validFac_fc_b {k : Nat} (hk1 : 1 ≤ k) (hk2 : k ≤ 144) : validFac (fc true k) = true := by
+lemma validFac_fc_b {k : Nat} (hk1 : 1 ≤ k) (hk2 : k ≤ 208) : validFac (fc true k) = true := by
   have hk0 : (k == 0) = false := by simp; omega
   unfold validFac fc; simp only [hk0, Bool.false_eq_true, ↓reduceIte, Bool.or_eq_true, Bool.and_eq_true,
     beq_iff_eq, decide_eq_true_eq]; right; omega
 
-lemma validFac_fc (isB : Bool) {k : Nat} (hk1 : 1 ≤ k) (hk2 : k ≤ 144) : validFac (fc isB k) = true := by
+lemma validFac_fc (isB : Bool) {k : Nat} (hk1 : 1 ≤ k) (hk2 : k ≤ 208) : validFac (fc isB k) = true := by
   cases isB
   · exact validFac_fc_a hk1 hk2
   · exact validFac_fc_b hk1 hk2
 
-lemma parseval_scaled_nonneg {D : NormDensity} (hΩ : D.Ω ≤ 143 / 100) (K : Nat) :
-    0 ≤ 43 - 200 * ∑ k ∈ Finset.range K, (aMom D.h (k + 1) ^ 2 + bMom D.h (k + 1) ^ 2) ^ 2 := by
+lemma parseval_scaled_nonneg {D : NormDensity} (hΩ : D.Ω ≤ 144 / 100) (K : Nat) :
+    0 ≤ 44 - 200 * ∑ k ∈ Finset.range K, (aMom D.h (k + 1) ^ 2 + bMom D.h (k + 1) ^ 2) ^ 2 := by
   have hsum : ∀ n, ∑ k ∈ Finset.Icc 1 n, (aMom D.h k ^ 2 + bMom D.h k ^ 2) ^ 2 =
       ∑ k ∈ Finset.range n, (aMom D.h (k + 1) ^ 2 + bMom D.h (k + 1) ^ 2) ^ 2 := by
     intro n; induction n with
@@ -69,7 +69,7 @@ lemma addParsevalLoop_wf {st : Acc} (hwf : st.WF) (w : Int) :
   | k + 1 => addParsevalLoop_wf (addVMono_wf hwf _ _ _ _) w k
 
 lemma evalAcc_addParsevalLoop (D : NormDensity) (w : Int) :
-    ∀ K (st : Acc), st.WF → K ≤ 144 →
+    ∀ K (st : Acc), st.WF → K ≤ 208 →
       evalAcc (varVal D) (addParsevalLoop w K st) =
         evalAcc (varVal D) st -
         200 * (w : ℝ) * ∑ k ∈ Finset.range K, (aMom D.h (k + 1) ^ 2 + bMom D.h (k + 1) ^ 2) ^ 2
@@ -87,7 +87,7 @@ lemma addParsevalFacLoop_wf {st : Acc} (hwf : st.WF) (f : Nat) (w : Int) :
   | k + 1 => addParsevalFacLoop_wf (addVMono_wf hwf _ _ _ _) f w k
 
 lemma evalAcc_addParsevalFacLoop (D : NormDensity) {f : Nat} (hf : smallFac f = true) (w : Int) :
-    ∀ K (st : Acc), st.WF → K ≤ 15 →
+    ∀ K (st : Acc), st.WF → K ≤ 21 →
       evalAcc (varVal D) (addParsevalFacLoop f w K st) =
         evalAcc (varVal D) st -
         200 * (w : ℝ) * (facVal D f ^ 2 * ∑ k ∈ Finset.range K, (aMom D.h (k + 1) ^ 2 + bMom D.h (k + 1) ^ 2) ^ 2)
@@ -98,7 +98,7 @@ lemma evalAcc_addParsevalFacLoop (D : NormDensity) {f : Nat} (hf : smallFac f = 
           evalAcc_addVMono D hwf (Or.inr ⟨hK, hf, hf⟩), Finset.sum_range_succ]
       push_cast; ring
 
-lemma stepScalar_sound {D : NormDensity} (hΩ : D.Ω ≤ 143 / 100)
+lemma stepScalar_sound {D : NormDensity} (hΩ : D.Ω ≤ 144 / 100)
     {st st' : Acc} (hwf : st.WF) (term : ScalarTerm)
     (hstep : stepScalar st term = some st') :
     st'.WF ∧ evalAcc (varVal D) st ≤ evalAcc (varVal D) st' := by
@@ -188,7 +188,7 @@ lemma stepScalar_sound {D : NormDensity} (hΩ : D.Ω ≤ 143 / 100)
         (mul_nonneg (sq_nonneg (aMom D.h k ^ 2 + bMom D.h k ^ 2)) (sq_nonneg (aMom D.h r)))]
   | uzwNN K i j w =>
       simp only [stepScalar] at hstep
-      by_cases h : (K ≤ 15 && 1 ≤ i && i ≤ j && j ≤ 2 * K) = true
+      by_cases h : (K ≤ 21 && 1 ≤ i && i ≤ j && j ≤ 2 * K) = true
       · simp only [h, ↓reduceIte, Option.some.injEq] at hstep; subst hstep
         simp only [Bool.and_eq_true, decide_eq_true_eq] at h
         set fi := if i ≤ K then fc false i else fc true (i - K)
@@ -214,7 +214,7 @@ lemma stepScalar_sound {D : NormDensity} (hΩ : D.Ω ≤ 143 / 100)
   | parseval Kf w =>
       simp only [stepScalar] at hstep; split_ifs at hstep with hK
       simp only [Option.some.injEq] at hstep; subst hstep
-      have hwf0 := addConst_wf hwf (43 * (M2S2 * (w : Int)))
+      have hwf0 := addConst_wf hwf (44 * (M2S2 * (w : Int)))
       refine ⟨addParsevalLoop_wf hwf0 _ _, ?_⟩
       rw [evalAcc_addParsevalLoop D _ Kf _ hwf0 hK, evalAcc_addConst]
       have hw : (0 : ℝ) ≤ (w : ℝ) := Nat.cast_nonneg w
@@ -225,7 +225,7 @@ lemma stepScalar_sound {D : NormDensity} (hΩ : D.Ω ≤ 143 / 100)
       simp only [Bool.and_eq_true, decide_eq_true_eq] at h
       simp only [Option.some.injEq] at hstep; subst hstep
       have hbr := smallFac_fc_b h.1.1 h.1.2
-      have hwf0 := addMono_wf hwf 0 0 (fc true r) (fc true r) (43 * (M2S2 * (w : Int)))
+      have hwf0 := addMono_wf hwf 0 0 (fc true r) (fc true r) (44 * (M2S2 * (w : Int)))
       refine ⟨addParsevalFacLoop_wf hwf0 _ _ _, ?_⟩
       rw [evalAcc_addParsevalFacLoop D hbr _ K _ hwf0 h.2,
           evalAcc_addMono D hwf (Or.inr (Or.inr ⟨smallFac_zero, smallFac_zero, hbr, hbr⟩)), facVal_zero]
@@ -237,7 +237,7 @@ lemma stepScalar_sound {D : NormDensity} (hΩ : D.Ω ≤ 143 / 100)
       simp only [Bool.and_eq_true, decide_eq_true_eq] at h
       simp only [Option.some.injEq] at hstep; subst hstep
       have har := smallFac_fc_a h.1.1 h.1.2
-      have hwf0 := addMono_wf hwf 0 0 (fc false r) (fc false r) (43 * (M2S2 * (w : Int)))
+      have hwf0 := addMono_wf hwf 0 0 (fc false r) (fc false r) (44 * (M2S2 * (w : Int)))
       refine ⟨addParsevalFacLoop_wf hwf0 _ _ _, ?_⟩
       rw [evalAcc_addParsevalFacLoop D har _ K _ hwf0 h.2,
           evalAcc_addMono D hwf (Or.inr (Or.inr ⟨smallFac_zero, smallFac_zero, har, har⟩)), facVal_zero]
@@ -260,7 +260,7 @@ noncomputable def evalWTerms (D : NormDensity) : List (Nat × Nat × Int) → �
   | [] => 0
   | (f1, f2, c) :: rest => (c : ℝ) * (facVal D f1 * facVal D f2) + evalWTerms D rest
 
-lemma wPolyDecode_sound {D : NormDensity} {bb : Box11} (hbb : bb.holdsB D)
+lemma wPolyDecode_sound {D : NormDensity} {bb : Box15} (hbb : bb.holdsB D)
     {wp : WPoly} {wTerms : List (Nat × Nat × Int)} {mult : Int} {isFine : Bool}
     (hdec : wPolyDecode bb wp = some (wTerms, mult, isFine)) :
     0 ≤ (mult : ℝ) * evalWTerms D wTerms ∧
@@ -278,13 +278,13 @@ lemma wPolyDecode_sound {D : NormDensity} {bb : Box11} (hbb : bb.holdsB D)
       · intro t ht; simp at ht; rw [ht]; exact ⟨smallFac_zero, smallFac_zero⟩
   | boxLo r =>
       simp only [wPolyDecode] at hdec
-      by_cases hr : (1 ≤ r && r ≤ 11) = true
+      by_cases hr : (1 ≤ r && r ≤ 15) = true
       · simp only [hr, ↓reduceIte, Option.some.injEq, Prod.mk.injEq] at hdec
         rcases hdec with ⟨rfl, rfl, rfl⟩
         simp only [Bool.and_eq_true, decide_eq_true_eq] at hr
         refine ⟨?_, by simp, ?_⟩
         · simp only [evalWTerms, facVal_zero, facVal_fc_b D hr.1, one_mul, add_zero, Int.cast_neg]
-          obtain ⟨hlo, _⟩ := Box11.get_holdsB hbb r
+          obtain ⟨hlo, _⟩ := Box15.get_holdsB hbb r
           rw [hB1]; nlinarith
         · intro t ht; simp at ht; rcases ht with rfl | rfl
           · exact ⟨smallFac_zero, smallFac_zero⟩
@@ -292,13 +292,13 @@ lemma wPolyDecode_sound {D : NormDensity} {bb : Box11} (hbb : bb.holdsB D)
       · simp only [hr, Bool.false_eq_true, ↓reduceIte] at hdec; cases hdec
   | boxHi r =>
       simp only [wPolyDecode] at hdec
-      by_cases hr : (1 ≤ r && r ≤ 11) = true
+      by_cases hr : (1 ≤ r && r ≤ 15) = true
       · simp only [hr, ↓reduceIte, Option.some.injEq, Prod.mk.injEq] at hdec
         rcases hdec with ⟨rfl, rfl, rfl⟩
         simp only [Bool.and_eq_true, decide_eq_true_eq] at hr
         refine ⟨?_, by simp, ?_⟩
         · simp only [evalWTerms, facVal_zero, facVal_fc_b D hr.1, one_mul, add_zero, Int.cast_neg]
-          obtain ⟨_, hhi⟩ := Box11.get_holdsB hbb r
+          obtain ⟨_, hhi⟩ := Box15.get_holdsB hbb r
           rw [hB1]; nlinarith
         · intro t ht; simp at ht; rcases ht with rfl | rfl
           · exact ⟨smallFac_zero, smallFac_zero⟩
@@ -306,13 +306,13 @@ lemma wPolyDecode_sound {D : NormDensity} {bb : Box11} (hbb : bb.holdsB D)
       · simp only [hr, Bool.false_eq_true, ↓reduceIte] at hdec; cases hdec
   | boxQ r =>
       simp only [wPolyDecode] at hdec
-      by_cases hr : (1 ≤ r && r ≤ 11) = true
+      by_cases hr : (1 ≤ r && r ≤ 15) = true
       · simp only [hr, ↓reduceIte, Option.some.injEq, Prod.mk.injEq] at hdec
         rcases hdec with ⟨rfl, rfl, rfl⟩
         simp only [Bool.and_eq_true, decide_eq_true_eq] at hr
         refine ⟨?_, by simp, ?_⟩
         · simp only [evalWTerms, facVal_zero, facVal_fc_b D hr.1, one_mul, add_zero, Int.cast_one, Int.cast_neg, Int.cast_mul, Int.cast_add]
-          obtain ⟨hlo, hhi⟩ := Box11.get_holdsB hbb r
+          obtain ⟨hlo, hhi⟩ := Box15.get_holdsB hbb r
           rw [hB1, hB2]; nlinarith [mul_nonneg (sub_nonneg.mpr hlo) (sub_nonneg.mpr hhi)]
         · intro t ht; simp at ht; rcases ht with rfl | rfl | rfl
           · exact ⟨smallFac_zero, smallFac_zero⟩
@@ -524,7 +524,7 @@ noncomputable def schurRowSum (D : NormDensity) (k r : Nat) : List (Nat × List 
       ((cp.getD r 0 : ℝ) + (aMom D.h k ^ 2 + bMom D.h k ^ 2) * (dp.getD r 0 : ℝ)) * facVal D fp +
       schurRowSum D k r rest
 
-lemma emitMatPSchurInner_eval (D : NormDensity) {k fp : Nat} (hk1 : 1 ≤ k) (hk15 : k ≤ 15)
+lemma emitMatPSchurInner_eval (D : NormDensity) {k fp : Nat} (hk1 : 1 ≤ k) (hk21 : k ≤ 21)
     (hfp : smallFac fp = true) (cp dp : List Int) (mult : Int) (rk : Nat)
     (hcp : cp.length = rk) (hdp : dp.length = rk) :
     ∀ (cols : List (Nat × List Int × List Int)) (st : Acc), st.WF →
@@ -558,18 +558,18 @@ lemma emitMatPSchurInner_eval (D : NormDensity) {k fp : Nat} (hk1 : 1 ≤ k) (hk
           2 * (mult : ℝ) * (gdd : ℝ) * ((aMom D.h k ^ 2 + bMom D.h k ^ 2) ^ 2 * facVal D fp * facVal D fq) := by
         dsimp only [st2]; split_ifs with h
         · simp [beq_iff_eq.mp h]
-        · rw [evalAcc_addVMono D hwf1 (Or.inr ⟨hk15, hfp, hh.1⟩)]; push_cast; ring
+        · rw [evalAcc_addVMono D hwf1 (Or.inr ⟨hk21, hfp, hh.1⟩)]; push_cast; ring
       have he3 : evalAcc (varVal D) st3 = evalAcc (varVal D) st2 +
           2 * (mult : ℝ) * (gcd : ℝ) * ((aMom D.h k ^ 2 + bMom D.h k ^ 2) * facVal D fp * facVal D fq) := by
         dsimp only [st3]; split_ifs with h
         · simp [beq_iff_eq.mp h]
-        · have hak := smallFac_fc_a hk1 hk15; have hbk := smallFac_fc_b hk1 hk15
+        · have hak := smallFac_fc_a hk1 hk21; have hbk := smallFac_fc_b hk1 hk21
           have hwfa := addMono_wf hwf2 (fc false k) (fc false k) fp fq (2 * mult * gcd)
           rw [evalAcc_addMono D hwfa (Or.inr (Or.inr ⟨hbk, hbk, hfp, hh.1⟩)),
               evalAcc_addMono D hwf2 (Or.inr (Or.inr ⟨hak, hak, hfp, hh.1⟩)),
               facVal_fc_a D hk1 (by omega), facVal_fc_b D hk1]
           push_cast; ring
-      obtain ⟨hwf4, he4⟩ := emitMatPSchurInner_eval D hk1 hk15 hfp cp dp mult rk hcp hdp rest st3 hwf3 htail
+      obtain ⟨hwf4, he4⟩ := emitMatPSchurInner_eval D hk1 hk21 hfp cp dp mult rk hcp hdp rest st3 hwf3 htail
       refine ⟨hwf4, ?_⟩
       rw [he4, he3, he2, he1]
       have hcc := dotList_eq_sum cp cq hcp hh.2.1
@@ -589,7 +589,7 @@ lemma emitMatPSchurInner_eval (D : NormDensity) {k fp : Nat} (hk1 : 1 ≤ k) (hk
         refine Finset.sum_congr rfl fun r _ => by dsimp only [R]; ring
       rw [hsum, ← hcc, ← hdd, ← hcd1, ← hcd2, ← hgcd]; ring
 
-lemma emitMatPSchurCols_eval (D : NormDensity) {k : Nat} (hk1 : 1 ≤ k) (hk15 : k ≤ 15)
+lemma emitMatPSchurCols_eval (D : NormDensity) {k : Nat} (hk1 : 1 ≤ k) (hk21 : k ≤ 21)
     (mult : Int) (rk : Nat) :
     ∀ (cols : List (Nat × List Int × List Int)) (st : Acc), st.WF →
       (∀ c ∈ cols, smallFac c.1 = true ∧ c.2.1.length = rk ∧ c.2.2.length = rk) →
@@ -619,19 +619,19 @@ lemma emitMatPSchurCols_eval (D : NormDensity) {k : Nat} (hk1 : 1 ≤ k) (hk15 :
           (mult : ℝ) * (gdd : ℝ) * ((aMom D.h k ^ 2 + bMom D.h k ^ 2) ^ 2 * facVal D fp * facVal D fp) := by
         dsimp only [st2]; split_ifs with h
         · simp [beq_iff_eq.mp h]
-        · rw [evalAcc_addVMono D hwf1 (Or.inr ⟨hk15, hh.1, hh.1⟩)]; push_cast; ring
+        · rw [evalAcc_addVMono D hwf1 (Or.inr ⟨hk21, hh.1, hh.1⟩)]; push_cast; ring
       have he3 : evalAcc (varVal D) st3 = evalAcc (varVal D) st2 +
           2 * (mult : ℝ) * (gcd : ℝ) * ((aMom D.h k ^ 2 + bMom D.h k ^ 2) * facVal D fp * facVal D fp) := by
         dsimp only [st3]; split_ifs with h
         · simp [beq_iff_eq.mp h]
-        · have hak := smallFac_fc_a hk1 hk15; have hbk := smallFac_fc_b hk1 hk15
+        · have hak := smallFac_fc_a hk1 hk21; have hbk := smallFac_fc_b hk1 hk21
           have hwfa := addMono_wf hwf2 (fc false k) (fc false k) fp fp (2 * mult * gcd)
           rw [evalAcc_addMono D hwfa (Or.inr (Or.inr ⟨hbk, hbk, hh.1, hh.1⟩)),
               evalAcc_addMono D hwf2 (Or.inr (Or.inr ⟨hak, hak, hh.1, hh.1⟩)),
               facVal_fc_a D hk1 (by omega), facVal_fc_b D hk1]
           push_cast; ring
-      obtain ⟨hwf4, he4⟩ := emitMatPSchurInner_eval D hk1 hk15 hh.1 cp dp mult rk hh.2.1 hh.2.2 rest st3 hwf3 htail
-      obtain ⟨hwf5, he5⟩ := emitMatPSchurCols_eval D hk1 hk15 mult rk rest _ hwf4 htail
+      obtain ⟨hwf4, he4⟩ := emitMatPSchurInner_eval D hk1 hk21 hh.1 cp dp mult rk hh.2.1 hh.2.2 rest st3 hwf3 htail
+      obtain ⟨hwf5, he5⟩ := emitMatPSchurCols_eval D hk1 hk21 mult rk rest _ hwf4 htail
       refine ⟨hwf5, ?_⟩
       rw [he5, he4, he3, he2, he1]
       have hcc := dotList_eq_sum cp cp hh.2.1 hh.2.1
@@ -652,14 +652,14 @@ noncomputable def pbRowSum (D : NormDensity) (r : Nat) : List (Nat × List Int) 
   | [] => 0
   | (fp, cp) :: rest => (cp.getD r 0 : ℝ) * facVal D fp + pbRowSum D r rest
 
-lemma addMatPBoundPair_eval (D : NormDensity) {K fp fq : Nat} (hK : K ≤ 15)
+lemma addMatPBoundPair_eval (D : NormDensity) {K fp fq : Nat} (hK : K ≤ 21)
     (hfp : smallFac fp = true) (hfq : smallFac fq = true) (s : Int) {st : Acc} (hwf : st.WF) :
     (addMatPBoundPair K fp fq s st).WF ∧
     evalAcc (varVal D) (addMatPBoundPair K fp fq s st) =
       evalAcc (varVal D) st + (s : ℝ) *
-        (43 - 200 * ∑ k ∈ Finset.range K, (aMom D.h (k + 1) ^ 2 + bMom D.h (k + 1) ^ 2) ^ 2) *
+        (44 - 200 * ∑ k ∈ Finset.range K, (aMom D.h (k + 1) ^ 2 + bMom D.h (k + 1) ^ 2) ^ 2) *
         (facVal D fp * facVal D fq) := by
-  have hgo : ∀ (n : Nat) (st0 : Acc), st0.WF → n ≤ 15 →
+  have hgo : ∀ (n : Nat) (st0 : Acc), st0.WF → n ≤ 21 →
       (addMatPBoundPair.go fp fq s n st0).WF ∧
       evalAcc (varVal D) (addMatPBoundPair.go fp fq s n st0) =
         evalAcc (varVal D) st0 - 200 * (s : ℝ) *
@@ -675,20 +675,20 @@ lemma addMatPBoundPair_eval (D : NormDensity) {K fp fq : Nat} (hK : K ≤ 15)
         rw [he1, evalAcc_addVMono D hwf0 (Or.inr ⟨hm, hfp, hfq⟩), Finset.sum_range_succ]
         push_cast; ring
   unfold addMatPBoundPair
-  have hwf0 := addMono_wf hwf 0 0 fp fq (43 * s)
+  have hwf0 := addMono_wf hwf 0 0 fp fq (44 * s)
   obtain ⟨hwf1, he1⟩ := hgo K _ hwf0 hK
   refine ⟨hwf1, ?_⟩
   rw [he1, evalAcc_addMono D hwf (Or.inr (Or.inr ⟨smallFac_zero, smallFac_zero, hfp, hfq⟩)), facVal_zero]
   push_cast; ring
 
-lemma emitMatPBoundInner_eval (D : NormDensity) {K fp : Nat} (hK : K ≤ 15)
+lemma emitMatPBoundInner_eval (D : NormDensity) {K fp : Nat} (hK : K ≤ 21)
     (hfp : smallFac fp = true) (cp : List Int) (mult : Int) (rk : Nat) (hcp : cp.length = rk) :
     ∀ (cols : List (Nat × List Int)) (st : Acc), st.WF →
       (∀ c ∈ cols, smallFac c.1 = true ∧ c.2.length = rk) →
       (emitMatPBoundInner K fp cp mult cols st).WF ∧
       evalAcc (varVal D) (emitMatPBoundInner K fp cp mult cols st) =
         evalAcc (varVal D) st + 2 * (mult : ℝ) *
-          (43 - 200 * ∑ k ∈ Finset.range K, (aMom D.h (k + 1) ^ 2 + bMom D.h (k + 1) ^ 2) ^ 2) *
+          (44 - 200 * ∑ k ∈ Finset.range K, (aMom D.h (k + 1) ^ 2 + bMom D.h (k + 1) ^ 2) ^ 2) *
           ∑ r ∈ Finset.range rk, ((cp.getD r 0 : ℝ) * facVal D fp) * pbRowSum D r cols
   | [], st, hwf, _ => by simp [emitMatPBoundInner, pbRowSum, hwf]
   | (fq, cq) :: rest, st, hwf, hcols => by
@@ -700,7 +700,7 @@ lemma emitMatPBoundInner_eval (D : NormDensity) {K fp : Nat} (hK : K ≤ 15)
       have hwf1 : st1.WF := by
         dsimp only [st1]; split_ifs; exact hwf; exact (addMatPBoundPair_eval D hK hfp hh.1 _ hwf).1
       have he1 : evalAcc (varVal D) st1 = evalAcc (varVal D) st + 2 * (mult : ℝ) * (g : ℝ) *
-          (43 - 200 * ∑ k ∈ Finset.range K, (aMom D.h (k + 1) ^ 2 + bMom D.h (k + 1) ^ 2) ^ 2) *
+          (44 - 200 * ∑ k ∈ Finset.range K, (aMom D.h (k + 1) ^ 2 + bMom D.h (k + 1) ^ 2) ^ 2) *
           (facVal D fp * facVal D fq) := by
         dsimp only [st1]; split_ifs with hg
         · simp [beq_iff_eq.mp hg]
@@ -716,13 +716,13 @@ lemma emitMatPBoundInner_eval (D : NormDensity) {K fp : Nat} (hK : K ≤ 15)
         congr 1; refine Finset.sum_congr rfl fun r _ => by ring
       rw [hsum, ← hdot]; ring
 
-lemma emitMatPBoundCols_eval (D : NormDensity) {K : Nat} (hK : K ≤ 15) (mult : Int) (rk : Nat) :
+lemma emitMatPBoundCols_eval (D : NormDensity) {K : Nat} (hK : K ≤ 21) (mult : Int) (rk : Nat) :
     ∀ (cols : List (Nat × List Int)) (st : Acc), st.WF →
       (∀ c ∈ cols, smallFac c.1 = true ∧ c.2.length = rk) →
       (emitMatPBoundCols K mult cols st).WF ∧
       evalAcc (varVal D) (emitMatPBoundCols K mult cols st) =
         evalAcc (varVal D) st + (mult : ℝ) *
-          (43 - 200 * ∑ k ∈ Finset.range K, (aMom D.h (k + 1) ^ 2 + bMom D.h (k + 1) ^ 2) ^ 2) *
+          (44 - 200 * ∑ k ∈ Finset.range K, (aMom D.h (k + 1) ^ 2 + bMom D.h (k + 1) ^ 2) ^ 2) *
           ∑ r ∈ Finset.range rk, pbRowSum D r cols ^ 2
   | [], st, hwf, _ => by simp [emitMatPBoundCols, pbRowSum, hwf]
   | (fp, cp) :: rest, st, hwf, hcols => by
@@ -734,7 +734,7 @@ lemma emitMatPBoundCols_eval (D : NormDensity) {K : Nat} (hK : K ≤ 15) (mult :
       have hwf1 : st1.WF := by
         dsimp only [st1]; split_ifs; exact hwf; exact (addMatPBoundPair_eval D hK hh.1 hh.1 _ hwf).1
       have he1 : evalAcc (varVal D) st1 = evalAcc (varVal D) st + (mult : ℝ) * (g : ℝ) *
-          (43 - 200 * ∑ k ∈ Finset.range K, (aMom D.h (k + 1) ^ 2 + bMom D.h (k + 1) ^ 2) ^ 2) *
+          (44 - 200 * ∑ k ∈ Finset.range K, (aMom D.h (k + 1) ^ 2 + bMom D.h (k + 1) ^ 2) ^ 2) *
           (facVal D fp * facVal D fp) := by
         dsimp only [st1]; split_ifs with hg
         · simp [beq_iff_eq.mp hg]
@@ -762,7 +762,7 @@ private def colCoeff (cols : List (List Int)) (r idx : Nat) : ℝ :=
 private lemma emitCabCC_eval (D : NormDensity) (m : Nat) (cm : List Int) (mult : Int) (rk : Nat)
     (hm1 : 1 ≤ m) (hcm : cm.length = rk) :
     ∀ (n0 : Nat) (cols : List (List Int)) (st : Acc), st.WF →
-      m < n0 → m + n0 + cols.length ≤ 145 → (∀ c ∈ cols, c.length = rk) →
+      m < n0 → m + n0 + cols.length ≤ 209 → (∀ c ∈ cols, c.length = rk) →
       (emitCabCC m cm mult n0 cols st).WF ∧
       evalAcc (varVal D) (emitCabCC m cm mult n0 cols st) =
         evalAcc (varVal D) st + (mult : ℝ) * ∑ r ∈ Finset.range rk,
@@ -820,7 +820,7 @@ private lemma emitCabCC_eval (D : NormDensity) (m : Nat) (cm : List Int) (mult :
 private lemma emitCabSS_eval (D : NormDensity) (m : Nat) (cm : List Int) (mult : Int) (rk : Nat)
     (hm1 : 1 ≤ m) (hcm : cm.length = rk) :
     ∀ (n0 : Nat) (cols : List (List Int)) (st : Acc), st.WF →
-      m < n0 → m + n0 + cols.length ≤ 145 → (∀ c ∈ cols, c.length = rk) →
+      m < n0 → m + n0 + cols.length ≤ 209 → (∀ c ∈ cols, c.length = rk) →
       (emitCabSS m cm mult n0 cols st).WF ∧
       evalAcc (varVal D) (emitCabSS m cm mult n0 cols st) =
         evalAcc (varVal D) st + (mult : ℝ) * ∑ r ∈ Finset.range rk,
@@ -878,7 +878,7 @@ private lemma emitCabSS_eval (D : NormDensity) (m : Nat) (cm : List Int) (mult :
 private lemma emitCabCS_eval (D : NormDensity) (m : Nat) (cm : List Int) (mult : Int) (rk : Nat)
     (hm1 : 1 ≤ m) (hcm : cm.length = rk) :
     ∀ (n0 : Nat) (cols : List (List Int)) (st : Acc), st.WF →
-      1 ≤ n0 → m + n0 + cols.length ≤ 145 → (∀ c ∈ cols, c.length = rk) →
+      1 ≤ n0 → m + n0 + cols.length ≤ 209 → (∀ c ∈ cols, c.length = rk) →
       (emitCabCS m cm mult n0 cols st).WF ∧
       evalAcc (varVal D) (emitCabCS m cm mult n0 cols st) =
         evalAcc (varVal D) st + (mult : ℝ) * ∑ r ∈ Finset.range rk,

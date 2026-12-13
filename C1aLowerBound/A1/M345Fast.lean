@@ -178,10 +178,22 @@ def emitGramColsSWARLoop (shift : Nat) (mult : Int) : List (Nat × Nat × Packed
       let st := emitGramInnerSWAR shift fi1 fi2 ci mult rest st
       emitGramColsSWARLoop shift mult rest st
 
+def emitGramColsSWARRows (shift : Nat) (mult : Int) :
+    List (Nat × Nat × PackedCol) → List Acc → List Acc
+  | [], accs => accs
+  | (fi1, fi2, ci) :: rest, accs =>
+      let g := dotSWAR shift ci ci
+      let row := if g == 0 then (.empty, 0) else addMono (.empty, 0) fi1 fi2 fi1 fi2 (mult * g)
+      let row := emitGramInnerSWAR shift fi1 fi2 ci mult rest row
+      emitGramColsSWARRows shift mult rest (row :: accs)
+
 def emitGramColsSWAR (rk : Nat) (mult : Int) (cols : List (Nat × Nat × List Int)) (st : Acc) : Acc :=
   let shift := B96 ^ (rk - 1)
   let pcols := cols.map (fun (f1, f2, v) => (f1, f2, splitSignPack v))
-  emitGramColsSWARLoop shift mult pcols st
+  if cols.length > 12 then
+    mergeAcc st (mergeAccs (emitGramColsSWARRows shift mult pcols []))
+  else
+    emitGramColsSWARLoop shift mult pcols st
 
 def emitWGramInnerSWAR (shift : Nat) (wTerms : List (Nat × Nat × Int)) (fi : Nat) (ci : PackedCol) (mult : Int) :
     List (Nat × PackedCol) → Acc → Acc
@@ -370,7 +382,7 @@ def QTrie.add : Nat → Nat → Int → List (Int × Int) → QTrie → QTrie
 
 @[inline] def pairKey (f1 f2 : Nat) : Nat :=
   let (a, b) := sort2 (sc f1) (sc f2)
-  a * 31 + b
+  a * 43 + b
 
 /-- Exact linear shift converting `blk = 1` (`2 * nu_d = f_{d-1} + f_{d+1}`) correlation into `blk = 0` (`f_k`). -/
 def shiftNuToF : List (Int × Int) → List (Int × Int)
@@ -385,7 +397,7 @@ def shiftNuToF : List (Int × Int) → List (Int × Int)
 def emitQTrieFlat (blk : Nat) : Nat → Nat → QTrie → Acc → Acc
   | _, _, .empty, st => st
   | accKey, _, .leaf qs, st =>
-      let wf1 := unsc (accKey / 31); let wf2 := unsc (accKey % 31)
+      let wf1 := unsc (accKey / 43); let wf2 := unsc (accKey % 43)
       emitToepWeighted st blk qs [(wf1, wf2, 1)] 1
   | accKey, sh, .node c0 c1 c2 c3 c4 c5 c6 c7, st =>
       let sh8 := sh * 8
@@ -401,7 +413,7 @@ def emitQTrieFlat (blk : Nat) : Nat → Nat → QTrie → Acc → Acc
 def emitQTrieGo (blk : Nat) : Nat → Nat → QTrie → Acc
   | _, _, .empty => (.empty, 0)
   | accKey, _, .leaf qs =>
-      let wf1 := unsc (accKey / 31); let wf2 := unsc (accKey % 31)
+      let wf1 := unsc (accKey / 43); let wf2 := unsc (accKey % 43)
       emitToepWeighted (.empty, 0) blk qs [(wf1, wf2, 1)] 1
   | accKey, sh, .node c0 c1 c2 c3 c4 c5 c6 c7 =>
       let sh8 := sh * 8
@@ -485,31 +497,31 @@ def foldChunkGo {α : Type} (f : Acc → α → Option Acc) : List α → Nat �
 def mapMergeChunk {α : Type} (f : Acc → α → Option Acc) (xs : List α) : Option Acc :=
   foldChunkGo f xs 16 (.empty, 0) []
 
-def runCertFast (bb : Box11) (c : M345Cert) : Option Acc := do
+def runCertFast (bb : Box15) (c : M345Cert) : Option Acc := do
   let st0 : Acc := (.empty, 0)
   let st0 ← foldOpt (fun st (k, y) =>
-    if 1 ≤ k && k ≤ 15 then
+    if 1 ≤ k && k ≤ 21 then
       let ak := fc false k; let bk := fc true k; let s := M200S2 * y
       some (addMono (addMono (addMono (addVMono st k 0 0 s)
         ak ak ak ak (-s)) ak ak bk bk (-2 * s)) bk bk bk bk (-s))
     else none) c.zeroParseval st0
   let st0 ← foldOpt stepScalar c.scalars st0
   let st0 ← foldOpt (fun st (k, al, be, ga) =>
-    if 1 ≤ k && k ≤ 144 && 0 ≤ al && be * be + ga * ga ≤ al * al then
+    if 1 ≤ k && k ≤ 208 && 0 ≤ al && be * be + ga * ga ≤ al * al then
       let ak := fc false k; let bk := fc true k
       let sal := M200S2 * al; let sbe := M200S2 * be; let sga := M200S2 * ga
       some (addMono (addMono (addVMono (addConst st (sal + sbe)) k 0 0 (sal - sbe))
         0 0 ak ak (2 * sga)) 0 0 bk bk (2 * sga))
     else none) c.soc3 st0
   let st0 ← foldOpt (fun st (r, k, al, be, ga) =>
-    if 1 ≤ r && r ≤ 15 && 1 ≤ k && k ≤ 15 && 0 ≤ al && be * be + ga * ga ≤ al * al then
+    if 1 ≤ r && r ≤ 21 && 1 ≤ k && k ≤ 21 && 0 ≤ al && be * be + ga * ga ≤ al * al then
       let br := fc true r; let ak := fc false k; let bk := fc true k
       let sal := M200S2 * al; let sbe := M200S2 * be; let sga := M200S2 * ga
       some (addMono (addMono (addMono (addVMono st k br br (sal + sbe))
         0 0 br br (sal - sbe)) br br ak ak (2 * sga)) br br bk bk (2 * sga))
     else none) c.soc3Z st0
   let st0 ← foldOpt (fun st (r, k, al, be, ga) =>
-    if 1 ≤ r && r ≤ 15 && 1 ≤ k && k ≤ 15 && 0 ≤ al && be * be + ga * ga ≤ al * al then
+    if 1 ≤ r && r ≤ 21 && 1 ≤ k && k ≤ 21 && 0 ≤ al && be * be + ga * ga ≤ al * al then
       let ar := fc false r; let ak := fc false k; let bk := fc true k
       let sal := M200S2 * al; let sbe := M200S2 * be; let sga := M200S2 * ga
       some (addMono (addMono (addMono (addVMono st k ar ar (sal + sbe))
@@ -519,18 +531,18 @@ def runCertFast (bb : Box11) (c : M345Cert) : Option Acc := do
     if blk > 2 then none
     let (wTerms, multW, isFine) ← wPolyDecode bb wp
     let mult := blkMult blk * multW
-    let maxLen := if isFine then (if blk == 1 then 144 else 145) else (if blk == 1 then 15 else 16)
+    let maxLen := if isFine then (if blk == 1 then 208 else 209) else (if blk == 1 then 21 else 22)
     match vecs with
     | [] => some qs2
     | (r0, _) :: _ =>
         let n := r0.length
-        if 1 ≤ n && n ≤ maxLen && vecs.length ≤ 100 &&
+        if 1 ≤ n && n ≤ maxLen && vecs.length ≤ 50 &&
            vecs.all (fun (r, i) => r.length == n && i.length == n && vecBounded r && vecBounded i) then
           some (addWTermsToQTrie blk (sumAutocorrSWAR n vecs) mult wTerms qs2)
         else none) c.wToep (.empty, .empty)
   let (q0, q2) ← foldOptQTrie (fun qs2 (blk, basis, facs) =>
     if blk ≤ 2 && basis.all smallFac then
-      let maxLen := if blk == 1 then 15 else 16
+      let maxLen := if blk == 1 then 21 else 22
       let mult := blkMult blk * BSCALE2
       let m := basis.length
       match facs with
@@ -582,7 +594,7 @@ def runCertFast (bb : Box11) (c : M345Cert) : Option Acc := do
               else none
         else none
   let stPS ← mapMerge (fun (k, cols) =>
-    if 1 ≤ k && k ≤ 15 then
+    if 1 ≤ k && k ≤ 21 then
       match cols with
       | [] => some (Trie.empty, 0)
       | (_, c0, _) :: _ =>
@@ -595,7 +607,7 @@ def runCertFast (bb : Box11) (c : M345Cert) : Option Acc := do
   let stPB : Acc ← match c.matPBound with
     | none => some (Trie.empty, 0)
     | some (K, cols) =>
-        if K ≤ 15 then
+        if K ≤ 21 then
           match cols with
           | [] => some (Trie.empty, 0)
           | (_, c0) :: _ =>
@@ -606,17 +618,17 @@ def runCertFast (bb : Box11) (c : M345Cert) : Option Acc := do
         else none
   some (mergeAccs [st0, stWM, stG, stWG, stC, stPS, stPB])
 
-def checkCertFastL1 (bb : Box11) (c : M345Cert) (eps : List (Nat × Nat)) : Bool :=
+def checkCertFastL1 (bb : Box15) (c : M345Cert) (eps : List (Nat × Nat)) : Bool :=
   match runCertFast bb c, runEndpoints eps with
   | some st, some stEp => checkNegSumL1 (mergeAcc (scaleAcc BSCALE2 st) stEp)
   | _, _ => false
 
-def checkPartEq (bb : Box11) (c : M345Cert) (neg : Acc) : Bool :=
+def checkPartEq (bb : Box15) (c : M345Cert) (neg : Acc) : Bool :=
   match runCertFast bb c with
   | some st => Trie.isZero (Trie.merge st.1 neg.1) && decide (st.2 + neg.2 == 0)
   | none => false
 
-def checkPartCloseL1 (bb : Box11) (c : M345Cert) (eps : List (Nat × Nat)) (negs : List Acc) : Bool :=
+def checkPartCloseL1 (bb : Box15) (c : M345Cert) (eps : List (Nat × Nat)) (negs : List Acc) : Bool :=
   match runCertFast bb c, runEndpoints eps with
   | some st, some stEp =>
       let totReg := mergeAcc st (negAcc (mergeAccs negs))
@@ -682,12 +694,12 @@ def absSumPairsGo : List (Nat × Nat × Int) → Int → Int
   | [], acc => acc
   | (_, _, v) :: rest, acc => absSumPairsGo rest (acc + (v.natAbs : Int))
 
-def checkPartEqP (bb : Box11) (c : M345Cert) (negP : PairsAcc) : Bool :=
+def checkPartEqP (bb : Box15) (c : M345Cert) (negP : PairsAcc) : Bool :=
   match runCertFast bb c with
   | some st => eqNegPairs st.1.toPairs negP.1 && decide (st.2 + negP.2 == 0)
   | none => false
 
-def checkPartCloseL1P (bb : Box11) (c : M345Cert) (eps : List (Nat × Nat)) (negs : List PairsAcc) : Bool :=
+def checkPartCloseL1P (bb : Box15) (c : M345Cert) (eps : List (Nat × Nat)) (negs : List PairsAcc) : Bool :=
   match runCertFast bb c, runEndpoints eps, mergePairsLoop 10 negs with
   | some st, some stEp, some negTot =>
       let stP : PairsAcc := (st.1.toPairs, st.2)
@@ -775,12 +787,12 @@ def absSumBuckets : List (List (Nat × Nat × Int)) → Int
   | [] => 0
   | b :: bs => absSumPairsGo b 0 + absSumBuckets bs
 
-def checkPartEqB (bb : Box11) (c : M345Cert) (negB : BucketsAcc) : Bool :=
+def checkPartEqB (bb : Box15) (c : M345Cert) (negB : BucketsAcc) : Bool :=
   match runCertFast bb c with
   | some st => eqNegBuckets st.1.toBuckets16 negB.1 && decide (st.2 + negB.2 == 0)
   | none => false
 
-def checkPartCloseL1B (bb : Box11) (c : M345Cert) (eps : List (Nat × Nat)) (negs : List BucketsAcc) : Bool :=
+def checkPartCloseL1B (bb : Box15) (c : M345Cert) (eps : List (Nat × Nat)) (negs : List BucketsAcc) : Bool :=
   match runCertFast bb c, runEndpoints eps with
   | some st, some stEp =>
       let negTot := mergeBucketsLoop 10 negs

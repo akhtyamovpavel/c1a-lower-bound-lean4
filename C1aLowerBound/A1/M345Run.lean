@@ -21,10 +21,10 @@ Close scale: `scaleAcc BSCALE2 regular + endpoints` (`200 * 10^{16}`).
 namespace C1aLower.A1.M345
 
 @[inline] def validFac (c : Nat) : Bool :=
-  c == 0 || (1 ≤ c && c ≤ 144) || (145 ≤ c && c ≤ 288)
+  c == 0 || (1 ≤ c && c ≤ 208) || (209 ≤ c && c ≤ 416)
 
 @[inline] def smallFac (c : Nat) : Bool :=
-  c == 0 || (1 ≤ c && c ≤ 15) || (145 ≤ c && c ≤ 159)
+  c == 0 || (1 ≤ c && c ≤ 21) || (209 ≤ c && c ≤ 229)
 
 def M200 : Int := 200
 def M200S2 : Int := 200 * BSCALE2
@@ -54,20 +54,20 @@ inductive WPoly where
   deriving Repr
 
 /-- Decodes a nonnegative weight tag `WPoly` into `(terms, multW, isFine)` at scale `BSCALE2` (`10^8`). -/
-def wPolyDecode (bb : Box11) : WPoly → Option (List (Nat × Nat × Int) × Int × Bool)
+def wPolyDecode (bb : Box15) : WPoly → Option (List (Nat × Nat × Int) × Int × Bool)
   | .one => some ([(0, 0, 1)], BSCALE2, true)
   | .boxLo r =>
-      if 1 ≤ r && r ≤ 11 then
+      if 1 ≤ r && r ≤ 15 then
         let (lo, _) := bb.get r
         some ([(0, 0, -lo), (0, fc true r, BSCALE)], BSCALE, false)
       else none
   | .boxHi r =>
-      if 1 ≤ r && r ≤ 11 then
+      if 1 ≤ r && r ≤ 15 then
         let (_, hi) := bb.get r
         some ([(0, 0, hi), (0, fc true r, -BSCALE)], BSCALE, false)
       else none
   | .boxQ r =>
-      if 1 ≤ r && r ≤ 11 then
+      if 1 ≤ r && r ≤ 15 then
         let (lo, hi) := bb.get r
         some ([(0, 0, -(lo * hi)), (0, fc true r, BSCALE * (lo + hi)),
                (fc true r, fc true r, -BSCALE2)], 1, false)
@@ -112,39 +112,39 @@ def stepScalar (st : Acc) : ScalarTerm → Option Acc
       let b1 := fc true 1; let s := M200S2 * (w : Int)
       some (addMono (addMono st 0 0 0 b1 s) 0 0 b1 b1 (-s))
   | .uz1 k w =>
-      if 1 ≤ k && k ≤ 144 then
+      if 1 ≤ k && k ≤ 208 then
         let ak := fc false k; let bk := fc true k; let s := M200S2 * (w : Int)
         some (addMono (addMono (addConst st s) 0 0 ak ak (-s)) 0 0 bk bk (-s))
       else none
-  | .vk k w => if 1 ≤ k && k ≤ 144 then some (addVMono st k 0 0 (M200S2 * (w : Int))) else none
+  | .vk k w => if 1 ≤ k && k ≤ 208 then some (addVMono st k 0 0 (M200S2 * (w : Int))) else none
   | .v2z r k w =>
-      if 1 ≤ r && r ≤ 15 && 1 ≤ k && k ≤ 15 then
+      if 1 ≤ r && r ≤ 21 && 1 ≤ k && k ≤ 21 then
         let br := fc true r; some (addVMono st k br br (M200S2 * (w : Int)))
       else none
   | .v2u r k w =>
-      if 1 ≤ r && r ≤ 15 && 1 ≤ k && k ≤ 15 then
+      if 1 ≤ r && r ≤ 21 && 1 ≤ k && k ≤ 21 then
         let ar := fc false r; some (addVMono st k ar ar (M200S2 * (w : Int)))
       else none
   | .uzwNN K i j w =>
-      if K ≤ 15 && 1 ≤ i && i ≤ j && j ≤ 2 * K then
+      if K ≤ 21 && 1 ≤ i && i ≤ j && j ≤ 2 * K then
         let fi := if i ≤ K then fc false i else fc true (i - K)
         let fj := if j ≤ K then fc false j else fc true (j - K)
         some (addMono st fi fi fj fj (M200S2 * (w : Int)))
       else none
   | .parseval Kf w =>
-      if Kf ≤ 144 then
+      if Kf ≤ 208 then
         let s := M2S2 * (w : Int)
-        some (addParsevalLoop s Kf (addConst st (43 * s)))
+        some (addParsevalLoop s Kf (addConst st (44 * s)))
       else none
   | .parsevalZ r K w =>
-      if 1 ≤ r && r ≤ 15 && K ≤ 15 then
+      if 1 ≤ r && r ≤ 21 && K ≤ 21 then
         let br := fc true r; let s := M2S2 * (w : Int)
-        some (addParsevalFacLoop br s K (addMono st 0 0 br br (43 * s)))
+        some (addParsevalFacLoop br s K (addMono st 0 0 br br (44 * s)))
       else none
   | .parsevalU r K w =>
-      if 1 ≤ r && r ≤ 15 && K ≤ 15 then
+      if 1 ≤ r && r ≤ 21 && K ≤ 21 then
         let ar := fc false r; let s := M2S2 * (w : Int)
-        some (addParsevalFacLoop ar s K (addMono st 0 0 ar ar (43 * s)))
+        some (addParsevalFacLoop ar s K (addMono st 0 0 ar ar (44 * s)))
       else none
 
 def foldOpt {α : Type} (f : Acc → α → Option Acc) : List α → Acc → Option Acc
@@ -177,31 +177,31 @@ def zipBasisFac : List Nat → List (List Int × List Int) → Option (List (Nat
 def allColsSameLen (rk : Nat) (cols : List (Nat × Nat × List Int)) : Bool :=
   cols.all (fun (_, _, v) => v.length == rk)
 
-def runCert (bb : Box11) (c : M345Cert) : Option Acc := do
+def runCert (bb : Box15) (c : M345Cert) : Option Acc := do
   let st : Acc := (.empty, 0)
   let st ← foldOpt (fun st (k, y) =>
-    if 1 ≤ k && k ≤ 15 then
+    if 1 ≤ k && k ≤ 21 then
       let ak := fc false k; let bk := fc true k; let s := M200S2 * y
       some (addMono (addMono (addMono (addVMono st k 0 0 s)
         ak ak ak ak (-s)) ak ak bk bk (-2 * s)) bk bk bk bk (-s))
     else none) c.zeroParseval st
   let st ← foldOpt stepScalar c.scalars st
   let st ← foldOpt (fun st (k, al, be, ga) =>
-    if 1 ≤ k && k ≤ 144 && 0 ≤ al && be * be + ga * ga ≤ al * al then
+    if 1 ≤ k && k ≤ 208 && 0 ≤ al && be * be + ga * ga ≤ al * al then
       let ak := fc false k; let bk := fc true k
       let sal := M200S2 * al; let sbe := M200S2 * be; let sga := M200S2 * ga
       some (addMono (addMono (addVMono (addConst st (sal + sbe)) k 0 0 (sal - sbe))
         0 0 ak ak (2 * sga)) 0 0 bk bk (2 * sga))
     else none) c.soc3 st
   let st ← foldOpt (fun st (r, k, al, be, ga) =>
-    if 1 ≤ r && r ≤ 15 && 1 ≤ k && k ≤ 15 && 0 ≤ al && be * be + ga * ga ≤ al * al then
+    if 1 ≤ r && r ≤ 21 && 1 ≤ k && k ≤ 21 && 0 ≤ al && be * be + ga * ga ≤ al * al then
       let br := fc true r; let ak := fc false k; let bk := fc true k
       let sal := M200S2 * al; let sbe := M200S2 * be; let sga := M200S2 * ga
       some (addMono (addMono (addMono (addVMono st k br br (sal + sbe))
         0 0 br br (sal - sbe)) br br ak ak (2 * sga)) br br bk bk (2 * sga))
     else none) c.soc3Z st
   let st ← foldOpt (fun st (r, k, al, be, ga) =>
-    if 1 ≤ r && r ≤ 15 && 1 ≤ k && k ≤ 15 && 0 ≤ al && be * be + ga * ga ≤ al * al then
+    if 1 ≤ r && r ≤ 21 && 1 ≤ k && k ≤ 21 && 0 ≤ al && be * be + ga * ga ≤ al * al then
       let ar := fc false r; let ak := fc false k; let bk := fc true k
       let sal := M200S2 * al; let sbe := M200S2 * be; let sga := M200S2 * ga
       some (addMono (addMono (addMono (addVMono st k ar ar (sal + sbe))
@@ -211,14 +211,14 @@ def runCert (bb : Box11) (c : M345Cert) : Option Acc := do
     if blk > 2 then none
     let (wTerms, multW, isFine) ← wPolyDecode bb wp
     let mult := blkMult blk * multW
-    let maxLen := if isFine then (if blk == 1 then 144 else 145) else (if blk == 1 then 15 else 16)
+    let maxLen := if isFine then (if blk == 1 then 208 else 209) else (if blk == 1 then 21 else 22)
     foldOpt (fun st (reV, imV) =>
       if reV.length == imV.length && 1 ≤ reV.length && reV.length ≤ maxLen then
         some (emitToepWeighted st blk (autocorr reV imV) wTerms mult)
       else none) vecs st) c.wToep st
   let st ← foldOpt (fun st (blk, basis, facs) =>
     if blk ≤ 2 && basis.all smallFac then
-      let maxLen := if blk == 1 then 15 else 16
+      let maxLen := if blk == 1 then 21 else 22
       let mult := blkMult blk * BSCALE2
       foldOpt (fun st fac => do
         let z ← zipBasisFac basis fac
@@ -263,7 +263,7 @@ def runCert (bb : Box11) (c : M345Cert) : Option Acc := do
               else none
         else none
   let st ← foldOpt (fun st (k, cols) =>
-    if 1 ≤ k && k ≤ 15 then
+    if 1 ≤ k && k ≤ 21 then
       match cols with
       | [] => some st
       | (_, c0, _) :: _ =>
@@ -275,7 +275,7 @@ def runCert (bb : Box11) (c : M345Cert) : Option Acc := do
   let st ← match c.matPBound with
     | none => some st
     | some (K, cols) =>
-        if K ≤ 15 then
+        if K ≤ 21 then
           match cols with
           | [] => some st
           | (_, c0) :: _ =>

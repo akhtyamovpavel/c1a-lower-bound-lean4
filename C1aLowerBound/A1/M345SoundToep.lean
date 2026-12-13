@@ -22,9 +22,9 @@ open MeasureTheory Set Real Finset C1aLower.A1.SineSDPMath
 noncomputable def blkWeight (D : NormDensity) (blk : Nat) (x : ℝ) : ℝ :=
   if blk == 0 then D.h x
   else if blk == 1 then 2 * D.h x * Real.cos (2 * Real.pi * x)
-  else 100 * (143 / 100 - conv D.h x)
+  else 100 * (144 / 100 - conv D.h x)
 
-lemma blkWeight_nonneg {D : NormDensity} (hΩ : D.Ω ≤ 143 / 100) (blk : Nat)
+lemma blkWeight_nonneg {D : NormDensity} (hΩ : D.Ω ≤ 144 / 100) (blk : Nat)
     {x : ℝ} (hx : x ∈ Set.Icc (-1 / 2 : ℝ) (1 / 2)) : 0 ≤ blkWeight D blk x := by
   unfold blkWeight
   split_ifs
@@ -56,12 +56,12 @@ lemma blkWeight_mul_cont_intervalIntegrable (D : NormDensity) (blk : Nat)
     have heq : (fun x => 2 * D.h x * Real.cos (2 * Real.pi * x) * φ x) =
         fun x => D.h x * (2 * Real.cos (2 * Real.pi * x) * φ x) := by ext x; ring
     rw [heq]; exact (D.h_mul_cont_integrable hcont hbdd).intervalIntegrable
-  · have h1 : IntervalIntegrable (fun x => 143 * φ x) volume (-1 / 2 : ℝ) (1 / 2) :=
-      (hφ.const_mul 143).intervalIntegrable _ _
+  · have h1 : IntervalIntegrable (fun x => 144 * φ x) volume (-1 / 2 : ℝ) (1 / 2) :=
+      (hφ.const_mul 144).intervalIntegrable _ _
     have h2 : IntervalIntegrable (fun x => 100 * (conv D.h x * φ x)) volume (-1 / 2 : ℝ) (1 / 2) :=
       (D.conv_mul_cont_intervalIntegrable hφ).const_mul 100
-    have heq : (fun x => 100 * (143 / 100 - conv D.h x) * φ x) =
-        fun x => 143 * φ x - 100 * (conv D.h x * φ x) := by ext x; ring
+    have heq : (fun x => 100 * (144 / 100 - conv D.h x) * φ x) =
+        fun x => 144 * φ x - 100 * (conv D.h x * φ x) := by ext x; ring
     rw [heq]; exact h1.sub h2
 
 private lemma integral_h_Icc_eq (D : NormDensity) {φ : ℝ → ℝ} :
@@ -103,11 +103,11 @@ lemma evalWTerms_append (D : NormDensity) : ∀ (xs ys : List (Nat × Nat × Int
   | [], ys => by simp [evalWTerms]
   | (f1, f2, c) :: xs, ys => by simp [evalWTerms, evalWTerms_append D xs ys]; ring
 
-lemma evalWTerms_fTerms1D (D : NormDensity) {d : Int} (hd : d.natAbs ≤ 144) :
+lemma evalWTerms_fTerms1D (D : NormDensity) {d : Int} (hd : d.natAbs ≤ 208) :
     evalWTerms D (fTerms1D d).1 = blkMomRe D 0 d ∧
     evalWTerms D (fTerms1D d).2 = blkMomIm D 0 d ∧
-    (∀ t ∈ (fTerms1D d).1, t.1 = 0 ∧ validFac t.2.1 = true ∧ (d.natAbs ≤ 15 → smallFac t.2.1 = true)) ∧
-    (∀ t ∈ (fTerms1D d).2, t.1 = 0 ∧ validFac t.2.1 = true ∧ (d.natAbs ≤ 15 → smallFac t.2.1 = true)) := by
+    (∀ t ∈ (fTerms1D d).1, t.1 = 0 ∧ validFac t.2.1 = true ∧ (d.natAbs ≤ 21 → smallFac t.2.1 = true)) ∧
+    (∀ t ∈ (fTerms1D d).2, t.1 = 0 ∧ validFac t.2.1 = true ∧ (d.natAbs ≤ 21 → smallFac t.2.1 = true)) := by
   have hre0 : blkMomRe D 0 d = aMom D.h d.natAbs := by
     unfold blkMomRe blkWeight aMom
     simp only [beq_self_eq_true, ↓reduceIte]
@@ -157,13 +157,13 @@ lemma evalWTerms_fTerms1D (D : NormDensity) {d : Int} (hd : d.natAbs ≤ 144) :
       exact ⟨rfl, validFac_fc_b hpos hd, fun h10 => smallFac_fc_b hpos h10⟩
 
 lemma blkTerms1D_eval (D : NormDensity) {blk : Nat} {d : Int} (hblk : blk ≤ 2)
-    (hd : if blk == 1 then d.natAbs ≤ 143 else d.natAbs ≤ 144) :
+    (hd : if blk == 1 then d.natAbs ≤ 207 else d.natAbs ≤ 208) :
     evalWTerms D (blkTerms1D blk d).1 = blkMomRe D blk d ∧
     evalWTerms D (blkTerms1D blk d).2 = blkMomIm D blk d ∧
     (∀ t ∈ (blkTerms1D blk d).1, validFac t.1 = true ∧ validFac t.2.1 = true ∧
-      ((if blk == 1 then d.natAbs ≤ 14 else d.natAbs ≤ 15) → smallFac t.1 = true ∧ smallFac t.2.1 = true)) ∧
+      ((if blk == 1 then d.natAbs ≤ 20 else d.natAbs ≤ 21) → smallFac t.1 = true ∧ smallFac t.2.1 = true)) ∧
     (∀ t ∈ (blkTerms1D blk d).2, validFac t.1 = true ∧ validFac t.2.1 = true ∧
-      ((if blk == 1 then d.natAbs ≤ 14 else d.natAbs ≤ 15) → smallFac t.1 = true ∧ smallFac t.2.1 = true)) := by
+      ((if blk == 1 then d.natAbs ≤ 20 else d.natAbs ≤ 21) → smallFac t.1 = true ∧ smallFac t.2.1 = true)) := by
   have hcases : blk = 0 ∨ blk = 1 ∨ blk = 2 := by omega
   rcases hcases with rfl | rfl | rfl
   · simp only [blkTerms1D, beq_self_eq_true, ↓reduceIte]
@@ -225,11 +225,11 @@ lemma blkTerms1D_eval (D : NormDensity) {blk : Nat} {d : Int} (hblk : blk ≤ 2)
       · unfold blkMomRe blkWeight
         simp only [show (2 == 0) = false by decide, show (2 == 1) = false by decide, Bool.false_eq_true, ↓reduceIte,
           Int.cast_zero, mul_zero, zero_mul, Real.cos_zero, mul_one]
-        have h1 : IntervalIntegrable (fun _ : ℝ => (143 : ℝ)) volume (-1 / 2 : ℝ) (1 / 2) :=
+        have h1 : IntervalIntegrable (fun _ : ℝ => (144 : ℝ)) volume (-1 / 2 : ℝ) (1 / 2) :=
           intervalIntegrable_const
         have h2 : IntervalIntegrable (fun x : ℝ => 100 * conv D.h x) volume (-1 / 2 : ℝ) (1 / 2) := by
           simpa using (D.conv_mul_cont_intervalIntegrable (φ := fun _ => (1 : ℝ)) continuous_const).const_mul 100
-        have heq : (fun x => 100 * (143 / 100 - conv D.h x)) = fun x => 143 - 100 * conv D.h x := by ext x; ring
+        have heq : (fun x => 100 * (144 / 100 - conv D.h x)) = fun x => 144 - 100 * conv D.h x := by ext x; ring
         rw [heq, intervalIntegral.integral_sub h1 h2, intervalIntegral.integral_const,
             intervalIntegral.integral_const_mul, D.integral_conv_Icc_eq_one]
         norm_num
@@ -246,12 +246,12 @@ lemma blkTerms1D_eval (D : NormDensity) {blk : Nat} {d : Int} (hblk : blk ≤ 2)
             rw [hc]
           · have hc : (d : ℝ) = -(d.natAbs : ℝ) := by rw [h]; simp
             rw [hc, show 2 * Real.pi * -(d.natAbs : ℝ) * x = -(2 * Real.pi * (d.natAbs : ℝ) * x) by ring, Real.cos_neg]
-        have h1 : IntervalIntegrable (fun x : ℝ => 143 * Real.cos (2 * Real.pi * (d.natAbs : ℝ) * x)) volume (-1 / 2 : ℝ) (1 / 2) :=
+        have h1 : IntervalIntegrable (fun x : ℝ => 144 * Real.cos (2 * Real.pi * (d.natAbs : ℝ) * x)) volume (-1 / 2 : ℝ) (1 / 2) :=
           (by fun_prop : Continuous _).intervalIntegrable _ _
         have h2 : IntervalIntegrable (fun x : ℝ => 100 * (conv D.h x * Real.cos (2 * Real.pi * (d.natAbs : ℝ) * x))) volume (-1 / 2 : ℝ) (1 / 2) :=
           (D.conv_mul_cont_intervalIntegrable (by fun_prop)).const_mul 100
-        have heq : (fun x => 100 * (143 / 100 - conv D.h x) * Real.cos (2 * Real.pi * (d : ℝ) * x)) =
-            fun x => 143 * Real.cos (2 * Real.pi * (d.natAbs : ℝ) * x) -
+        have heq : (fun x => 100 * (144 / 100 - conv D.h x) * Real.cos (2 * Real.pi * (d : ℝ) * x)) =
+            fun x => 144 * Real.cos (2 * Real.pi * (d.natAbs : ℝ) * x) -
                      100 * (conv D.h x * Real.cos (2 * Real.pi * (d.natAbs : ℝ) * x)) := by
           ext x; rw [hcos_eq x]; ring
         rw [heq, intervalIntegral.integral_sub h1 h2, intervalIntegral.integral_const_mul,
@@ -261,7 +261,7 @@ lemma blkTerms1D_eval (D : NormDensity) {blk : Nat} {d : Int} (hblk : blk ≤ 2)
           (aMom D.h d.natAbs * bMom D.h d.natAbs) := by
         unfold blkMomIm blkWeight
         simp only [show (2 == 0) = false by decide, show (2 == 1) = false by decide, Bool.false_eq_true, ↓reduceIte]
-        have h1 : IntervalIntegrable (fun x : ℝ => 143 * Real.sin (2 * Real.pi * (d.natAbs : ℝ) * x)) volume (-1 / 2 : ℝ) (1 / 2) :=
+        have h1 : IntervalIntegrable (fun x : ℝ => 144 * Real.sin (2 * Real.pi * (d.natAbs : ℝ) * x)) volume (-1 / 2 : ℝ) (1 / 2) :=
           (by fun_prop : Continuous _).intervalIntegrable _ _
         have h2 : IntervalIntegrable (fun x : ℝ => 100 * (conv D.h x * Real.sin (2 * Real.pi * (d.natAbs : ℝ) * x))) volume (-1 / 2 : ℝ) (1 / 2) :=
           (D.conv_mul_cont_intervalIntegrable (by fun_prop)).const_mul 100
@@ -271,8 +271,8 @@ lemma blkTerms1D_eval (D : NormDensity) {blk : Nat} {d : Int} (hblk : blk ≤ 2)
           have hd_eq : (d : ℝ) = -(d.natAbs : ℝ) := by
             have h : d = -(d.natAbs : Int) := by omega
             rw [h]; simp
-          have heq : (fun x => 100 * (143 / 100 - conv D.h x) * -Real.sin (2 * Real.pi * (d : ℝ) * x)) =
-              fun x => 143 * Real.sin (2 * Real.pi * (d.natAbs : ℝ) * x) -
+          have heq : (fun x => 100 * (144 / 100 - conv D.h x) * -Real.sin (2 * Real.pi * (d : ℝ) * x)) =
+              fun x => 144 * Real.sin (2 * Real.pi * (d.natAbs : ℝ) * x) -
                        100 * (conv D.h x * Real.sin (2 * Real.pi * (d.natAbs : ℝ) * x)) := by
             ext x; rw [hd_eq, show 2 * Real.pi * -(d.natAbs : ℝ) * x = -(2 * Real.pi * (d.natAbs : ℝ) * x) by ring, Real.sin_neg]; ring
           rw [heq, intervalIntegral.integral_sub h1 h2, intervalIntegral.integral_const_mul,
@@ -283,8 +283,8 @@ lemma blkTerms1D_eval (D : NormDensity) {blk : Nat} {d : Int} (hblk : blk ≤ 2)
           have hd_eq : (d : ℝ) = (d.natAbs : ℝ) := by
             have h : d = (d.natAbs : Int) := by omega
             rw [h]; simp
-          have heq : (fun x => 100 * (143 / 100 - conv D.h x) * -Real.sin (2 * Real.pi * (d : ℝ) * x)) =
-              fun x => -(143 * Real.sin (2 * Real.pi * (d.natAbs : ℝ) * x) -
+          have heq : (fun x => 100 * (144 / 100 - conv D.h x) * -Real.sin (2 * Real.pi * (d : ℝ) * x)) =
+              fun x => -(144 * Real.sin (2 * Real.pi * (d.natAbs : ℝ) * x) -
                          100 * (conv D.h x * Real.sin (2 * Real.pi * (d.natAbs : ℝ) * x))) := by
             ext x; rw [hd_eq]; ring
           rw [heq, intervalIntegral.integral_neg, intervalIntegral.integral_sub h1 h2, intervalIntegral.integral_const_mul,
@@ -316,10 +316,10 @@ lemma addMonoTerms_eval (D : NormDensity) (wf1 wf2 : Nat) (vBase : Int) :
       push_cast; ring
 
 lemma emitToepLag_eval (D : NormDensity) {blk d : Nat} (hblk : blk ≤ 2)
-    (hd : if blk == 1 then d ≤ 143 else d ≤ 144) (qr qi mult : Int) :
+    (hd : if blk == 1 then d ≤ 207 else d ≤ 208) (qr qi mult : Int) :
     ∀ (wTerms : List (Nat × Nat × Int)) (st : Acc), st.WF →
       ((∀ w ∈ wTerms, w.1 = 0 ∧ w.2.1 = 0) ∨
-       ((if blk == 1 then d ≤ 14 else d ≤ 15) ∧ ∀ w ∈ wTerms, smallFac w.1 = true ∧ smallFac w.2.1 = true)) →
+       ((if blk == 1 then d ≤ 20 else d ≤ 21) ∧ ∀ w ∈ wTerms, smallFac w.1 = true ∧ smallFac w.2.1 = true)) →
       (emitToepLag st blk d qr qi mult wTerms).WF ∧
       evalAcc (varVal D) (emitToepLag st blk d qr qi mult wTerms) =
         evalAcc (varVal D) st + (if d == 0 then (mult : ℝ) else 2 * (mult : ℝ)) *
@@ -327,7 +327,7 @@ lemma emitToepLag_eval (D : NormDensity) {blk d : Nat} (hblk : blk ≤ 2)
   | [], st, hwf, _ => by simp [emitToepLag, evalWTerms, hwf]
   | (wf1, wf2, wc) :: rest, st, hwf, hw => by
       have hvalid : ∀ t : Nat × Nat × Int, validFac t.1 = true ∧ validFac t.2.1 = true ∧
-          ((if blk == 1 then (d : Int).natAbs ≤ 14 else (d : Int).natAbs ≤ 15) →
+          ((if blk == 1 then (d : Int).natAbs ≤ 20 else (d : Int).natAbs ≤ 21) →
             smallFac t.1 = true ∧ smallFac t.2.1 = true) → validMono4 wf1 wf2 t.1 t.2.1 := by
         intro t ht
         rcases hw with h0 | ⟨hd10, hsm⟩
@@ -388,7 +388,7 @@ lemma emitToepLag_eval (D : NormDensity) {blk d : Nat} (hblk : blk ≤ 2)
                 subst hd0; simp [blkMomIm_zero]
             rw [hzero]; ring
       have hw_tail : (∀ w ∈ rest, w.1 = 0 ∧ w.2.1 = 0) ∨
-          ((if blk == 1 then d ≤ 14 else d ≤ 15) ∧ ∀ w ∈ rest, smallFac w.1 = true ∧ smallFac w.2.1 = true) :=
+          ((if blk == 1 then d ≤ 20 else d ≤ 21) ∧ ∀ w ∈ rest, smallFac w.1 = true ∧ smallFac w.2.1 = true) :=
         hw.imp (fun h w hm => h w (by simp [hm])) (fun ⟨hd10, h⟩ => ⟨hd10, fun w hm => h w (by simp [hm])⟩)
       obtain ⟨hwf2, he2⟩ := emitToepLag_eval D hblk hd qr qi mult rest st1 hwf1 hw_tail
       refine ⟨hwf2, ?_⟩
@@ -400,9 +400,9 @@ lemma emitToepLag_eval (D : NormDensity) {blk d : Nat} (hblk : blk ≤ 2)
 lemma emitToepWeightedLoop_eval (D : NormDensity) {blk : Nat} (hblk : blk ≤ 2)
     (wTerms : List (Nat × Nat × Int)) (mult : Int) :
     ∀ (d0 : Nat) (qs : List (Int × Int)) (st : Acc), st.WF →
-      (if blk == 1 then d0 + qs.length ≤ 144 else d0 + qs.length ≤ 145) →
+      (if blk == 1 then d0 + qs.length ≤ 208 else d0 + qs.length ≤ 209) →
       ((∀ w ∈ wTerms, w.1 = 0 ∧ w.2.1 = 0) ∨
-       ((if blk == 1 then d0 + qs.length ≤ 15 else d0 + qs.length ≤ 16) ∧
+       ((if blk == 1 then d0 + qs.length ≤ 21 else d0 + qs.length ≤ 22) ∧
         ∀ w ∈ wTerms, smallFac w.1 = true ∧ smallFac w.2.1 = true)) →
       (emitToepWeightedLoop blk wTerms mult d0 qs st).WF ∧
       evalAcc (varVal D) (emitToepWeightedLoop blk wTerms mult d0 qs st) =
@@ -414,9 +414,9 @@ lemma emitToepWeightedLoop_eval (D : NormDensity) {blk : Nat} (hblk : blk ≤ 2)
   | _, [], st, hwf, _, _ => by simp [emitToepWeightedLoop, hwf]
   | d0, (qr, qi) :: rest, st, hwf, hbd, hw => by
       simp only [List.length_cons] at hbd hw
-      have hd : if blk == 1 then d0 ≤ 143 else d0 ≤ 144 := by split_ifs at hbd ⊢ <;> omega
+      have hd : if blk == 1 then d0 ≤ 207 else d0 ≤ 208 := by split_ifs at hbd ⊢ <;> omega
       have hw0 : (∀ w ∈ wTerms, w.1 = 0 ∧ w.2.1 = 0) ∨
-          ((if blk == 1 then d0 ≤ 14 else d0 ≤ 15) ∧ ∀ w ∈ wTerms, smallFac w.1 = true ∧ smallFac w.2.1 = true) :=
+          ((if blk == 1 then d0 ≤ 20 else d0 ≤ 21) ∧ ∀ w ∈ wTerms, smallFac w.1 = true ∧ smallFac w.2.1 = true) :=
         hw.imp id (fun ⟨h10, hsm⟩ => ⟨by split_ifs at h10 ⊢ <;> omega, hsm⟩)
       simp only [emitToepWeightedLoop]
       set st1 := if qr == 0 && qi == 0 then st else emitToepLag st blk d0 qr qi mult wTerms
@@ -435,10 +435,10 @@ lemma emitToepWeightedLoop_eval (D : NormDensity) {blk : Nat} (hblk : blk ≤ 2)
         · simp only [hq, Bool.false_eq_true, ↓reduceIte]
           rw [(emitToepLag_eval D hblk hd qr qi mult wTerms st hwf hw0).2]
           split_ifs <;> ring
-      have hbd' : if blk == 1 then (d0 + 1) + rest.length ≤ 144 else (d0 + 1) + rest.length ≤ 145 := by
+      have hbd' : if blk == 1 then (d0 + 1) + rest.length ≤ 208 else (d0 + 1) + rest.length ≤ 209 := by
         split_ifs at hbd ⊢ <;> omega
       have hw' : (∀ w ∈ wTerms, w.1 = 0 ∧ w.2.1 = 0) ∨
-          ((if blk == 1 then (d0 + 1) + rest.length ≤ 15 else (d0 + 1) + rest.length ≤ 16) ∧
+          ((if blk == 1 then (d0 + 1) + rest.length ≤ 21 else (d0 + 1) + rest.length ≤ 22) ∧
            ∀ w ∈ wTerms, smallFac w.1 = true ∧ smallFac w.2.1 = true) :=
         hw.imp id (fun ⟨h10, hsm⟩ => ⟨by split_ifs at h10 ⊢ <;> omega, hsm⟩)
       obtain ⟨hwf2, he2⟩ := emitToepWeightedLoop_eval D hblk wTerms mult (d0 + 1) rest st1 hwf1 hbd' hw'
@@ -728,13 +728,13 @@ lemma crosscorr_sum_eq_integral (D : NormDensity) (blk : Nat) {pR pI qR qI : Lis
         have hneg : (p : Int) - ((p + d : Nat) : Int) = -(d : Int) := by omega
         rw [hpos, hneg, blkMomRe_neg, blkMomIm_neg]; ring
 
-lemma emitToepWeighted_autocorr_sound {D : NormDensity} (hΩ : D.Ω ≤ 143 / 100)
+lemma emitToepWeighted_autocorr_sound {D : NormDensity} (hΩ : D.Ω ≤ 144 / 100)
     {blk : Nat} (hblk : blk ≤ 2) {wTerms : List (Nat × Nat × Int)} {mult : Int}
     (hwNN : 0 ≤ (mult : ℝ) * evalWTerms D wTerms)
     {reV imV : List Int} (hEq : reV.length = imV.length)
-    (hbd : if blk == 1 then reV.length ≤ 144 else reV.length ≤ 145)
+    (hbd : if blk == 1 then reV.length ≤ 208 else reV.length ≤ 209)
     (hwValid : (∀ w ∈ wTerms, w.1 = 0 ∧ w.2.1 = 0) ∨
-      ((if blk == 1 then reV.length ≤ 15 else reV.length ≤ 16) ∧
+      ((if blk == 1 then reV.length ≤ 21 else reV.length ≤ 22) ∧
        ∀ w ∈ wTerms, smallFac w.1 = true ∧ smallFac w.2.1 = true))
     {st : Acc} (hwf : st.WF) :
     (emitToepWeighted st blk (autocorr reV imV) wTerms mult).WF ∧
@@ -805,7 +805,7 @@ private lemma matPoly_bdd (D : NormDensity) (n : Nat) (z : List (Nat × List Int
           _ ≤ |facVal D bp| * max Bi 0 + Ti := by rw [abs_mul]; nlinarith [hBi x, hTi x, abs_nonneg (facVal D bp), le_max_left Bi 0]
 
 private lemma emitMatToepInner_eval (D : NormDensity) {blk n bp : Nat} (hblk : blk ≤ 2)
-    (hn : if blk == 1 then n ≤ 15 else n ≤ 16) (hbp : smallFac bp = true)
+    (hn : if blk == 1 then n ≤ 21 else n ≤ 22) (hbp : smallFac bp = true)
     (rp ip : List Int) (hrp : rp.length = n) (hip : ip.length = n) (mult : Int) :
     ∀ (rest : List (Nat × List Int × List Int)) (st : Acc), st.WF →
       (∀ t ∈ rest, smallFac t.1 = true ∧ t.2.1.length = n ∧ t.2.2.length = n) →
@@ -824,7 +824,7 @@ private lemma emitMatToepInner_eval (D : NormDensity) {blk n bp : Nat} (hblk : b
       have hlen : (crosscorr rp ip rq iq).length = n := by
         rw [← hrp]; exact crosscorrLoop_length rp ip rq iq rp ip rq iq (by omega) (by omega) (by omega)
       have hw : (∀ w ∈ [(bp, bq, (1 : Int))], w.1 = 0 ∧ w.2.1 = 0) ∨
-          ((if blk == 1 then 0 + (crosscorr rp ip rq iq).length ≤ 15 else 0 + (crosscorr rp ip rq iq).length ≤ 16) ∧
+          ((if blk == 1 then 0 + (crosscorr rp ip rq iq).length ≤ 21 else 0 + (crosscorr rp ip rq iq).length ≤ 22) ∧
            ∀ w ∈ [(bp, bq, (1 : Int))], smallFac w.1 = true ∧ smallFac w.2.1 = true) :=
         Or.inr ⟨by simpa [hlen] using hn, fun w hw => by simp at hw; rw [hw]; exact ⟨hbp, hh.1⟩⟩
       obtain ⟨hwf1, he1⟩ := emitToepWeightedLoop_eval D hblk [(bp, bq, 1)] mult 0 (crosscorr rp ip rq iq) st hwf
@@ -890,7 +890,7 @@ private lemma emitMatToepInner_eval (D : NormDensity) {blk n bp : Nat} (hblk : b
       rw [← hcomb, ← hpull]; ring
 
 lemma emitMatToepOne_eval (D : NormDensity) {blk n : Nat} (hblk : blk ≤ 2)
-    (hn : if blk == 1 then n ≤ 15 else n ≤ 16) (mult : Int) :
+    (hn : if blk == 1 then n ≤ 21 else n ≤ 22) (mult : Int) :
     ∀ (z : List (Nat × List Int × List Int)) (st : Acc), st.WF →
       (∀ t ∈ z, smallFac t.1 = true ∧ t.2.1.length = n ∧ t.2.2.length = n) →
       (emitMatToepOne blk mult z st).WF ∧
@@ -907,7 +907,7 @@ lemma emitMatToepOne_eval (D : NormDensity) {blk n : Nat} (hblk : blk ≤ 2)
       have hlen : (autocorr rp ip).length = n := by
         rw [← hh.2.1]; exact autocorrLoop_length rp ip rp ip (by omega)
       have hw : (∀ w ∈ [(bp, bp, (1 : Int))], w.1 = 0 ∧ w.2.1 = 0) ∨
-          ((if blk == 1 then 0 + (autocorr rp ip).length ≤ 15 else 0 + (autocorr rp ip).length ≤ 16) ∧
+          ((if blk == 1 then 0 + (autocorr rp ip).length ≤ 21 else 0 + (autocorr rp ip).length ≤ 22) ∧
            ∀ w ∈ [(bp, bp, (1 : Int))], smallFac w.1 = true ∧ smallFac w.2.1 = true) :=
         Or.inr ⟨by simpa [hlen] using hn, fun w hw => by simp at hw; rw [hw]; exact ⟨hh.1, hh.1⟩⟩
       obtain ⟨hwf1, he1⟩ := emitToepWeightedLoop_eval D hblk [(bp, bp, 1)] mult 0 (autocorr rp ip) st hwf
@@ -984,8 +984,8 @@ lemma emitMatToepOne_eval (D : NormDensity) {blk n : Nat} (hblk : blk ≤ 2)
         congr 1; ext x; simp only [matPolyRe, matPolyIm]; ring
       rw [← hcomb, ← hpull1, ← hpull2]; ring
 
-lemma emitMatToepOne_sound {D : NormDensity} (hΩ : D.Ω ≤ 143 / 100) {blk n : Nat} (hblk : blk ≤ 2)
-    (hn : if blk == 1 then n ≤ 15 else n ≤ 16) {mult : Int} (hmult : 0 ≤ mult)
+lemma emitMatToepOne_sound {D : NormDensity} (hΩ : D.Ω ≤ 144 / 100) {blk n : Nat} (hblk : blk ≤ 2)
+    (hn : if blk == 1 then n ≤ 21 else n ≤ 22) {mult : Int} (hmult : 0 ≤ mult)
     {z : List (Nat × List Int × List Int)}
     (hz : ∀ t ∈ z, smallFac t.1 = true ∧ t.2.1.length = n ∧ t.2.2.length = n)
     {st : Acc} (hwf : st.WF) :

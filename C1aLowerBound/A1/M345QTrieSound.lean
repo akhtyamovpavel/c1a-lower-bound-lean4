@@ -178,9 +178,9 @@ lemma evalCorrListFrom_shiftNuToF (D : NormDensity) (qs : List (Int × Int)) :
 def QTrie.WF (blk : Nat) : Nat → Nat → Nat → QTrie → Prop
   | _, _, _, .empty => True
   | 0, accKey, _, .leaf qs =>
-      accKey < 961 ∧
-      (if blk == 1 then qs.length ≤ 144 else qs.length ≤ 145) ∧
-      (accKey = 0 ∨ (if blk == 1 then qs.length ≤ 15 else qs.length ≤ 16))
+      accKey < 1849 ∧
+      (if blk == 1 then qs.length ≤ 208 else qs.length ≤ 209) ∧
+      (accKey = 0 ∨ (if blk == 1 then qs.length ≤ 21 else qs.length ≤ 22))
   | _ + 1, _, _, .leaf _ => False
   | 0, _, _, .node _ _ _ _ _ _ _ _ => False
   | d + 1, accKey, sh, .node c0 c1 c2 c3 c4 c5 c6 c7 =>
@@ -196,7 +196,7 @@ def QTrie.WF (blk : Nat) : Nat → Nat → Nat → QTrie → Prop
 noncomputable def evalQTrieGo (D : NormDensity) (blk : Nat) : Nat → Nat → QTrie → ℝ
   | _, _, .empty => 0
   | accKey, _, .leaf qs =>
-      facVal D (unsc (accKey / 31)) * facVal D (unsc (accKey % 31)) * evalCorrListFrom D blk 0 qs
+      facVal D (unsc (accKey / 43)) * facVal D (unsc (accKey % 43)) * evalCorrListFrom D blk 0 qs
   | accKey, sh, .node c0 c1 c2 c3 c4 c5 c6 c7 =>
       let sh8 := sh * 8
       evalQTrieGo D blk accKey sh8 c0 +
@@ -212,14 +212,14 @@ lemma qTrie_add_sound (D : NormDensity) (blk : Nat) (s : Int) (qs : List (Int ×
     ∀ (d accKey sh idx : Nat) (t : QTrie),
       QTrie.WF blk d accKey sh t →
       idx < 8 ^ d →
-      accKey + idx * sh < 961 →
-      (if blk == 1 then qs.length ≤ 144 else qs.length ≤ 145) →
-      (accKey + idx * sh = 0 ∨ (if blk == 1 then qs.length ≤ 15 else qs.length ≤ 16)) →
+      accKey + idx * sh < 1849 →
+      (if blk == 1 then qs.length ≤ 208 else qs.length ≤ 209) →
+      (accKey + idx * sh = 0 ∨ (if blk == 1 then qs.length ≤ 21 else qs.length ≤ 22)) →
       QTrie.WF blk d accKey sh (QTrie.add d idx s qs t) ∧
       evalQTrieGo D blk accKey sh (QTrie.add d idx s qs t) =
         evalQTrieGo D blk accKey sh t +
-          (s : ℝ) * facVal D (unsc ((accKey + idx * sh) / 31)) *
-            facVal D (unsc ((accKey + idx * sh) % 31)) * evalCorrListFrom D blk 0 qs
+          (s : ℝ) * facVal D (unsc ((accKey + idx * sh) / 43)) *
+            facVal D (unsc ((accKey + idx * sh) % 43)) * evalCorrListFrom D blk 0 qs
   | 0, accKey, sh, idx, t, hwf, hlt, hk, hbd, hco => by
       have hi0 : idx = 0 := by simp at hlt; omega
       subst hi0; simp only [Nat.zero_mul, Nat.add_zero] at hk hco ⊢
@@ -256,8 +256,8 @@ lemma qTrie_add_sound (D : NormDensity) (blk : Nat) (s : Int) (qs : List (Int ×
           QTrie.WF blk d (accKey + r * sh) (sh * 8) (QTrie.add d (idx / 8) s qs c) ∧
           evalQTrieGo D blk (accKey + r * sh) (sh * 8) (QTrie.add d (idx / 8) s qs c) =
             evalQTrieGo D blk (accKey + r * sh) (sh * 8) c +
-              (s : ℝ) * facVal D (unsc ((accKey + idx * sh) / 31)) *
-                facVal D (unsc ((accKey + idx * sh) % 31)) * evalCorrListFrom D blk 0 qs := by
+              (s : ℝ) * facVal D (unsc ((accKey + idx * sh) / 43)) *
+                facVal D (unsc ((accKey + idx * sh) % 43)) * evalCorrListFrom D blk 0 qs := by
         intro r c hrr hwfc
         have heq := hkeyEq r hrr
         have ih := qTrie_add_sound D blk s qs d (accKey + r * sh) (sh * 8) (idx / 8) c hwfc hq
@@ -313,38 +313,38 @@ lemma qTrie_add_sound (D : NormDensity) (blk : Nat) (s : Int) (qs : List (Int ×
           · have hs := hstep 7 c7 h7 w7; simp only [QTrie.add, h7, QTrie.WF, evalQTrieGo]
             exact ⟨⟨w0, w1, w2, w3, w4, w5, w6, hs.1⟩, by linarith [hs.2]⟩
 
-lemma smallFac_unsc_lt31 {x : Nat} (hx : x < 31) : smallFac (unsc x) = true := by
+lemma smallFac_unsc_lt43 {x : Nat} (hx : x < 43) : smallFac (unsc x) = true := by
   unfold smallFac unsc
-  by_cases h10 : x ≤ 15
+  by_cases h10 : x ≤ 21
   · simp [h10]; omega
   · simp [h10]; omega
 
-lemma unsc_sc_of_small {f : Nat} (hf : smallFac f = true) : unsc (sc f) = f ∧ sc f < 31 := by
+lemma unsc_sc_of_small {f : Nat} (hf : smallFac f = true) : unsc (sc f) = f ∧ sc f < 43 := by
   unfold smallFac at hf; simp only [Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at hf
   unfold unsc sc
   rcases hf with (rfl | ⟨h1, h2⟩) | ⟨h2, h3⟩
   · simp
   · simp only [h2, ↓reduceIte]; exact ⟨trivial, by omega⟩
-  · have hnot : ¬ f ≤ 15 := by omega
-    have hle : ¬ f - 129 ≤ 15 := by omega
+  · have hnot : ¬ f ≤ 21 := by omega
+    have hle : ¬ f - 187 ≤ 21 := by omega
     simp only [hnot, ↓reduceIte, hle]; exact ⟨by omega, by omega⟩
 
 lemma pairKey_props (D : NormDensity) {f1 f2 : Nat}
     (h1 : smallFac f1 = true) (h2 : smallFac f2 = true) :
-    pairKey f1 f2 < 961 ∧
-    facVal D (unsc (pairKey f1 f2 / 31)) * facVal D (unsc (pairKey f1 f2 % 31)) =
+    pairKey f1 f2 < 1849 ∧
+    facVal D (unsc (pairKey f1 f2 / 43)) * facVal D (unsc (pairKey f1 f2 % 43)) =
       facVal D f1 * facVal D f2 := by
   obtain ⟨hu1, hs1⟩ := unsc_sc_of_small h1
   obtain ⟨hu2, hs2⟩ := unsc_sc_of_small h2
   unfold pairKey sort2
   split_ifs with hle <;> dsimp only
   · refine ⟨by omega, ?_⟩
-    have hd : (sc f1 * 31 + sc f2) / 31 = sc f1 := by omega
-    have hm : (sc f1 * 31 + sc f2) % 31 = sc f2 := by omega
+    have hd : (sc f1 * 43 + sc f2) / 43 = sc f1 := by omega
+    have hm : (sc f1 * 43 + sc f2) % 43 = sc f2 := by omega
     rw [hd, hm, hu1, hu2]
   · refine ⟨by omega, ?_⟩
-    have hd : (sc f2 * 31 + sc f1) / 31 = sc f2 := by omega
-    have hm : (sc f2 * 31 + sc f1) % 31 = sc f1 := by omega
+    have hd : (sc f2 * 43 + sc f1) / 43 = sc f2 := by omega
+    have hm : (sc f2 * 43 + sc f1) % 43 = sc f1 := by omega
     rw [hd, hm, hu1, hu2, mul_comm]
 
 lemma emitQTrieFlat_sound (D : NormDensity) {blk : Nat} (hblk : blk ≤ 2) :
@@ -356,17 +356,17 @@ lemma emitQTrieFlat_sound (D : NormDensity) {blk : Nat} (hblk : blk ≤ 2) :
   | _, _, _, .empty, st, _, hst => by simp [emitQTrieFlat, evalQTrieGo, hst]
   | 0, accKey, _, .leaf qs, st, hwf, hst => by
       obtain ⟨hk, hbd, hco⟩ := hwf
-      have hbd0 : if blk == 1 then 0 + qs.length ≤ 144 else 0 + qs.length ≤ 145 := by simpa using hbd
-      have hwVal : (∀ w ∈ [(unsc (accKey / 31), unsc (accKey % 31), (1 : Int))], w.1 = 0 ∧ w.2.1 = 0) ∨
-          ((if blk == 1 then 0 + qs.length ≤ 15 else 0 + qs.length ≤ 16) ∧
-           ∀ w ∈ [(unsc (accKey / 31), unsc (accKey % 31), (1 : Int))], smallFac w.1 = true ∧ smallFac w.2.1 = true) := by
+      have hbd0 : if blk == 1 then 0 + qs.length ≤ 208 else 0 + qs.length ≤ 209 := by simpa using hbd
+      have hwVal : (∀ w ∈ [(unsc (accKey / 43), unsc (accKey % 43), (1 : Int))], w.1 = 0 ∧ w.2.1 = 0) ∨
+          ((if blk == 1 then 0 + qs.length ≤ 21 else 0 + qs.length ≤ 22) ∧
+           ∀ w ∈ [(unsc (accKey / 43), unsc (accKey % 43), (1 : Int))], smallFac w.1 = true ∧ smallFac w.2.1 = true) := by
         rcases hco with rfl | h10
         · left; intro w hw; simp only [List.mem_singleton] at hw; subst hw; simp [unsc]
         · right; refine ⟨by simpa using h10, fun w hw => ?_⟩
           simp only [List.mem_singleton] at hw; subst hw
-          exact ⟨smallFac_unsc_lt31 (by omega), smallFac_unsc_lt31 (by omega)⟩
+          exact ⟨smallFac_unsc_lt43 (by omega), smallFac_unsc_lt43 (by omega)⟩
       unfold emitQTrieFlat emitToepWeighted
-      obtain ⟨hwf', he'⟩ := emitToepWeightedLoop_eval D hblk [(unsc (accKey / 31), unsc (accKey % 31), 1)] 1 0 qs st hst hbd0 hwVal
+      obtain ⟨hwf', he'⟩ := emitToepWeightedLoop_eval D hblk [(unsc (accKey / 43), unsc (accKey % 43), 1)] 1 0 qs st hst hbd0 hwVal
       refine ⟨hwf', ?_⟩
       rw [he', evalQTrieGo, evalCorrListFrom_eq_sum]
       simp only [evalWTerms, Int.cast_one, one_mul, add_zero, Nat.zero_add]
@@ -432,8 +432,8 @@ lemma evalQTrie2_empty (D : NormDensity) : evalQTrie2 D (.empty, .empty) = 0 := 
 lemma addQTrieBlk_sound (D : NormDensity) {blk wf1 wf2 : Nat} (hblk : blk ≤ 2)
     (h1 : smallFac wf1 = true) (h2 : smallFac wf2 = true)
     (s : Int) (qs : List (Int × Int)) {q : QTrie2} (hq : QTrie2.WF q)
-    (hbd : if blk == 1 then qs.length ≤ 144 else qs.length ≤ 145)
-    (hco : (wf1 = 0 ∧ wf2 = 0) ∨ (if blk == 1 then qs.length ≤ 15 else qs.length ≤ 16)) :
+    (hbd : if blk == 1 then qs.length ≤ 208 else qs.length ≤ 209)
+    (hco : (wf1 = 0 ∧ wf2 = 0) ∨ (if blk == 1 then qs.length ≤ 21 else qs.length ≤ 22)) :
     QTrie2.WF (addQTrieBlk blk (pairKey wf1 wf2) s qs q) ∧
     evalQTrie2 D (addQTrieBlk blk (pairKey wf1 wf2) s qs q) =
       evalQTrie2 D q + (s : ℝ) * (facVal D wf1 * facVal D wf2) * evalCorrListFrom D blk 0 qs := by
@@ -441,7 +441,7 @@ lemma addQTrieBlk_sound (D : NormDensity) {blk wf1 wf2 : Nat} (hblk : blk ≤ 2)
   obtain ⟨hpk, hfv⟩ := pairKey_props D h1 h2
   have hb : blk = 0 ∨ blk = 1 ∨ blk = 2 := by omega
   rcases hb with rfl | rfl | rfl
-  · have hco' : 0 + pairKey wf1 wf2 * 1 = 0 ∨ (if (0 : Nat) == 1 then qs.length ≤ 15 else qs.length ≤ 16) := by
+  · have hco' : 0 + pairKey wf1 wf2 * 1 = 0 ∨ (if (0 : Nat) == 1 then qs.length ≤ 21 else qs.length ≤ 22) := by
       rcases hco with ⟨rfl, rfl⟩ | h10
       · left; simp [pairKey, sort2, sc]
       · exact Or.inr h10
@@ -451,10 +451,10 @@ lemma addQTrieBlk_sound (D : NormDensity) {blk wf1 wf2 : Nat} (hblk : blk ≤ 2)
     simp only [addQTrieBlk, evalQTrie2, beq_self_eq_true, ↓reduceIte]; rw [he, ← hfv]; ring
   · have hlen := shiftNuToF_length qs
     simp only [beq_self_eq_true, ↓reduceIte] at hbd hco
-    have hbd0 : if (0 : Nat) == 1 then (shiftNuToF qs).length ≤ 144 else (shiftNuToF qs).length ≤ 145 := by
+    have hbd0 : if (0 : Nat) == 1 then (shiftNuToF qs).length ≤ 208 else (shiftNuToF qs).length ≤ 209 := by
       simp only [show (0 == 1) = false by decide, Bool.false_eq_true, ↓reduceIte]; omega
     have hco0 : 0 + pairKey wf1 wf2 * 1 = 0 ∨
-        (if (0 : Nat) == 1 then (shiftNuToF qs).length ≤ 15 else (shiftNuToF qs).length ≤ 16) := by
+        (if (0 : Nat) == 1 then (shiftNuToF qs).length ≤ 21 else (shiftNuToF qs).length ≤ 22) := by
       rcases hco with ⟨rfl, rfl⟩ | h10
       · left; simp [pairKey, sort2, sc]
       · right; simp only [show (0 == 1) = false by decide, Bool.false_eq_true, ↓reduceIte]; omega
@@ -463,7 +463,7 @@ lemma addQTrieBlk_sound (D : NormDensity) {blk wf1 wf2 : Nat} (hblk : blk ≤ 2)
     refine ⟨⟨hw, w2⟩, ?_⟩
     simp only [addQTrieBlk, evalQTrie2, show (1 == 0) = false by decide, beq_self_eq_true, Bool.false_eq_true, ↓reduceIte]
     rw [he, ← hfv, evalCorrListFrom_shiftNuToF]; ring
-  · have hco' : 0 + pairKey wf1 wf2 * 1 = 0 ∨ (if (2 : Nat) == 1 then qs.length ≤ 15 else qs.length ≤ 16) := by
+  · have hco' : 0 + pairKey wf1 wf2 * 1 = 0 ∨ (if (2 : Nat) == 1 then qs.length ≤ 21 else qs.length ≤ 22) := by
       rcases hco with ⟨rfl, rfl⟩ | h10
       · left; simp [pairKey, sort2, sc]
       · exact Or.inr h10
@@ -476,10 +476,10 @@ lemma addQTrieBlk_sound (D : NormDensity) {blk wf1 wf2 : Nat} (hblk : blk ≤ 2)
 
 lemma addWTermsToQTrie_sound (D : NormDensity) {blk : Nat} (hblk : blk ≤ 2)
     (qs : List (Int × Int)) (mult : Int)
-    (hbd : if blk == 1 then qs.length ≤ 144 else qs.length ≤ 145) :
+    (hbd : if blk == 1 then qs.length ≤ 208 else qs.length ≤ 209) :
     ∀ (wTerms : List (Nat × Nat × Int)) (q : QTrie2), QTrie2.WF q →
       ((∀ w ∈ wTerms, w.1 = 0 ∧ w.2.1 = 0) ∨
-       ((if blk == 1 then qs.length ≤ 15 else qs.length ≤ 16) ∧
+       ((if blk == 1 then qs.length ≤ 21 else qs.length ≤ 22) ∧
         ∀ w ∈ wTerms, smallFac w.1 = true ∧ smallFac w.2.1 = true)) →
       QTrie2.WF (addWTermsToQTrie blk qs mult wTerms q) ∧
       evalQTrie2 D (addWTermsToQTrie blk qs mult wTerms q) =
@@ -487,17 +487,17 @@ lemma addWTermsToQTrie_sound (D : NormDensity) {blk : Nat} (hblk : blk ≤ 2)
   | [], q, hq, _ => by simp [addWTermsToQTrie, evalWTerms, hq]
   | (wf1, wf2, wc) :: rest, q, hq, hw => by
       have hw0 : (wf1 = 0 ∧ wf2 = 0) ∨
-          ((if blk == 1 then qs.length ≤ 15 else qs.length ≤ 16) ∧ smallFac wf1 = true ∧ smallFac wf2 = true) :=
+          ((if blk == 1 then qs.length ≤ 21 else qs.length ≤ 22) ∧ smallFac wf1 = true ∧ smallFac wf2 = true) :=
         hw.imp (fun h => h (wf1, wf2, wc) (by simp)) (fun ⟨h10, hsm⟩ => ⟨h10, hsm (wf1, wf2, wc) (by simp)⟩)
       have hrest : (∀ w ∈ rest, w.1 = 0 ∧ w.2.1 = 0) ∨
-          ((if blk == 1 then qs.length ≤ 15 else qs.length ≤ 16) ∧
+          ((if blk == 1 then qs.length ≤ 21 else qs.length ≤ 22) ∧
            ∀ w ∈ rest, smallFac w.1 = true ∧ smallFac w.2.1 = true) :=
         hw.imp (fun h w hm => h w (by simp [hm])) (fun ⟨h10, hsm⟩ => ⟨h10, fun w hm => hsm w (by simp [hm])⟩)
       have hsm1 : smallFac wf1 = true ∧ smallFac wf2 = true := by
         rcases hw0 with ⟨rfl, rfl⟩ | ⟨_, hs1, hs2⟩
         · simp [smallFac]
         · exact ⟨hs1, hs2⟩
-      have hco : (wf1 = 0 ∧ wf2 = 0) ∨ (if blk == 1 then qs.length ≤ 15 else qs.length ≤ 16) :=
+      have hco : (wf1 = 0 ∧ wf2 = 0) ∨ (if blk == 1 then qs.length ≤ 21 else qs.length ≤ 22) :=
         hw0.imp id (fun h => h.1)
       unfold addWTermsToQTrie
       by_cases hwc : wc = 0

@@ -5,14 +5,15 @@ Licensed under the Apache License, Version 2.0.
 module
 
 /-!
-# Pure-`Int` 10-Level 4-Way Trie (`Trie`) & `Box11` for `M345 V4` (`C1a ≥ 143/100`)
+# Pure-`Int` 10-Level 4-Way Trie (`Trie`) & `Box15` for `M345 V4` (`C1a ≥ 144/100`)
 
 Zero Mathlib, zero `Array` indexing, zero `Rat`.
-Every variable in `M345 V4` (`K ≤ 15, Kf ≤ 144`) has a unique canonical 20-bit key (`< 4^10 = 1,048,576`):
-- `[0 .. 86688]`: degree 1..2 monomial `f3 * 300 + f4` (`f3 ≤ f4 ∈ 0..288`)
-- `[87001 .. 87144]`: `|f_k|^4` (`k ∈ 1..144`)
-- `[88224 .. 103550]`: `|f_k|^4 * f1 * f2` (`k ∈ 1..15`, `f1 ≤ f2` small codes `0..30`)
-- `[120000 .. 1043520]`: degree 3..4 monomial in base-31 (`sc f1..f4 ∈ 0..30`)
+Every variable in `M345 V4 + P2` (`K ≤ 21, Kf ≤ 208`) has a unique canonical 20-bit key (`< 4^10 = 1,048,576`):
+- `[1 .. 87152]`: degree 1..2 monomial `tri f3 f4` (`f3 ≤ f4 ∈ 0..416`)
+- `[88001 .. 88208]`: `|f_k|^4` (`k ∈ 1..208`)
+- `[89000 .. 89039]`: Period-2 half-frequency variable `(t ∈ 0..3, idx ∈ 0..9)` (`89000 + 10*t + idx`)
+- `[91849 .. 130677]`: `|f_k|^4 * f1 * f2` (`k ∈ 1..21`, `f1 ≤ f2` small codes `0..42`)
+- `[140000 .. 1034915]`: degree 3..4 monomial `140000 + 946 * tri (sc a) (sc b) + tri (sc c) (sc d)` (`0..42`)
 -/
 
 @[expose] public section
@@ -103,13 +104,16 @@ abbrev Acc := Trie × Int
   (a.1.scale s, s * a.2)
 
 @[inline] def fc (isB : Bool) (k : Nat) : Nat :=
-  if k == 0 then 0 else if isB then 144 + k else k
+  if k == 0 then 0 else if isB then 208 + k else k
 
 @[inline] def sc (c : Nat) : Nat :=
-  if c ≤ 15 then c else c - 129
+  if c ≤ 21 then c else c - 187
 
 @[inline] def unsc (s : Nat) : Nat :=
-  if s ≤ 15 then s else s + 129
+  if s ≤ 21 then s else s + 187
+
+@[inline] def tri (a b : Nat) : Nat :=
+  b * (b + 1) / 2 + a
 
 @[inline] def sort2 (a b : Nat) : Nat × Nat :=
   if a ≤ b then (a, b) else (b, a)
@@ -128,9 +132,9 @@ def addMono (st : Acc) (f1 f2 f3 f4 : Nat) (v : Int) : Acc :=
     let (a, b, c, d) := sort4 f1 f2 f3 f4
     if d == 0 then addConst st v
     else if a == 0 && b == 0 then
-      addKey st (c * 300 + d) v
+      addKey st (tri c d) v
     else
-      let key := 120000 + (((sc a * 31 + sc b) * 31 + sc c) * 31 + sc d)
+      let key := 140000 + 946 * tri (sc a) (sc b) + tri (sc c) (sc d)
       addKey st key v
 
 def addVMono (st : Acc) (k f1 f2 : Nat) (v : Int) : Acc :=
@@ -138,13 +142,19 @@ def addVMono (st : Acc) (k f1 f2 : Nat) (v : Int) : Acc :=
   else
     let (a, b) := sort2 f1 f2
     if a == 0 && b == 0 then
-      addKey st (87000 + k) v
+      addKey st (88000 + k) v
     else
-      let key := 87200 + ((k * 32 + sc a) * 32 + sc b)
+      let key := 90000 + (k * 43 + sc a) * 43 + sc b
       addKey st key v
 
-/-- Exact integer 11D box bounds `lo_r ≤ 10000 * b_r ≤ hi_r` for `r = 1..11`. -/
-structure Box11 where
+@[inline] def halfKey (t idx : Nat) : Nat :=
+  89000 + 10 * t + idx
+
+@[inline] def addHalf (st : Acc) (t idx : Nat) (v : Int) : Acc :=
+  addKey st (halfKey t idx) v
+
+/-- Exact integer 15D box bounds `lo_r ≤ 10000 * b_r ≤ hi_r` for `r = 1..15`. -/
+structure Box15 where
   lo1 : Int
   hi1 : Int
   lo2 : Int
@@ -167,36 +177,50 @@ structure Box11 where
   hi10 : Int
   lo11 : Int
   hi11 : Int
+  lo12 : Int
+  hi12 : Int
+  lo13 : Int
+  hi13 : Int
+  lo14 : Int
+  hi14 : Int
+  lo15 : Int
+  hi15 : Int
   deriving Repr
 
-def Box11.rootB : Box11 :=
-  ⟨0, 10000, -10000, 10000, -10000, 10000, -10000, 10000, -10000, 10000, -10000, 10000,
+def Box15.rootB : Box15 :=
+  ⟨0, 10000, -10000, 10000, -10000, 10000, -10000, 10000, -10000, 10000,
+   -10000, 10000, -10000, 10000, -10000, 10000, -10000, 10000, -10000, 10000,
    -10000, 10000, -10000, 10000, -10000, 10000, -10000, 10000, -10000, 10000⟩
 
-def Box11.get (b : Box11) : Nat → Int × Int
+def Box15.get (b : Box15) : Nat → Int × Int
   | 1 => (b.lo1, b.hi1) | 2 => (b.lo2, b.hi2) | 3 => (b.lo3, b.hi3)
   | 4 => (b.lo4, b.hi4) | 5 => (b.lo5, b.hi5) | 6 => (b.lo6, b.hi6)
   | 7 => (b.lo7, b.hi7) | 8 => (b.lo8, b.hi8) | 9 => (b.lo9, b.hi9)
-  | 10 => (b.lo10, b.hi10) | 11 => (b.lo11, b.hi11)
+  | 10 => (b.lo10, b.hi10) | 11 => (b.lo11, b.hi11) | 12 => (b.lo12, b.hi12)
+  | 13 => (b.lo13, b.hi13) | 14 => (b.lo14, b.hi14) | 15 => (b.lo15, b.hi15)
   | _ => (-10000, 10000)
 
-def Box11.tightHi (b : Box11) (r : Nat) (c : Int) : Box11 :=
+def Box15.tightHi (b : Box15) (r : Nat) (c : Int) : Box15 :=
   match r with
   | 1 => { b with hi1 := min b.hi1 c } | 2 => { b with hi2 := min b.hi2 c }
   | 3 => { b with hi3 := min b.hi3 c } | 4 => { b with hi4 := min b.hi4 c }
   | 5 => { b with hi5 := min b.hi5 c } | 6 => { b with hi6 := min b.hi6 c }
   | 7 => { b with hi7 := min b.hi7 c } | 8 => { b with hi8 := min b.hi8 c }
   | 9 => { b with hi9 := min b.hi9 c } | 10 => { b with hi10 := min b.hi10 c }
-  | 11 => { b with hi11 := min b.hi11 c } | _ => b
+  | 11 => { b with hi11 := min b.hi11 c } | 12 => { b with hi12 := min b.hi12 c }
+  | 13 => { b with hi13 := min b.hi13 c } | 14 => { b with hi14 := min b.hi14 c }
+  | 15 => { b with hi15 := min b.hi15 c } | _ => b
 
-def Box11.tightLo (b : Box11) (r : Nat) (c : Int) : Box11 :=
+def Box15.tightLo (b : Box15) (r : Nat) (c : Int) : Box15 :=
   match r with
   | 1 => { b with lo1 := max b.lo1 c } | 2 => { b with lo2 := max b.lo2 c }
   | 3 => { b with lo3 := max b.lo3 c } | 4 => { b with lo4 := max b.lo4 c }
   | 5 => { b with lo5 := max b.lo5 c } | 6 => { b with lo6 := max b.lo6 c }
   | 7 => { b with lo7 := max b.lo7 c } | 8 => { b with lo8 := max b.lo8 c }
   | 9 => { b with lo9 := max b.lo9 c } | 10 => { b with lo10 := max b.lo10 c }
-  | 11 => { b with lo11 := max b.lo11 c } | _ => b
+  | 11 => { b with lo11 := max b.lo11 c } | 12 => { b with lo12 := max b.lo12 c }
+  | 13 => { b with lo13 := max b.lo13 c } | 14 => { b with lo14 := max b.lo14 c }
+  | 15 => { b with lo15 := max b.lo15 c } | _ => b
 
 def checkNegSumL1 (st : Acc) : Bool :=
   decide (st.2 + st.1.absSum < 0)

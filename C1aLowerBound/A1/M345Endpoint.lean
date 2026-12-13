@@ -6,6 +6,7 @@ module
 
 public import C1aLowerBound.A1.M345VarVal
 public import C1aLowerBound.A1.M345EndpointData
+public import C1aLowerBound.A1.M345EndpointBound
 
 /-!
 # Soundness of Half-Arc Endpoint Minorants & Exact Fejér–Riesz Checker (`M345Endpoint`)
@@ -672,7 +673,7 @@ private lemma checkEndpointSpec_pointwise {ep : EndpointSpec} (h : checkEndpoint
   have h4pos : (0 : ℝ) < (4 : ℝ) ^ ep.m := by positivity
   nlinarith
 
-lemma checkEndpointSpec_integral_sound {D : NormDensity} (hΩ : D.Ω ≤ 143 / 100)
+lemma checkEndpointSpec_integral_sound {D : NormDensity} (hΩ : D.Ω ≤ 144 / 100)
     {ep : EndpointSpec} (h : checkEndpointSpec ep = true) :
     0 ≤ (ep.R : ℝ) - (BSCALE2 : ℝ) *
       ∑ i ∈ Finset.range ep.coeffs.length, ((ep.coeffs.getD i 0 : Int) : ℝ) * aMom D.h i := by
@@ -725,28 +726,31 @@ lemma checkEndpointSpec_integral_sound {D : NormDensity} (hΩ : D.Ω ≤ 143 / 1
         fun x => (BSCALE2 : ℝ) * ((1 - Real.cos (2 * Real.pi * x)) ^ ep.m * D.h x) := by ext x; ring
     rw [hpt, integral_const_mul]
   rw [hlhs_eq, hrhs_eq] at hmono
-  have hsq := endpoint_integral_sq_le (D := D) hm
+  have hsq := endpoint_integral_sq_le_158558 (D := D) hm
   have hpi : (314 / 100 : ℝ) < Real.pi := by linarith [Real.pi_gt_d2]
   have hm_pos : (0 : ℝ) < (ep.m : ℝ) := by exact_mod_cast (by omega : 0 < ep.m)
   have hR_pos : (0 : ℝ) < (ep.R : ℝ) := by exact_mod_cast hRpos
-  have hR_real : (200 : ℝ) * 143 * (BSCALE2 : ℝ) ^ 4 ≤ 314 * (ep.m : ℝ) * (ep.R : ℝ) ^ 2 * 100 := by
-    have h1 : ((200 * 143 * BSCALE2 * BSCALE2 * BSCALE2 * BSCALE2 : Int) : ℝ) ≤
-        ((314 * (ep.m : Int) * ep.R * ep.R * 100 : Int) : ℝ) := by exact_mod_cast hRineq
+  have hR_real : (158558 : ℝ) ^ 2 * 144 * (BSCALE2 : ℝ) ^ 4 ≤
+      (100000 : ℝ) ^ 2 * 2 * 314 * (ep.m : ℝ) * (ep.R : ℝ) ^ 2 := by
+    have h1 : ((158558 * 158558 * 144 * BSCALE2 * BSCALE2 * BSCALE2 * BSCALE2 : Int) : ℝ) ≤
+        ((100000 * 100000 * 2 * 314 * (ep.m : Int) * ep.R * ep.R : Int) : ℝ) := by exact_mod_cast hRineq
     push_cast at h1; linarith
   have hbd_sq : ((BSCALE2 : ℝ) ^ 2 * ∫ x, (1 - Real.cos (2 * Real.pi * x)) ^ ep.m * D.h x) ^ 2 ≤ (ep.R : ℝ) ^ 2 := by
-    have h1 : 2 * D.Ω / (Real.pi * (ep.m : ℝ)) ≤ 2 * (143 / 100 : ℝ) / ((314 / 100 : ℝ) * (ep.m : ℝ)) := by
-      have hnum : 2 * D.Ω ≤ 2 * (143 / 100 : ℝ) := by linarith
-      have hden1 : (0 : ℝ) < (314 / 100 : ℝ) * (ep.m : ℝ) := by positivity
-      have hden2 : (314 / 100 : ℝ) * (ep.m : ℝ) ≤ Real.pi * (ep.m : ℝ) := by nlinarith
+    have h1 : (158558 / 100000 : ℝ) ^ 2 * D.Ω / (2 * Real.pi * (ep.m : ℝ)) ≤
+        (158558 / 100000 : ℝ) ^ 2 * (144 / 100 : ℝ) / (2 * (314 / 100 : ℝ) * (ep.m : ℝ)) := by
+      have hnum : (158558 / 100000 : ℝ) ^ 2 * D.Ω ≤ (158558 / 100000 : ℝ) ^ 2 * (144 / 100 : ℝ) := by
+        nlinarith
+      have hden1 : (0 : ℝ) < 2 * (314 / 100 : ℝ) * (ep.m : ℝ) := by positivity
+      have hden2 : 2 * (314 / 100 : ℝ) * (ep.m : ℝ) ≤ 2 * Real.pi * (ep.m : ℝ) := by nlinarith
       exact div_le_div₀ (by positivity) hnum hden1 hden2
-    have h2 : (BSCALE2 : ℝ) ^ 4 * (2 * (143 / 100 : ℝ) / ((314 / 100 : ℝ) * (ep.m : ℝ))) ≤ (ep.R : ℝ) ^ 2 := by
-      have hden : (0 : ℝ) < (314 / 100 : ℝ) * (ep.m : ℝ) := by positivity
+    have h2 : (BSCALE2 : ℝ) ^ 4 * ((158558 / 100000 : ℝ) ^ 2 * (144 / 100 : ℝ) / (2 * (314 / 100 : ℝ) * (ep.m : ℝ))) ≤ (ep.R : ℝ) ^ 2 := by
+      have hden : (0 : ℝ) < 2 * (314 / 100 : ℝ) * (ep.m : ℝ) := by positivity
       rw [mul_div_assoc', div_le_iff₀ hden]; linarith
     calc ((BSCALE2 : ℝ) ^ 2 * ∫ x, (1 - Real.cos (2 * Real.pi * x)) ^ ep.m * D.h x) ^ 2
         = (BSCALE2 : ℝ) ^ 4 * (∫ x, (1 - Real.cos (2 * Real.pi * x)) ^ ep.m * D.h x) ^ 2 := by ring
-      _ ≤ (BSCALE2 : ℝ) ^ 4 * (2 * D.Ω / (Real.pi * (ep.m : ℝ))) :=
+      _ ≤ (BSCALE2 : ℝ) ^ 4 * ((158558 / 100000 : ℝ) ^ 2 * D.Ω / (2 * Real.pi * (ep.m : ℝ))) :=
           mul_le_mul_of_nonneg_left hsq (by positivity)
-      _ ≤ (BSCALE2 : ℝ) ^ 4 * (2 * (143 / 100 : ℝ) / ((314 / 100 : ℝ) * (ep.m : ℝ))) :=
+      _ ≤ (BSCALE2 : ℝ) ^ 4 * ((158558 / 100000 : ℝ) ^ 2 * (144 / 100 : ℝ) / (2 * (314 / 100 : ℝ) * (ep.m : ℝ))) :=
           mul_le_mul_of_nonneg_left h1 (by positivity)
       _ ≤ (ep.R : ℝ) ^ 2 := h2
   have hbd : (BSCALE2 : ℝ) ^ 2 * ∫ x, (1 - Real.cos (2 * Real.pi * x)) ^ ep.m * D.h x ≤ (ep.R : ℝ) := by
@@ -763,7 +767,7 @@ lemma emitEndpointLoop_wf (mult : Int) : ∀ (j : Nat) (cs : List Int) (st : Acc
       split_ifs; exact h; exact addMono_wf h _ _ _ _ _
 
 lemma emitEndpointLoop_sound (D : NormDensity) (mult : Int) :
-    ∀ (j : Nat) (cs : List Int) (st : Acc), st.WF → j + cs.length ≤ 145 →
+    ∀ (j : Nat) (cs : List Int) (st : Acc), st.WF → j + cs.length ≤ 209 →
       evalAcc (varVal D) (emitEndpointLoop mult j cs st) =
         evalAcc (varVal D) st - (mult : ℝ) * (BSCALE2 : ℝ) *
           ∑ i ∈ Finset.range cs.length, ((cs.getD i 0 : Int) : ℝ) * aMom D.h (j + i)
@@ -799,13 +803,13 @@ lemma emitEndpointLoop_sound (D : NormDensity) (mult : Int) :
         refine Finset.sum_congr rfl fun i _ => by simp [List.getD, show j + 2 + i = j + 1 + (i + 1) by omega]
       rw [hsum]; simp only [List.getD_cons_zero, Nat.add_zero]; ring
 
-lemma emitEndpoint_sound {D : NormDensity} (hΩ : D.Ω ≤ 143 / 100) {ep : EndpointSpec}
+lemma emitEndpoint_sound {D : NormDensity} (hΩ : D.Ω ≤ 144 / 100) {ep : EndpointSpec}
     (hchk : checkEndpointSpec ep = true) (w : Nat) {st : Acc} (hwf : st.WF) :
     (emitEndpoint ep w st).WF ∧ evalAcc (varVal D) st ≤ evalAcc (varVal D) (emitEndpoint ep w st) := by
   unfold emitEndpoint
   split_ifs with hw
   · exact ⟨hwf, le_rfl⟩
-  · have hlen : ep.coeffs.length ≤ 145 := by
+  · have hlen : ep.coeffs.length ≤ 209 := by
       unfold checkEndpointSpec at hchk; simp only [Bool.and_eq_true, decide_eq_true_eq] at hchk; exact hchk.1.1.1.2
     refine ⟨emitEndpointLoop_wf _ 0 ep.coeffs _ (addConst_wf hwf _), ?_⟩
     rw [emitEndpointLoop_sound D _ 0 ep.coeffs _ (addConst_wf hwf _) (by omega), evalAcc_addConst]
@@ -816,7 +820,7 @@ lemma emitEndpoint_sound {D : NormDensity} (hΩ : D.Ω ≤ 143 / 100) {ep : Endp
       refine Finset.sum_congr rfl fun i _ => by simp
     rw [hsum]; push_cast; nlinarith
 
-lemma runEndpoints_sound {D : NormDensity} (hΩ : D.Ω ≤ 143 / 100) {eps : List (Nat × Nat)} {st : Acc}
+lemma runEndpoints_sound {D : NormDensity} (hΩ : D.Ω ≤ 144 / 100) {eps : List (Nat × Nat)} {st : Acc}
     (h : runEndpoints eps = some st) : st.WF ∧ 0 ≤ evalAcc (varVal D) st := by
   have hgo : ∀ (xs : List (Nat × Nat)) (acc out : Acc), acc.WF → 0 ≤ evalAcc (varVal D) acc →
       foldOpt (fun st (epId, w) => do let spec ← getEpSpec epId; some (emitEndpoint spec w st)) xs acc = some out →

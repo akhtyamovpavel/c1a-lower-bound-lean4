@@ -20,8 +20,8 @@ public import C1aLowerBound
 /-!
 # Proved Solution (`Solution`)
 
-Proves `Constant1a.c1a_ge_143_div_100`, matching the statement in `Challenge.lean`, from
-`C1aLower.A1.Cert1430.c1a_ge_143_div_100` in `C1aLowerBound/A1/Cert1430/Main.lean` using only Lean's
+Proves `Constant1a.c1a_ge_144_div_100`, matching the statement in `Challenge.lean`, from
+`C1aLower.A1.Cert1440.c1a_ge_144_div_100` in `C1aLowerBound/A1/Cert1440/Main.lean` using only Lean's
 standard axioms (`propext`, `Quot.sound`, `Classical.choice`).
 -/
 
@@ -29,9 +29,9 @@ standard axioms (`propext`, `Quot.sound`, `Classical.choice`).
 
 namespace Constant1a
 
-/-- Unconditional lower bound $C_{1a} \ge 143/100 = 1.43$ for the Sidon autocorrelation
+/-- Unconditional lower bound $C_{1a} \ge 144/100 = 1.44$ for the Sidon autocorrelation
 constant `Constant1a.C1a`. -/
-theorem c1a_ge_143_div_100 : (143 / 100 : ℝ) ≤ C1a :=
-  C1aLower.A1.Cert1430.c1a_ge_143_div_100
+theorem c1a_ge_144_div_100 : (144 / 100 : ℝ) ≤ C1a :=
+  C1aLower.A1.Cert1440.c1a_ge_144_div_100
 
 end Constant1a

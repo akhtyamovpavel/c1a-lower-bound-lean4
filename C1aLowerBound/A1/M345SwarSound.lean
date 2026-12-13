@@ -247,12 +247,13 @@ lemma emitGramInnerSWAR_eq {rk : Nat} (hrk : rk ≤ 1000) (fi1 fi2 : Nat) {ci : 
         dotSWAR_eq_dotList hci hh.1 hrk hbci hh.2]
       exact emitGramInnerSWAR_eq hrk fi1 fi2 hci hbci mult rest _ (fun c h => hcols c (by simp [h]))
 
-lemma emitGramColsSWAR_eq {rk : Nat} (hrk : rk ≤ 1000) (mult : Int) :
+lemma emitGramColsSWARLoop_eq {rk : Nat} (hrk : rk ≤ 1000) (mult : Int) :
     ∀ (cols : List (Nat × Nat × List Int)) (st : Acc),
       (∀ c ∈ cols, c.2.2.length = rk ∧ vecBounded c.2.2 = true) →
-      emitGramColsSWAR rk mult cols st = emitGramCols mult cols st := by
+      emitGramColsSWARLoop (B96 ^ (rk - 1)) mult
+        (cols.map (fun (f1, f2, v) => (f1, f2, splitSignPack v))) st =
+      emitGramCols mult cols st := by
   intro cols st hcols
-  unfold emitGramColsSWAR
   induction cols generalizing st with
   | nil => rfl
   | cons hd tl ih =>
@@ -790,7 +791,7 @@ lemma sumCrosscorrSWAR_length (n : Nat) (pairs : List (List Int × List Int × L
     (sumCrosscorrSWAR n pairs).length = n := by
   unfold sumCrosscorrSWAR; exact unpackSwarPairs_length n _ _ _ _
 
-lemma sumCrosscorrSWAR_getD_real {n : Nat} (hn : n ≤ 20)
+lemma sumCrosscorrSWAR_getD_real {n : Nat} (hn : n ≤ 22)
     {pairs : List (List Int × List Int × List Int × List Int)} (hlenP : pairs.length ≤ 100)
     (hpairs : ∀ t ∈ pairs, t.1.length = n ∧ t.2.1.length = n ∧ t.2.2.1.length = n ∧ t.2.2.2.length = n ∧
       vecBounded t.1 = true ∧ vecBounded t.2.1 = true ∧ vecBounded t.2.2.1 = true ∧ vecBounded t.2.2.2 = true)
@@ -998,12 +999,12 @@ lemma foldOpt_sound {α : Type} (val : Nat → ℝ) (f : Acc → α → Option A
           obtain ⟨hw2, he2⟩ := foldOpt_sound val f rest st1 st' hw1 (fun s y s' hs hy => hf s y s' hs (by simp [hy])) h
           exact ⟨hw2, le_trans he1 he2⟩
 
-lemma wToepSWAR_sound {D : NormDensity} (hΩ : D.Ω ≤ 143 / 100) {blk n : Nat} (hblk : blk ≤ 2)
+lemma wToepSWAR_sound {D : NormDensity} (hΩ : D.Ω ≤ 144 / 100) {blk n : Nat} (hblk : blk ≤ 2)
     {wTerms : List (Nat × Nat × Int)} {mult : Int} (hwNN : 0 ≤ (mult : ℝ) * evalWTerms D wTerms)
-    (hbd : if blk == 1 then n ≤ 144 else n ≤ 145)
+    (hbd : if blk == 1 then n ≤ 208 else n ≤ 209)
     (hwValid : (∀ w ∈ wTerms, w.1 = 0 ∧ w.2.1 = 0) ∨
-      ((if blk == 1 then n ≤ 15 else n ≤ 16) ∧ ∀ w ∈ wTerms, smallFac w.1 = true ∧ smallFac w.2.1 = true))
-    {vecs : List (List Int × List Int)} (hlenV : vecs.length ≤ 100)
+      ((if blk == 1 then n ≤ 21 else n ≤ 22) ∧ ∀ w ∈ wTerms, smallFac w.1 = true ∧ smallFac w.2.1 = true))
+    {vecs : List (List Int × List Int)} (hlenV : vecs.length ≤ 50)
     (hvecs : ∀ v ∈ vecs, v.1.length = n ∧ v.2.length = n ∧ vecBounded v.1 = true ∧ vecBounded v.2 = true) :
     let st := emitToepWeighted (.empty, 0) blk (sumAutocorrSWAR n vecs) wTerms mult
     st.WF ∧ 0 ≤ evalAcc (varVal D) st := by
@@ -1027,7 +1028,7 @@ lemma wToepSWAR_sound {D : NormDensity} (hΩ : D.Ω ≤ 143 / 100) {blk n : Nat}
           ((((autocorr v.1 v.2).getD d (0, 0)).1 : ℝ) * blkMomRe D blk (d : Int) +
            (((autocorr v.1 v.2).getD d (0, 0)).2 : ℝ) * blkMomIm D blk (d : Int))).sum := by
       intro d hd
-      obtain ⟨hr, hi⟩ := sumAutocorrSWAR_getD_real hn250 hlenV hvecs (mem_range.mp hd)
+      obtain ⟨hr, hi⟩ := sumAutocorrSWAR_getD_real hn250 (by omega) hvecs (mem_range.mp hd)
       rw [hr, hi]
       have hlin : ∀ (l : List (List Int × List Int)),
           (if d == 0 then (1 : ℝ) else 2) *
@@ -1131,7 +1132,7 @@ private def sliceMode (t : Nat) (z : List (Nat × List (List Int × List Int))) 
   z.map fun (bp, vp) => let v := vp.getD t ([], []); (bp, v.1, v.2)
 
 private lemma emitMatToepInner_eval_sum (D : NormDensity) {blk n bp : Nat} (hblk : blk ≤ 2)
-    (hn : if blk == 1 then n ≤ 15 else n ≤ 16) (hbp : smallFac bp = true)
+    (hn : if blk == 1 then n ≤ 21 else n ≤ 22) (hbp : smallFac bp = true)
     (rp ip : List Int) (hrp : rp.length = n) (hip : ip.length = n) (mult : Int) :
     ∀ (rest : List (Nat × List Int × List Int)) (st : Acc), st.WF →
       (∀ t ∈ rest, smallFac t.1 = true ∧ t.2.1.length = n ∧ t.2.2.length = n) →
@@ -1148,7 +1149,7 @@ private lemma emitMatToepInner_eval_sum (D : NormDensity) {blk n bp : Nat} (hblk
       have hlen : (crosscorr rp ip rq iq).length = n := by
         rw [← hrp]; exact crosscorrLoop_length rp ip rq iq rp ip rq iq (by omega) (by omega) (by omega)
       have hw : (∀ w ∈ [(bp, bq, (1 : Int))], w.1 = 0 ∧ w.2.1 = 0) ∨
-          ((if blk == 1 then 0 + (crosscorr rp ip rq iq).length ≤ 15 else 0 + (crosscorr rp ip rq iq).length ≤ 16) ∧
+          ((if blk == 1 then 0 + (crosscorr rp ip rq iq).length ≤ 21 else 0 + (crosscorr rp ip rq iq).length ≤ 22) ∧
            ∀ w ∈ [(bp, bq, (1 : Int))], smallFac w.1 = true ∧ smallFac w.2.1 = true) :=
         Or.inr ⟨by simpa [hlen] using hn, fun w hw => by simp at hw; rw [hw]; exact ⟨hbp, hh.1⟩⟩
       obtain ⟨hw1, he1⟩ := emitToepWeightedLoop_eval D hblk [(bp, bq, 1)] mult 0 (crosscorr rp ip rq iq) st hwf
@@ -1161,7 +1162,7 @@ private lemma emitMatToepInner_eval_sum (D : NormDensity) {blk n bp : Nat} (hblk
       rw [he2, he1, hlen]; simp only [Nat.zero_add, evalWTerms, Int.cast_one, one_mul, add_zero, List.map_cons, List.sum_cons]; ring
 
 private lemma emitMatToepOne_eval_sum (D : NormDensity) {blk n : Nat} (hblk : blk ≤ 2)
-    (hn : if blk == 1 then n ≤ 15 else n ≤ 16) :
+    (hn : if blk == 1 then n ≤ 21 else n ≤ 22) :
     ∀ (z : List (Nat × List Int × List Int)) (st : Acc), st.WF →
       (∀ t ∈ z, smallFac t.1 = true ∧ t.2.1.length = n ∧ t.2.2.length = n) →
       (emitMatToepOne blk 1 z st).WF ∧
@@ -1183,7 +1184,7 @@ private lemma emitMatToepOne_eval_sum (D : NormDensity) {blk n : Nat} (hblk : bl
       have htl : ∀ t ∈ rest, smallFac t.1 = true ∧ t.2.1.length = n ∧ t.2.2.length = n := fun t ht => hz t (by simp [ht])
       have hlen : (autocorr rp ip).length = n := by rw [← hh.2.1]; exact autocorrLoop_length rp ip rp ip (by omega)
       have hw : (∀ w ∈ [(bp, bp, (1 : Int))], w.1 = 0 ∧ w.2.1 = 0) ∨
-          ((if blk == 1 then 0 + (autocorr rp ip).length ≤ 15 else 0 + (autocorr rp ip).length ≤ 16) ∧
+          ((if blk == 1 then 0 + (autocorr rp ip).length ≤ 21 else 0 + (autocorr rp ip).length ≤ 22) ∧
            ∀ w ∈ [(bp, bp, (1 : Int))], smallFac w.1 = true ∧ smallFac w.2.1 = true) :=
         Or.inr ⟨by simpa [hlen] using hn, fun w hw => by simp at hw; rw [hw]; exact ⟨hh.1, hh.1⟩⟩
       obtain ⟨hw1, he1⟩ := emitToepWeightedLoop_eval D hblk [(bp, bp, 1)] 1 0 (autocorr rp ip) st hwf
@@ -1200,7 +1201,7 @@ private lemma emitMatToepOne_eval_sum (D : NormDensity) {blk n : Nat} (hblk : bl
 
 
 private lemma emitMatToepFastInner_eval_sum (D : NormDensity) {blk n K bp : Nat} (hblk : blk ≤ 2)
-    (hn : if blk == 1 then n ≤ 15 else n ≤ 16) (hK : K ≤ 100) (hbp : smallFac bp = true)
+    (hn : if blk == 1 then n ≤ 21 else n ≤ 22) (hK : K ≤ 100) (hbp : smallFac bp = true)
     (vp : List (List Int × List Int)) (hvpLen : vp.length = K)
     (hvp : ∀ v ∈ vp, v.1.length = n ∧ v.2.length = n ∧ vecBounded v.1 = true ∧ vecBounded v.2 = true)
     (mult : Int) :
@@ -1221,11 +1222,11 @@ private lemma emitMatToepFastInner_eval_sum (D : NormDensity) {blk n K bp : Nat}
           ∀ v ∈ t.2, v.1.length = n ∧ v.2.length = n ∧ vecBounded v.1 = true ∧ vecBounded v.2 = true :=
         fun t ht => hrest t (by simp [ht])
       obtain ⟨hzLen, hzGet, hzMem⟩ := zipPairLists_spec vp vq (by omega)
-      have hn20 : n ≤ 20 := by split_ifs at hn <;> omega
+      have hn22 : n ≤ 22 := by split_ifs at hn <;> omega
       have hqsLen : (sumCrosscorrSWAR n (zipPairLists vp vq)).length = n := sumCrosscorrSWAR_length n _
       have hw : (∀ w ∈ [(bp, bq, (1 : Int))], w.1 = 0 ∧ w.2.1 = 0) ∨
-          ((if blk == 1 then 0 + (sumCrosscorrSWAR n (zipPairLists vp vq)).length ≤ 15
-            else 0 + (sumCrosscorrSWAR n (zipPairLists vp vq)).length ≤ 16) ∧
+          ((if blk == 1 then 0 + (sumCrosscorrSWAR n (zipPairLists vp vq)).length ≤ 21
+            else 0 + (sumCrosscorrSWAR n (zipPairLists vp vq)).length ≤ 22) ∧
            ∀ w ∈ [(bp, bq, (1 : Int))], smallFac w.1 = true ∧ smallFac w.2.1 = true) :=
         Or.inr ⟨by simpa [hqsLen] using hn, fun w hw => by simp at hw; rw [hw]; exact ⟨hbp, hh.1⟩⟩
       obtain ⟨hw1, he1⟩ := emitToepWeightedLoop_eval D hblk [(bp, bq, 1)] mult 0
@@ -1247,7 +1248,7 @@ private lemma emitMatToepFastInner_eval_sum (D : NormDensity) {blk n K bp : Nat}
             ((((crosscorr (vp.getD t ([], [])).1 (vp.getD t ([], [])).2 (vq.getD t ([], [])).1 (vq.getD t ([], [])).2).getD d (0, 0)).1 : ℝ) * blkMomRe D blk (d : Int) +
              (((crosscorr (vp.getD t ([], [])).1 (vp.getD t ([], [])).2 (vq.getD t ([], [])).1 (vq.getD t ([], [])).2).getD d (0, 0)).2 : ℝ) * blkMomIm D blk (d : Int)) := by
         rw [sum_comm]; refine sum_congr rfl fun d hd => ?_
-        obtain ⟨hr, hi⟩ := sumCrosscorrSWAR_getD_real hn20 (by omega) hpairs (mem_range.mp hd)
+        obtain ⟨hr, hi⟩ := sumCrosscorrSWAR_getD_real hn22 (by omega) hpairs (mem_range.mp hd)
         rw [hr, hi, list_map_sum_eq_finset _ _ ([], [], [], []), list_map_sum_eq_finset _ _ ([], [], [], []), hzLen, hvpLen]
         rw [sum_mul, sum_mul, ← sum_add_distrib, mul_sum]; refine sum_congr rfl fun t ht => ?_
         rw [hzGet t (by rw [hvpLen]; exact mem_range.mp ht)]
@@ -1261,7 +1262,7 @@ private lemma getD_mem_of_lt {α : Type*} {xs : List α} {t : Nat} (ht : t < xs.
   rw [this]; exact List.getElem_mem ht
 
 private lemma emitMatToepFastLoop_eval_sum (D : NormDensity) {blk n K : Nat} (hblk : blk ≤ 2)
-    (hn : if blk == 1 then n ≤ 15 else n ≤ 16) (hK : K ≤ 100) (mult : Int) :
+    (hn : if blk == 1 then n ≤ 21 else n ≤ 22) (hK : K ≤ 100) (mult : Int) :
     ∀ (z : List (Nat × List (List Int × List Int))) (st : Acc), st.WF →
       (∀ t ∈ z, smallFac t.1 = true ∧ t.2.length = K ∧
         ∀ v ∈ t.2, v.1.length = n ∧ v.2.length = n ∧ vecBounded v.1 = true ∧ vecBounded v.2 = true) →
@@ -1278,8 +1279,8 @@ private lemma emitMatToepFastLoop_eval_sum (D : NormDensity) {blk n K : Nat} (hb
       have hn250 : n ≤ 250 := by split_ifs at hn <;> omega
       have hqsLen : (sumAutocorrSWAR n vp).length = n := sumAutocorrSWAR_length n vp
       have hw : (∀ w ∈ [(bp, bp, (1 : Int))], w.1 = 0 ∧ w.2.1 = 0) ∨
-          ((if blk == 1 then 0 + (sumAutocorrSWAR n vp).length ≤ 15
-            else 0 + (sumAutocorrSWAR n vp).length ≤ 16) ∧
+          ((if blk == 1 then 0 + (sumAutocorrSWAR n vp).length ≤ 21
+            else 0 + (sumAutocorrSWAR n vp).length ≤ 22) ∧
            ∀ w ∈ [(bp, bp, (1 : Int))], smallFac w.1 = true ∧ smallFac w.2.1 = true) :=
         Or.inr ⟨by simpa [hqsLen] using hn, fun w hw => by simp at hw; rw [hw]; exact ⟨hh.1, hh.1⟩⟩
       obtain ⟨hw1, he1⟩ := emitToepWeightedLoop_eval D hblk [(bp, bp, 1)] mult 0
@@ -1323,8 +1324,8 @@ private lemma emitMatToepFastLoop_eval_sum (D : NormDensity) {blk n K : Nat} (hb
         simpa only [sliceMode, List.map_cons, evalAcc, evalTrieGo, Int.cast_zero, zero_add] using he
       rw [sum_congr rfl hstep, sum_add_distrib, sum_add_distrib]; ring
 
-lemma emitMatToepFastLoop_sound {D : NormDensity} (hΩ : D.Ω ≤ 143 / 100) {blk n K : Nat} (hblk : blk ≤ 2)
-    (hn : if blk == 1 then n ≤ 15 else n ≤ 16) (hK : K ≤ 100) {mult : Int} (hmult : 0 ≤ mult)
+lemma emitMatToepFastLoop_sound {D : NormDensity} (hΩ : D.Ω ≤ 144 / 100) {blk n K : Nat} (hblk : blk ≤ 2)
+    (hn : if blk == 1 then n ≤ 21 else n ≤ 22) (hK : K ≤ 100) {mult : Int} (hmult : 0 ≤ mult)
     {z : List (Nat × List (List Int × List Int))}
     (hz : ∀ t ∈ z, smallFac t.1 = true ∧ t.2.length = K ∧
       ∀ v ∈ t.2, v.1.length = n ∧ v.2.length = n ∧ vecBounded v.1 = true ∧ vecBounded v.2 = true) :
@@ -1352,31 +1353,31 @@ private lemma allColsSameLen_spec (rk : Nat) (cols : List (Nat × Nat × List In
   unfold allColsSameLen at h; rw [List.all_eq_true] at h
   exact fun c hc => beq_iff_eq.mp (h c hc)
 
-private lemma runCertFast_st0_sound {D : NormDensity} (hΩ : D.Ω ≤ 143 / 100)
+private lemma runCertFast_st0_sound {D : NormDensity} (hΩ : D.Ω ≤ 144 / 100)
     (c : M345Cert) {st0 st1 st2 st3 st4 : Acc}
     (h0 : foldOpt (fun st (k, y) =>
-      if 1 ≤ k && k ≤ 15 then
+      if 1 ≤ k && k ≤ 21 then
         let ak := fc false k; let bk := fc true k; let s := M200S2 * y
         some (addMono (addMono (addMono (addVMono st k 0 0 s)
           ak ak ak ak (-s)) ak ak bk bk (-2 * s)) bk bk bk bk (-s))
       else none) c.zeroParseval (.empty, 0) = some st0)
     (h1 : foldOpt stepScalar c.scalars st0 = some st1)
     (h2 : foldOpt (fun st (k, al, be, ga) =>
-      if 1 ≤ k && k ≤ 144 && 0 ≤ al && be * be + ga * ga ≤ al * al then
+      if 1 ≤ k && k ≤ 208 && 0 ≤ al && be * be + ga * ga ≤ al * al then
         let ak := fc false k; let bk := fc true k
         let sal := M200S2 * al; let sbe := M200S2 * be; let sga := M200S2 * ga
         some (addMono (addMono (addVMono (addConst st (sal + sbe)) k 0 0 (sal - sbe))
           0 0 ak ak (2 * sga)) 0 0 bk bk (2 * sga))
       else none) c.soc3 st1 = some st2)
     (h3 : foldOpt (fun st (r, k, al, be, ga) =>
-      if 1 ≤ r && r ≤ 15 && 1 ≤ k && k ≤ 15 && 0 ≤ al && be * be + ga * ga ≤ al * al then
+      if 1 ≤ r && r ≤ 21 && 1 ≤ k && k ≤ 21 && 0 ≤ al && be * be + ga * ga ≤ al * al then
         let br := fc true r; let ak := fc false k; let bk := fc true k
         let sal := M200S2 * al; let sbe := M200S2 * be; let sga := M200S2 * ga
         some (addMono (addMono (addMono (addVMono st k br br (sal + sbe))
           0 0 br br (sal - sbe)) br br ak ak (2 * sga)) br br bk bk (2 * sga))
       else none) c.soc3Z st2 = some st3)
     (h4 : foldOpt (fun st (r, k, al, be, ga) =>
-      if 1 ≤ r && r ≤ 15 && 1 ≤ k && k ≤ 15 && 0 ≤ al && be * be + ga * ga ≤ al * al then
+      if 1 ≤ r && r ≤ 21 && 1 ≤ k && k ≤ 21 && 0 ≤ al && be * be + ga * ga ≤ al * al then
         let ar := fc false r; let ak := fc false k; let bk := fc true k
         let sal := M200S2 * al; let sbe := M200S2 * be; let sga := M200S2 * ga
         some (addMono (addMono (addMono (addVMono st k ar ar (sal + sbe))
@@ -1483,20 +1484,20 @@ private lemma m100s2_nonneg : (0 : Int) ≤ M100S2 := by decide
 private lemma m2s2_nonneg : (0 : Int) ≤ M2S2 := by decide
 private lemma m200_nonneg : (0 : Int) ≤ M200 := by decide
 
-private lemma runCertFast_wToep_qstep {D : NormDensity} (hΩ : D.Ω ≤ 143 / 100)
-    {bb : Box11} (hbb : bb.holdsB D)
+private lemma runCertFast_wToep_qstep {D : NormDensity} (hΩ : D.Ω ≤ 144 / 100)
+    {bb : Box15} (hbb : bb.holdsB D)
     {blk : Nat} {wp : WPoly} {vecs : List (List Int × List Int)} {q q' : QTrie2}
     (hq : QTrie2.WF q)
     (h : (do
       if blk > 2 then none
       let (wTerms, multW, isFine) ← wPolyDecode bb wp
       let mult := blkMult blk * multW
-      let maxLen := if isFine then (if blk == 1 then 144 else 145) else (if blk == 1 then 15 else 16)
+      let maxLen := if isFine then (if blk == 1 then 208 else 209) else (if blk == 1 then 21 else 22)
       match vecs with
       | [] => some q
       | (r0, _) :: _ =>
           let n := r0.length
-          if 1 ≤ n && n ≤ maxLen && vecs.length ≤ 100 &&
+          if 1 ≤ n && n ≤ maxLen && vecs.length ≤ 50 &&
              vecs.all (fun (r, i) => r.length == n && i.length == n && vecBounded r && vecBounded i) then
             some (addWTermsToQTrie blk (sumAutocorrSWAR n vecs) mult wTerms q)
           else none) = some q') : QTrie2.WF q' ∧ evalQTrie2 D q ≤ evalQTrie2 D q' := by
@@ -1516,7 +1517,7 @@ private lemma runCertFast_wToep_qstep {D : NormDensity} (hΩ : D.Ω ≤ 143 / 10
         | nil => simp only [Option.some.injEq] at h; subst h; exact ⟨hq, le_refl _⟩
         | cons v0 rest =>
             rcases v0 with ⟨r0, i0⟩
-            set maxLen := if isFine then (if blk == 1 then 144 else 145) else (if blk == 1 then 15 else 16)
+            set maxLen := if isFine then (if blk == 1 then 208 else 209) else (if blk == 1 then 21 else 22)
             dsimp only at h; split_ifs at h with hcond
             · simp only [Option.some.injEq] at h; subst h
               simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, beq_iff_eq] at hcond
@@ -1525,11 +1526,11 @@ private lemma runCertFast_wToep_qstep {D : NormDensity} (hΩ : D.Ω ≤ 143 / 10
                   vecBounded v.1 = true ∧ vecBounded v.2 = true := by
                 intro ⟨r, i⟩ hm; have := hall (r, i) hm
                 simp only [Bool.and_eq_true, beq_iff_eq] at this; exact ⟨this.1.1.1, this.1.1.2, this.1.2, this.2⟩
-              have hbd : if blk == 1 then r0.length ≤ 144 else r0.length ≤ 145 := by
+              have hbd : if blk == 1 then r0.length ≤ 208 else r0.length ≤ 209 := by
                 dsimp only [maxLen] at hmax
                 cases isFine <;> simp only [↓reduceIte, Bool.false_eq_true] at hmax <;> split_ifs at hmax ⊢ <;> omega
               have hwVal : (∀ w ∈ wTerms, w.1 = 0 ∧ w.2.1 = 0) ∨
-                  ((if blk == 1 then r0.length ≤ 15 else r0.length ≤ 16) ∧
+                  ((if blk == 1 then r0.length ≤ 21 else r0.length ≤ 22) ∧
                    ∀ w ∈ wTerms, smallFac w.1 = true ∧ smallFac w.2.1 = true) := by
                 cases isFine
                 · dsimp only [maxLen] at hmax; simp only [Bool.false_eq_true, ↓reduceIte] at hmax
@@ -1537,12 +1538,12 @@ private lemma runCertFast_wToep_qstep {D : NormDensity} (hΩ : D.Ω ≤ 143 / 10
                 · exact Or.inl (hFine rfl)
               have hswar_len : (sumAutocorrSWAR r0.length ((r0, i0) :: rest)).length = r0.length := by
                 unfold sumAutocorrSWAR unpackSwarPairs; simp [unpackSwarPairsGo_length]
-              have hbd' : if blk == 1 then (sumAutocorrSWAR r0.length ((r0, i0) :: rest)).length ≤ 144
-                          else (sumAutocorrSWAR r0.length ((r0, i0) :: rest)).length ≤ 145 := by
+              have hbd' : if blk == 1 then (sumAutocorrSWAR r0.length ((r0, i0) :: rest)).length ≤ 208
+                          else (sumAutocorrSWAR r0.length ((r0, i0) :: rest)).length ≤ 209 := by
                 rw [hswar_len]; exact hbd
               have hwVal' : (∀ w ∈ wTerms, w.1 = 0 ∧ w.2.1 = 0) ∨
-                  ((if blk == 1 then (sumAutocorrSWAR r0.length ((r0, i0) :: rest)).length ≤ 15
-                    else (sumAutocorrSWAR r0.length ((r0, i0) :: rest)).length ≤ 16) ∧
+                  ((if blk == 1 then (sumAutocorrSWAR r0.length ((r0, i0) :: rest)).length ≤ 21
+                    else (sumAutocorrSWAR r0.length ((r0, i0) :: rest)).length ≤ 22) ∧
                    ∀ w ∈ wTerms, smallFac w.1 = true ∧ smallFac w.2.1 = true) := by
                 rw [hswar_len]; exact hwVal
               obtain ⟨hq', he'⟩ := addWTermsToQTrie_sound D (by omega) _ (blkMult blk * multW) hbd' wTerms q hq hwVal'
@@ -1591,7 +1592,7 @@ private lemma sumCrosscorrPacked_eq (n : Nat) (vp vq : List (List Int × List In
   rw [sumCrosscorrPacked_go_eq]
 
 private lemma accumMatInnerP_eq_eval (D : NormDensity) {blk n bp : Nat} (hblk : blk ≤ 2)
-    (hn : if blk == 1 then n ≤ 15 else n ≤ 16) (hbp : smallFac bp = true)
+    (hn : if blk == 1 then n ≤ 21 else n ≤ 22) (hbp : smallFac bp = true)
     (vp : List (List Int × List Int)) (mult : Int) :
     ∀ (rest : List (Nat × List (List Int × List Int))) (q : QTrie2) (st : Acc),
       QTrie2.WF q → st.WF → (∀ t ∈ rest, smallFac t.1 = true) →
@@ -1607,11 +1608,11 @@ private lemma accumMatInnerP_eq_eval (D : NormDensity) {blk n bp : Nat} (hblk : 
       have hrest : ∀ t ∈ rest, smallFac t.1 = true := fun t ht => hsm t (by simp [ht])
       set qs := sumCrosscorrSWAR n (zipPairLists vp vq)
       have hlen : qs.length = n := by dsimp only [qs]; unfold sumCrosscorrSWAR unpackSwarPairs; simp [unpackSwarPairsGo_length]
-      have hbd : if blk == 1 then qs.length ≤ 144 else qs.length ≤ 145 := by rw [hlen]; split_ifs at hn ⊢ <;> omega
-      have hco : if blk == 1 then qs.length ≤ 15 else qs.length ≤ 16 := by rw [hlen]; exact hn
+      have hbd : if blk == 1 then qs.length ≤ 208 else qs.length ≤ 209 := by rw [hlen]; split_ifs at hn ⊢ <;> omega
+      have hco : if blk == 1 then qs.length ≤ 21 else qs.length ≤ 22 := by rw [hlen]; exact hn
       obtain ⟨hq1, heq1⟩ := addQTrieBlk_sound D hblk hbp hbq mult qs hq hbd (Or.inr hco)
       have hwVal : ((∀ w ∈ [(bp, bq, (1 : Int))], w.1 = 0 ∧ w.2.1 = 0) ∨
-          ((if blk == 1 then 0 + qs.length ≤ 15 else 0 + qs.length ≤ 16) ∧
+          ((if blk == 1 then 0 + qs.length ≤ 21 else 0 + qs.length ≤ 22) ∧
            ∀ w ∈ [(bp, bq, (1 : Int))], smallFac w.1 = true ∧ smallFac w.2.1 = true)) :=
         Or.inr ⟨by simpa using hco, fun w hw => by simp only [List.mem_singleton] at hw; subst hw; exact ⟨hbp, hbq⟩⟩
       obtain ⟨hst1, hes1⟩ := emitToepWeightedLoop_eval D hblk [(bp, bq, 1)] mult 0 qs st hst (by simpa using hbd) hwVal
@@ -1624,7 +1625,7 @@ private lemma accumMatInnerP_eq_eval (D : NormDensity) {blk n bp : Nat} (hblk : 
         linarith
 
 private lemma accumMatLoopP_eq_eval (D : NormDensity) {blk n : Nat} (hblk : blk ≤ 2)
-    (hn : if blk == 1 then n ≤ 15 else n ≤ 16) (mult : Int) :
+    (hn : if blk == 1 then n ≤ 21 else n ≤ 22) (mult : Int) :
     ∀ (cols : List (Nat × List (List Int × List Int))) (q : QTrie2) (st : Acc),
       QTrie2.WF q → st.WF → (∀ t ∈ cols, smallFac t.1 = true) →
       QTrie2.WF (accumMatLoopP blk n mult (cols.map fun (b, v) => (b, v.map fun (r, i) => (splitSignPack r, splitSignPack i))) q) ∧
@@ -1637,11 +1638,11 @@ private lemma accumMatLoopP_eq_eval (D : NormDensity) {blk n : Nat} (hblk : blk 
       have hrest : ∀ t ∈ rest, smallFac t.1 = true := fun t ht => hsm t (by simp [ht])
       set qs := sumAutocorrSWAR n vp
       have hlen : qs.length = n := by dsimp only [qs]; unfold sumAutocorrSWAR unpackSwarPairs; simp [unpackSwarPairsGo_length]
-      have hbd : if blk == 1 then qs.length ≤ 144 else qs.length ≤ 145 := by rw [hlen]; split_ifs at hn ⊢ <;> omega
-      have hco : if blk == 1 then qs.length ≤ 15 else qs.length ≤ 16 := by rw [hlen]; exact hn
+      have hbd : if blk == 1 then qs.length ≤ 208 else qs.length ≤ 209 := by rw [hlen]; split_ifs at hn ⊢ <;> omega
+      have hco : if blk == 1 then qs.length ≤ 21 else qs.length ≤ 22 := by rw [hlen]; exact hn
       obtain ⟨hq1, heq1⟩ := addQTrieBlk_sound D hblk hbp hbp mult qs hq hbd (Or.inr hco)
       have hwVal : ((∀ w ∈ [(bp, bp, (1 : Int))], w.1 = 0 ∧ w.2.1 = 0) ∨
-          ((if blk == 1 then 0 + qs.length ≤ 15 else 0 + qs.length ≤ 16) ∧
+          ((if blk == 1 then 0 + qs.length ≤ 21 else 0 + qs.length ≤ 22) ∧
            ∀ w ∈ [(bp, bp, (1 : Int))], smallFac w.1 = true ∧ smallFac w.2.1 = true)) :=
         Or.inr ⟨by simpa using hco, fun w hw => by simp only [List.mem_singleton] at hw; subst hw; exact ⟨hbp, hbp⟩⟩
       obtain ⟨hst1, hes1⟩ := emitToepWeightedLoop_eval D hblk [(bp, bp, 1)] mult 0 qs st hst (by simpa using hbd) hwVal
@@ -1655,7 +1656,7 @@ private lemma accumMatLoopP_eq_eval (D : NormDensity) {blk n : Nat} (hblk : blk 
         linarith
 
 private lemma accumMatLoop_eq_eval (D : NormDensity) {blk n : Nat} (hblk : blk ≤ 2)
-    (hn : if blk == 1 then n ≤ 15 else n ≤ 16) (mult : Int)
+    (hn : if blk == 1 then n ≤ 21 else n ≤ 22) (mult : Int)
     (cols : List (Nat × List (List Int × List Int))) (q : QTrie2) (st : Acc)
     (hq : QTrie2.WF q) (hst : st.WF) (hsm : ∀ t ∈ cols, smallFac t.1 = true) :
     QTrie2.WF (accumMatLoop blk n mult cols q) ∧
@@ -1664,11 +1665,11 @@ private lemma accumMatLoop_eq_eval (D : NormDensity) {blk n : Nat} (hblk : blk �
       evalAcc (varVal D) (emitMatToepFastLoop blk n mult cols st) - evalAcc (varVal D) st :=
   accumMatLoopP_eq_eval D hblk hn mult cols q st hq hst hsm
 
-private lemma runCertFast_matToep_qstep {D : NormDensity} (hΩ : D.Ω ≤ 143 / 100)
+private lemma runCertFast_matToep_qstep {D : NormDensity} (hΩ : D.Ω ≤ 144 / 100)
     {blk : Nat} {basis : List Nat} {facs : List (List (List Int × List Int))} {q q' : QTrie2}
     (hq : QTrie2.WF q)
     (h : (if blk ≤ 2 && basis.all smallFac then
-      let maxLen := if blk == 1 then 15 else 16
+      let maxLen := if blk == 1 then 21 else 22
       let mult := blkMult blk * BSCALE2
       let m := basis.length
       match facs with
@@ -1695,7 +1696,7 @@ private lemma runCertFast_matToep_qstep {D : NormDensity} (hΩ : D.Ω ≤ 143 / 
         | nil => simp only [Option.some.injEq] at h; subst h; exact ⟨hq, le_refl _⟩
         | cons v0 frest =>
             rcases v0 with ⟨r0, i0⟩
-            by_cases hcond : (1 ≤ r0.length && r0.length ≤ (if blk == 1 then 15 else 16) && (((r0, i0) :: frest) :: rest).length ≤ 100 &&
+            by_cases hcond : (1 ≤ r0.length && r0.length ≤ (if blk == 1 then 21 else 22) && (((r0, i0) :: frest) :: rest).length ≤ 100 &&
               (((r0, i0) :: frest) :: rest).all (fun fac => fac.length == basis.length &&
                 fac.all (fun (r, i) => r.length == r0.length && i.length == r0.length && vecBounded r && vecBounded i))) = true
             · simp only [hcond, ↓reduceIte, Option.some.injEq] at h; subst h
@@ -1717,7 +1718,7 @@ private lemma runCertFast_matToep_qstep {D : NormDensity} (hΩ : D.Ω ≤ 143 / 
                     vecBounded v.1 = true ∧ vecBounded v.2 = true := by
                 intro t ht
                 exact ⟨htop.2 t.1 (List.of_mem_zip ht).1, hcols t.2 (List.of_mem_zip ht).2⟩
-              have hn : if blk == 1 then r0.length ≤ 15 else r0.length ≤ 16 := by
+              have hn : if blk == 1 then r0.length ≤ 21 else r0.length ≤ 22 := by
                 split_ifs at hmax ⊢ <;> omega
               have hmult_nn : (0 : Int) ≤ blkMult blk * BSCALE2 :=
                 Int.mul_nonneg (blkMult_nonneg blk) bscale2_nonneg
@@ -1831,6 +1832,80 @@ private lemma mapMergeGram_sound (val : Nat → ℝ) (f : Acc → List (Nat × N
   foldChunkGramGo_sound val f hf xs 16 (.empty, 0) [] res empty_acc_wf
     (by simp [evalAcc, evalTrieGo]) (fun _ ha => by cases ha) h
 
+private lemma emitGramColsSWARRows_eval (D : NormDensity) {rk : Nat} (hrk : rk ≤ 1000) (mult : Int) :
+    ∀ (cols : List (Nat × Nat × List Int)) (accs : List Acc),
+      ((∀ c ∈ cols, c.1 = 0 ∧ validFac c.2.1 = true) ∨
+       (∀ c ∈ cols, smallFac c.1 = true ∧ smallFac c.2.1 = true)) →
+      (∀ c ∈ cols, c.2.2.length = rk ∧ vecBounded c.2.2 = true) →
+      (∀ a ∈ accs, a.WF) →
+      (∀ a ∈ emitGramColsSWARRows (B96 ^ (rk - 1)) mult
+          (cols.map (fun (f1, f2, v) => (f1, f2, splitSignPack v))) accs, a.WF) ∧
+      ((emitGramColsSWARRows (B96 ^ (rk - 1)) mult
+          (cols.map (fun (f1, f2, v) => (f1, f2, splitSignPack v))) accs).map (evalAcc (varVal D))).sum =
+        (accs.map (evalAcc (varVal D))).sum +
+          (mult : ℝ) * ∑ r ∈ Finset.range rk, gramRowSum D r cols ^ 2
+  | [], accs, _, _, haccs => ⟨haccs, by simp [emitGramColsSWARRows, gramRowSum]⟩
+  | (fi1, fi2, ci) :: rest, accs, htyp, hcols, haccs => by
+      have hh := hcols (fi1, fi2, ci) (by simp)
+      have htl : ∀ c ∈ rest, c.2.2.length = rk ∧ vecBounded c.2.2 = true := fun c h => hcols c (by simp [h])
+      have htyp_tl : (∀ c ∈ rest, c.1 = 0 ∧ validFac c.2.1 = true) ∨
+          (∀ c ∈ rest, smallFac c.1 = true ∧ smallFac c.2.1 = true) :=
+        htyp.imp (fun h c hc => h c (by simp [hc])) (fun h c hc => h c (by simp [hc]))
+      have hpair : ∀ fj1 fj2, (fj1, fj2) = (fi1, fi2) ∨ (∃ cj, (fj1, fj2, cj) ∈ rest) →
+          validMono4 fi1 fi2 fj1 fj2 := by
+        intro fj1 fj2 hmem
+        rcases htyp with hdeg1 | hsmall
+        · have hi := hdeg1 (fi1, fi2, ci) (by simp)
+          rcases hmem with h | ⟨cj, hcj⟩
+          · injection h with h1 h2; subst h1; subst h2
+            exact Or.inr (Or.inl ⟨hi.1, hi.1, hi.2, hi.2⟩)
+          · have hj := hdeg1 (fj1, fj2, cj) (by simp [hcj])
+            exact Or.inr (Or.inl ⟨hi.1, hj.1, hi.2, hj.2⟩)
+        · have hi := hsmall (fi1, fi2, ci) (by simp)
+          rcases hmem with h | ⟨cj, hcj⟩
+          · injection h with h1 h2; subst h1; subst h2
+            exact Or.inr (Or.inr ⟨hi.1, hi.2, hi.1, hi.2⟩)
+          · have hj := hsmall (fj1, fj2, cj) (by simp [hcj])
+            exact Or.inr (Or.inr ⟨hi.1, hi.2, hj.1, hj.2⟩)
+      have hempty : Acc.WF (.empty, 0) := by simp [Acc.WF, Trie.WF]
+      set g := dotList ci ci
+      set row0 : Acc := if g == 0 then (.empty, 0) else addMono (.empty, 0) fi1 fi2 fi1 fi2 (mult * g)
+      have hwf0 : row0.WF := by dsimp only [row0]; split_ifs; exact hempty; exact addMono_wf hempty _ _ _ _ _
+      have heval0 : evalAcc (varVal D) row0 =
+          (mult : ℝ) * (g : ℝ) * (facVal D fi1 * facVal D fi2 * facVal D fi1 * facVal D fi2) := by
+        dsimp only [row0]; split_ifs with hg
+        · have hg0 : g = 0 := beq_iff_eq.mp hg; simp [hg0, evalAcc, evalTrieGo]
+        · rw [evalAcc_addMono D hempty (hpair fi1 fi2 (Or.inl rfl))]; simp [evalAcc, evalTrieGo]
+      obtain ⟨hwfRow, hevalRow⟩ := emitGramInner_eval D fi1 fi2 ci mult rk hh.1 rest row0 hwf0
+        (fun c hc => ⟨hpair c.1 c.2.1 (Or.inr ⟨c.2.2, hc⟩), (htl c hc).1⟩)
+      have hrow_eq : emitGramInnerSWAR (B96 ^ (rk - 1)) fi1 fi2 (splitSignPack ci) mult
+          (rest.map (fun (f1, f2, v) => (f1, f2, splitSignPack v)))
+          (if dotSWAR (B96 ^ (rk - 1)) (splitSignPack ci) (splitSignPack ci) == 0 then (.empty, 0)
+           else addMono (.empty, 0) fi1 fi2 fi1 fi2 (mult * dotSWAR (B96 ^ (rk - 1)) (splitSignPack ci) (splitSignPack ci))) =
+          emitGramInner fi1 fi2 ci mult rest row0 := by
+        rw [dotSWAR_eq_dotList hh.1 hh.1 hrk hh.2 hh.2]
+        exact emitGramInnerSWAR_eq hrk fi1 fi2 hh.1 hh.2 mult rest row0 htl
+      simp only [List.map_cons, emitGramColsSWARRows, hrow_eq]
+      obtain ⟨hwfAll, hevalAll⟩ := emitGramColsSWARRows_eval D hrk mult rest
+        (emitGramInner fi1 fi2 ci mult rest row0 :: accs) htyp_tl htl (by
+          intro a ha; rcases List.mem_cons.mp ha with rfl | ha; exact hwfRow; exact haccs a ha)
+      refine ⟨hwfAll, ?_⟩
+      rw [hevalAll]; simp only [List.map_cons, List.sum_cons, hevalRow, heval0]
+      have hdot := dotList_eq_sum ci ci hh.1 hh.1
+      have hsq : ∑ r ∈ Finset.range rk, gramRowSum D r ((fi1, fi2, ci) :: rest) ^ 2 =
+          (∑ r ∈ Finset.range rk, (ci.getD r 0 : ℝ) * (ci.getD r 0 : ℝ)) *
+            (facVal D fi1 * facVal D fi2 * facVal D fi1 * facVal D fi2) +
+          2 * ∑ r ∈ Finset.range rk, ((ci.getD r 0 : ℝ) * (facVal D fi1 * facVal D fi2)) * gramRowSum D r rest +
+          ∑ r ∈ Finset.range rk, gramRowSum D r rest ^ 2 := by
+        have hstep : ∀ r ∈ Finset.range rk,
+            gramRowSum D r ((fi1, fi2, ci) :: rest) ^ 2 =
+            ((ci.getD r 0 : ℝ) * (ci.getD r 0 : ℝ)) * (facVal D fi1 * facVal D fi2 * facVal D fi1 * facVal D fi2) +
+            2 * (((ci.getD r 0 : ℝ) * (facVal D fi1 * facVal D fi2)) * gramRowSum D r rest) +
+            gramRowSum D r rest ^ 2 := fun r _ => by simp only [gramRowSum]; ring
+        rw [Finset.sum_congr rfl hstep, Finset.sum_add_distrib, Finset.sum_add_distrib,
+            ← Finset.sum_mul, ← Finset.mul_sum]
+      rw [hsq, ← hdot]; ring
+
 private lemma runCertFast_gram_step {D : NormDensity} {cols : List (Nat × Nat × List Int)} {st a : Acc}
     (hst : st.WF)
     (h : (match cols with
@@ -1853,19 +1928,27 @@ private lemma runCertFast_gram_step {D : NormDensity} {cols : List (Nat × Nat �
         have hlen' := allColsSameLen_spec v0.length _ hlen
         have hcols : ∀ c ∈ (f1, f2, v0) :: tl, c.2.2.length = v0.length ∧ vecBounded c.2.2 = true :=
           fun c hc => ⟨hlen' c hc, hbdd c hc⟩
-        rw [emitGramColsSWAR_eq hrk M200S2 _ _ hcols]
         have hvalid : (∀ c ∈ (f1, f2, v0) :: tl, c.1 = 0 ∧ validFac c.2.1 = true) ∨
             (∀ c ∈ (f1, f2, v0) :: tl, smallFac c.1 = true ∧ smallFac c.2.1 = true) := by
           rcases hkind with h1 | h2
           · left; intro ⟨a1, a2, v⟩ hm; have := h1 (a1, a2, v) hm
             simp only [beq_iff_eq] at this; exact this
           · right; intro ⟨a1, a2, v⟩ hm; exact h2 (a1, a2, v) hm
-        obtain ⟨hwf, he⟩ := emitGramCols_eval D M200S2 v0.length _ st hst hvalid hlen'
-        refine ⟨hwf, ?_⟩
-        rw [he]
-        exact le_add_of_nonneg_right (mul_nonneg (by exact_mod_cast m200s2_nonneg) (sum_nonneg fun _ _ => sq_nonneg _))
+        unfold emitGramColsSWAR
+        split_ifs
+        · obtain ⟨hwfRows, heRows⟩ := emitGramColsSWARRows_eval D hrk M200S2 ((f1, f2, v0) :: tl) [] hvalid hcols (fun _ h => by cases h)
+          obtain ⟨hwfM, heM⟩ := mergeAccs_sound (varVal D) _ hwfRows
+          refine ⟨mergeAcc_wf hst hwfM, ?_⟩
+          rw [evalAcc_mergeAcc (varVal D) hst hwfM, heM, heRows]
+          simp only [List.map_nil, List.sum_nil, zero_add]
+          exact le_add_of_nonneg_right (mul_nonneg (by exact_mod_cast m200s2_nonneg) (sum_nonneg fun _ _ => sq_nonneg _))
+        · rw [emitGramColsSWARLoop_eq hrk M200S2 _ _ hcols]
+          obtain ⟨hwf, he⟩ := emitGramCols_eval D M200S2 v0.length _ st hst hvalid hlen'
+          refine ⟨hwf, ?_⟩
+          rw [he]
+          exact le_add_of_nonneg_right (mul_nonneg (by exact_mod_cast m200s2_nonneg) (sum_nonneg fun _ _ => sq_nonneg _))
 
-private lemma runCertFast_wGram_step {D : NormDensity} {bb : Box11} (hbb : bb.holdsB D)
+private lemma runCertFast_wGram_step {D : NormDensity} {bb : Box15} (hbb : bb.holdsB D)
     {wp : WPoly} {cols : List (Nat × List Int)} {st a : Acc} (hst : st.WF)
     (h : (do
       let (wTerms, multW, _) ← wPolyDecode bb wp
@@ -1905,7 +1988,7 @@ private lemma runCertFast_wGram_step {D : NormDensity} {bb : Box11} (hbb : bb.ho
             exact le_add_of_nonneg_right (mul_nonneg hmw (sum_nonneg fun _ _ => sq_nonneg _))
 
 private lemma runCertFast_ps_step {D : NormDensity} {k : Nat} {cols : List (Nat × List Int × List Int)} {a : Acc}
-    (h : (if 1 ≤ k && k ≤ 15 then
+    (h : (if 1 ≤ k && k ≤ 21 then
       match cols with
       | [] => some (Trie.empty, (0 : Int))
       | (_, c0, _) :: _ =>
@@ -1937,8 +2020,8 @@ private lemma runCertFast_ps_step {D : NormDensity} {k : Nat} {cols : List (Nat 
           rw [he]; simp only [evalAcc, evalTrieGo, Int.cast_zero, zero_add]
           exact mul_nonneg (by exact_mod_cast m200s2_nonneg) (sum_nonneg fun _ _ => sq_nonneg _)
 
-lemma runCertFast_sound {D : NormDensity} (hΩ : D.Ω ≤ 143 / 100)
-    {bb : Box11} (hbb : bb.holdsB D)
+lemma runCertFast_sound {D : NormDensity} (hΩ : D.Ω ≤ 144 / 100)
+    {bb : Box15} (hbb : bb.holdsB D)
     {c : M345Cert} {st : Acc} (hrun : runCertFast bb c = some st) :
     st.WF ∧ 0 ≤ evalAcc (varVal D) st := by
   unfold runCertFast at hrun
@@ -1972,7 +2055,7 @@ lemma runCertFast_sound {D : NormDensity} (hΩ : D.Ω ≤ 143 / 100)
   have hC : ∃ stC : Acc, stC.WF ∧ 0 ≤ evalAcc (varVal D) stC ∧
       (do
         let stPS ← mapMerge (fun (k, cols) =>
-          if 1 ≤ k && k ≤ 15 then
+          if 1 ≤ k && k ≤ 21 then
             match cols with
             | [] => some (Trie.empty, 0)
             | (_, c0, _) :: _ =>
@@ -1985,7 +2068,7 @@ lemma runCertFast_sound {D : NormDensity} (hΩ : D.Ω ≤ 143 / 100)
         let stPB : Acc ← match c.matPBound with
           | none => some (Trie.empty, 0)
           | some (K, cols) =>
-              if K ≤ 15 then
+              if K ≤ 21 then
                 match cols with
                 | [] => some (Trie.empty, 0)
                 | (_, c0) :: _ =>
@@ -2066,8 +2149,8 @@ lemma runCertFast_sound {D : NormDensity} (hΩ : D.Ω ≤ 143 / 100)
     rcases ha with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> assumption)
   refine ⟨hwf, ?_⟩; rw [he]; simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil]; linarith
 
-lemma checkCertFastL1_sound {D : NormDensity} (hΩ : D.Ω ≤ 143 / 100)
-    {bb : Box11} (hbb : bb.holdsB D)
+lemma checkCertFastL1_sound {D : NormDensity} (hΩ : D.Ω ≤ 144 / 100)
+    {bb : Box15} (hbb : bb.holdsB D)
     {c : M345Cert} {eps : List (Nat × Nat)} (hchk : checkCertFastL1 bb c eps = true) : False := by
   unfold checkCertFastL1 at hchk
   cases hrun : runCertFast bb c with
@@ -2087,8 +2170,8 @@ lemma checkCertFastL1_sound {D : NormDensity} (hΩ : D.Ω ≤ 143 / 100)
           have hlt := checkNegSumL1_sound (varVal D) _ (abs_varVal_le_one D) hchk
           linarith
 
-lemma checkPartEq_sound {D : NormDensity} (hΩ : D.Ω ≤ 143 / 100)
-    {bb : Box11} (hbb : bb.holdsB D)
+lemma checkPartEq_sound {D : NormDensity} (hΩ : D.Ω ≤ 144 / 100)
+    {bb : Box15} (hbb : bb.holdsB D)
     {c : M345Cert} {neg : Acc} (hnegWF : neg.WF)
     (hchk : checkPartEq bb c neg = true) : evalAcc (varVal D) neg ≤ 0 := by
   unfold checkPartEq at hchk
@@ -2104,8 +2187,8 @@ lemma checkPartEq_sound {D : NormDensity} (hΩ : D.Ω ≤ 143 / 100)
         rw [evalTrieGo_isZero (varVal D) 0 1 _ hchk.1, hchk.2]; simp
       linarith
 
-lemma checkPartEqP_sound {D : NormDensity} (hΩ : D.Ω ≤ 143 / 100)
-    {bb : Box11} (hbb : bb.holdsB D)
+lemma checkPartEqP_sound {D : NormDensity} (hΩ : D.Ω ≤ 144 / 100)
+    {bb : Box15} (hbb : bb.holdsB D)
     {c : M345Cert} {negP : PairsAcc}
     (hchk : checkPartEqP bb c negP = true) : evalPairsAcc (varVal D) negP ≤ 0 := by
   unfold checkPartEqP at hchk
@@ -2120,8 +2203,8 @@ lemma checkPartEqP_sound {D : NormDensity} (hΩ : D.Ω ≤ 143 / 100)
       have hc : (st.2 : ℝ) + (negP.2 : ℝ) = 0 := by exact_mod_cast hchk.2
       unfold evalAcc at hge; unfold evalPairsAcc; linarith
 
-lemma checkPartEqB_sound {D : NormDensity} (hΩ : D.Ω ≤ 143 / 100)
-    {bb : Box11} (hbb : bb.holdsB D)
+lemma checkPartEqB_sound {D : NormDensity} (hΩ : D.Ω ≤ 144 / 100)
+    {bb : Box15} (hbb : bb.holdsB D)
     {c : M345Cert} {negB : BucketsAcc}
     (hchk : checkPartEqB bb c negB = true) : evalBucketsAcc (varVal D) negB ≤ 0 := by
   unfold checkPartEqB at hchk
