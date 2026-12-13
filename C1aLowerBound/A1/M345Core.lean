@@ -23,16 +23,39 @@ namespace C1aLower.A1.M345
 def BSCALE : Int := 10000
 def BSCALE2 : Int := 100000000
 
-/-- 10-level 4-way sparse quad trie (`4^10 = 1,048,576` slots). -/
+/-- Path-compressed 10-level 4-way sparse quad trie (`4^10 = 1,048,576` slots). -/
 inductive Trie where
   | empty : Trie
-  | leaf (v : Int) : Trie
+  | leaf (rem : Nat) (v : Int) : Trie
   | node (c0 c1 c2 c3 : Trie) : Trie
   deriving Repr
 
+def Trie.setChild (digit : Nat) (child : Trie) : Trie → Trie
+  | .node c0 c1 c2 c3 =>
+      match digit with
+      | 0 => .node child c1 c2 c3
+      | 1 => .node c0 child c2 c3
+      | 2 => .node c0 c1 child c3
+      | _ => .node c0 c1 c2 child
+  | _ =>
+      match digit with
+      | 0 => .node child .empty .empty .empty
+      | 1 => .node .empty child .empty .empty
+      | 2 => .node .empty .empty child .empty
+      | _ => .node .empty .empty .empty child
+
 def Trie.add : Nat → Nat → Int → Trie → Trie
-  | 0, _, v, .empty => .leaf v
-  | 0, _, v, .leaf u => .leaf (u + v)
+  | _, idx, v, .empty => .leaf idx v
+  | 0, idx, v, .leaf _ u => .leaf idx (u + v)
+  | d + 1, idx, v, .leaf r u =>
+      if Nat.beq idx r then .leaf r (u + v)
+      else
+        let q1 := r / 4; let b1 := r % 4
+        let q2 := idx / 4; let b2 := idx % 4
+        if Nat.beq b1 b2 then
+          Trie.setChild b1 (Trie.add d q2 v (.leaf q1 u)) .empty
+        else
+          Trie.setChild b2 (.leaf q2 v) (Trie.setChild b1 (.leaf q1 u) .empty)
   | 0, _, _, t => t
   | d + 1, idx, v, .node c0 c1 c2 c3 =>
       let q := idx / 4
@@ -41,50 +64,49 @@ def Trie.add : Nat → Nat → Int → Trie → Trie
       | 1 => .node c0 (Trie.add d q v c1) c2 c3
       | 2 => .node c0 c1 (Trie.add d q v c2) c3
       | _ => .node c0 c1 c2 (Trie.add d q v c3)
-  | d + 1, idx, v, _ =>
-      let q := idx / 4; let sub := Trie.add d q v .empty
-      match idx % 4 with
-      | 0 => .node sub .empty .empty .empty
-      | 1 => .node .empty sub .empty .empty
-      | 2 => .node .empty .empty sub .empty
-      | _ => .node .empty .empty .empty sub
 
-def Trie.merge : Trie → Trie → Trie
-  | .empty, t => t
-  | t, .empty => t
-  | .leaf a, .leaf b => .leaf (a + b)
-  | .node a0 a1 a2 a3, .node b0 b1 b2 b3 =>
-      .node (Trie.merge a0 b0) (Trie.merge a1 b1) (Trie.merge a2 b2) (Trie.merge a3 b3)
-  | t1, _ => t1
+def Trie.merge : Nat → Trie → Trie → Trie
+  | _, .empty, t => t
+  | _, t, .empty => t
+  | d, .leaf r u, t => Trie.add d r u t
+  | d, t, .leaf r u => Trie.add d r u t
+  | d + 1, .node a0 a1 a2 a3, .node b0 b1 b2 b3 =>
+      .node (Trie.merge d a0 b0) (Trie.merge d a1 b1) (Trie.merge d a2 b2) (Trie.merge d a3 b3)
+  | 0, t1, _ => t1
 
 def Trie.neg : Trie → Trie
   | .empty => .empty
-  | .leaf v => .leaf (-v)
+  | .leaf r v => .leaf r (-v)
   | .node c0 c1 c2 c3 => .node c0.neg c1.neg c2.neg c3.neg
 
 def Trie.scale (s : Int) : Trie → Trie
   | .empty => .empty
-  | .leaf v => .leaf (s * v)
+  | .leaf r v => .leaf r (s * v)
   | .node c0 c1 c2 c3 => .node (c0.scale s) (c1.scale s) (c2.scale s) (c3.scale s)
 
 def Trie.absSum : Trie → Int
   | .empty => 0
-  | .leaf v => (v.natAbs : Int)
+  | .leaf _ v => (v.natAbs : Int)
   | .node c0 c1 c2 c3 => c0.absSum + c1.absSum + c2.absSum + c3.absSum
 
+def finishDfs : Nat → Nat → Nat → Nat
+  | 0, dfs, _ => dfs
+  | d + 1, dfs, rem => finishDfs d (dfs * 4 + rem % 4) (rem / 4)
+
 /-- Emit non-zero `(dfsIdx, key, val)` leaves of `Trie` in strictly increasing `dfsIdx` order (`O(10)` stack depth!). -/
-def Trie.toPairsGo : Nat → Nat → Nat → Trie → List (Nat × Nat × Int) → List (Nat × Nat × Int)
-  | _, _, _, .empty, acc => acc
-  | dfs, key, _, .leaf v, acc => if v == 0 then acc else (dfs, key, v) :: acc
-  | dfs, key, sh, .node c0 c1 c2 c3, acc =>
-      let sh4 := sh * 4; let d4 := dfs * 4
-      let acc := Trie.toPairsGo (d4 + 3) (key + 3 * sh) sh4 c3 acc
-      let acc := Trie.toPairsGo (d4 + 2) (key + 2 * sh) sh4 c2 acc
-      let acc := Trie.toPairsGo (d4 + 1) (key + sh) sh4 c1 acc
-      Trie.toPairsGo d4 key sh4 c0 acc
+def Trie.toPairsGo (d dfs key sh : Nat) : Trie → List (Nat × Nat × Int) → List (Nat × Nat × Int)
+  | .empty, acc => acc
+  | .leaf rem v, acc =>
+      if v == 0 then acc else (finishDfs d dfs rem, key + rem * sh, v) :: acc
+  | .node c0 c1 c2 c3, acc =>
+      let sh4 := sh * 4; let d4 := dfs * 4; let d' := d - 1
+      let acc := Trie.toPairsGo d' (d4 + 3) (key + 3 * sh) sh4 c3 acc
+      let acc := Trie.toPairsGo d' (d4 + 2) (key + 2 * sh) sh4 c2 acc
+      let acc := Trie.toPairsGo d' (d4 + 1) (key + sh) sh4 c1 acc
+      Trie.toPairsGo d' d4 key sh4 c0 acc
 
 def Trie.toPairs (t : Trie) : List (Nat × Nat × Int) :=
-  Trie.toPairsGo 0 0 1 t []
+  Trie.toPairsGo 10 0 0 1 t []
 
 abbrev Acc := Trie × Int
 
@@ -92,10 +114,10 @@ abbrev Acc := Trie × Int
   (st.1, st.2 + v)
 
 @[inline] def addKey (st : Acc) (key : Nat) (v : Int) : Acc :=
-  if v == 0 then st else (Trie.add 10 key v st.1, st.2)
+  if v == 0 then st else (Trie.add 10 (key % 1048576) v st.1, st.2)
 
 @[inline] def mergeAcc (a b : Acc) : Acc :=
-  (Trie.merge a.1 b.1, a.2 + b.2)
+  (Trie.merge 10 a.1 b.1, a.2 + b.2)
 
 @[inline] def negAcc (a : Acc) : Acc :=
   (a.1.neg, -a.2)

@@ -26,7 +26,7 @@ lemma unpackChunk160_wf : ∀ (k x : Nat) (t : Trie), t.WF 10 → (unpackChunk16
       apply unpackChunk160_wf
       split_ifs
       · exact h
-      · exact Trie.add_wf 10 _ _ t h
+      · exact Trie.add_wf 10 _ _ t h (Nat.mod_lt _ (by omega))
 
 lemma unpackAcc160List_wf : ∀ (xs : List Nat) (n : Nat) (acc : List Trie),
     (∀ t ∈ acc, t.WF 10) → ∀ t ∈ unpackAcc160List xs n acc, t.WF 10
@@ -57,7 +57,7 @@ lemma mergeTrieAll_wf : ∀ (fuel : Nat) (ts : List Trie), (∀ t ∈ ts, t.WF 1
   | 0, [a], h => by simp [mergeTrieAll]; exact h a (by simp)
   | _ + 1, [a], h => by simp [mergeTrieAll]; exact h a (by simp)
   | 0, a :: b :: rest, h => by
-      have hfold : ∀ (l : List Trie) (acc : Trie), acc.WF 10 → (∀ t ∈ l, t.WF 10) → (l.foldl Trie.merge acc).WF 10 := by
+      have hfold : ∀ (l : List Trie) (acc : Trie), acc.WF 10 → (∀ t ∈ l, t.WF 10) → (l.foldl (Trie.merge 10) acc).WF 10 := by
         intro l; induction l with
         | nil => intro acc ha _; exact ha
         | cons x xs ih => intro acc ha hl; exact ih _ (Trie.merge_wf 10 _ _ ha (hl x (by simp))) (fun y hy => hl y (by simp [hy]))
@@ -274,19 +274,24 @@ private lemma NegListB.closePartL1P2Aux {D : NormDensity} {bb : Box15} (hΩ : D.
             rw [mergeBucketsLoop_eval (varVal D) 10 ps]
             exact list_sum_nonpos _ fun r hr => by
               simp only [List.mem_map] at hr; rcases hr with ⟨p, hp, rfl⟩; exact h.to_forall p hp
-          set reg := mergeBucketsAcc (st.1.toBuckets16, st.2) (negTot.1.map negPairs, -negTot.2)
-          have hregGe : 0 ≤ evalBucketsAcc (varVal D) reg := by
+          set scSt : BucketsAcc := ((st.1.toBuckets16).map (scalePairs BSCALE2), BSCALE2 * st.2)
+          set scNeg : BucketsAcc := (negTot.1.map (scalePairs (-BSCALE2)), (-BSCALE2) * negTot.2)
+          set scReg := mergeBucketsAcc scSt scNeg
+          have hscRegGe : 0 ≤ evalBucketsAcc (varVal D) scReg := by
             show 0 ≤ evalBucketsAcc (varVal D) (mergeBucketsAcc _ _)
             rw [mergeBucketsAcc_eval]
-            simp only [evalBucketsAcc, evalBuckets_toBuckets16, evalBuckets_map_neg, Int.cast_neg] at hnegLe ⊢
-            unfold evalAcc at hstGe; linarith
-          set tot0 := mergeBucketsAcc (reg.1.map (scalePairs BSCALE2), BSCALE2 * reg.2) (stEp.1.toBuckets16, stEp.2)
+            simp only [scSt, scNeg, evalBucketsAcc, evalBuckets_map_scale, evalBuckets_toBuckets16,
+              Int.cast_mul, Int.cast_neg] at hnegLe ⊢
+            have h1 : 0 ≤ (BSCALE2 : ℝ) * ((st.2 : ℝ) + evalTrieGo (varVal D) 0 1 st.1) :=
+              mul_nonneg (by norm_num [BSCALE2]) hstGe
+            have h2 : 0 ≤ -(BSCALE2 : ℝ) * ((negTot.2 : ℝ) + evalBuckets (varVal D) negTot.1) := by
+              nlinarith [show (0 : ℝ) ≤ (BSCALE2 : ℝ) by norm_num [BSCALE2]]
+            linarith
+          set tot0 := mergeBucketsAcc scReg (stEp.1.toBuckets16, stEp.2)
           have htot0Ge : 0 ≤ evalBucketsAcc (varVal D) tot0 := by
             show 0 ≤ evalBucketsAcc (varVal D) (mergeBucketsAcc _ _)
             rw [mergeBucketsAcc_eval]
-            simp only [evalBucketsAcc, evalBuckets_toBuckets16, evalBuckets_map_scale, Int.cast_mul] at hregGe ⊢
-            have hsc : 0 ≤ (BSCALE2 : ℝ) * ((reg.2 : ℝ) + evalBuckets (varVal D) reg.1) :=
-              mul_nonneg (by norm_num [BSCALE2]) hregGe
+            simp only [evalBucketsAcc, evalBuckets_toBuckets16] at hscRegGe ⊢
             unfold evalAcc at hgeEp; linarith
           set tot := match p2Neg with
             | none => tot0

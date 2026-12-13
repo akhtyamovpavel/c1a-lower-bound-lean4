@@ -17,11 +17,10 @@ namespace C1aLower.A1.M345
 
 open Real
 
-/-- Well-formedness of a 4-way quad `Trie` at depth `d`: all leaves sit at depth `0`. -/
+/-- Well-formedness of a path-compressed 4-way quad `Trie` at depth `d`: every `.leaf rem _` has `rem < 4^d`. -/
 def Trie.WF : Trie → Nat → Prop
   | .empty, _ => True
-  | .leaf _, 0 => True
-  | .leaf _, _ + 1 => False
+  | .leaf rem _, d => rem < 4 ^ d
   | .node _ _ _ _, 0 => False
   | .node c0 c1 c2 c3, d + 1 => c0.WF d ∧ c1.WF d ∧ c2.WF d ∧ c3.WF d
 
@@ -29,41 +28,64 @@ def Acc.WF (st : Acc) : Prop := st.1.WF 10
 
 lemma empty_acc_wf : Acc.WF (Trie.empty, 0) := trivial
 
-lemma Trie.add_wf : ∀ (d idx : Nat) (v : Int) (t : Trie), t.WF d → (Trie.add d idx v t).WF d
-  | 0, _, _, .empty, _ => trivial
-  | 0, _, _, .leaf _, _ => trivial
-  | 0, _, _, .node _ _ _ _, h => h
-  | d + 1, idx, v, .node c0 c1 c2 c3, ⟨h0, h1, h2, h3⟩ => by
-      unfold Trie.add
-      have hm : idx % 4 < 4 := Nat.mod_lt _ (by omega)
-      match hm_eq : idx % 4 with
-      | 0 => exact ⟨add_wf d _ v c0 h0, h1, h2, h3⟩
-      | 1 => exact ⟨h0, add_wf d _ v c1 h1, h2, h3⟩
-      | 2 => exact ⟨h0, h1, add_wf d _ v c2 h2, h3⟩
-      | _ + 3 => exact ⟨h0, h1, h2, add_wf d _ v c3 h3⟩
-  | d + 1, idx, v, .empty, _ => by
-      unfold Trie.add
-      have hsub := add_wf d (idx / 4) v .empty trivial
+lemma Trie.setChild_wf {d : Nat} (digit : Nat) {child t : Trie}
+    (hc : child.WF d) (ht : t.WF (d + 1)) : (Trie.setChild digit child t).WF (d + 1) := by
+  cases t with
+  | node c0 c1 c2 c3 =>
+      rcases ht with ⟨h0, h1, h2, h3⟩
+      unfold Trie.setChild
+      match digit with
+      | 0 => exact ⟨hc, h1, h2, h3⟩
+      | 1 => exact ⟨h0, hc, h2, h3⟩
+      | 2 => exact ⟨h0, h1, hc, h3⟩
+      | _ + 3 => exact ⟨h0, h1, h2, hc⟩
+  | empty | leaf _ _ =>
+      unfold Trie.setChild
+      match digit with
+      | 0 => exact ⟨hc, trivial, trivial, trivial⟩
+      | 1 => exact ⟨trivial, hc, trivial, trivial⟩
+      | 2 => exact ⟨trivial, trivial, hc, trivial⟩
+      | _ + 3 => exact ⟨trivial, trivial, trivial, hc⟩
+
+lemma Trie.add_wf : ∀ (d idx : Nat) (v : Int) (t : Trie), t.WF d → idx < 4 ^ d → (Trie.add d idx v t).WF d
+  | _, idx, _, .empty, _, hlt => by simp [Trie.add, Trie.WF, hlt]
+  | 0, idx, _, .leaf _ _, _, hlt => by simp [Trie.add, Trie.WF]; omega
+  | d + 1, idx, v, .leaf r u, hr, hlt => by
+      dsimp only [Trie.WF] at hr
+      simp only [Trie.add]
+      split_ifs
+      · exact hr
+      · have hq1 : r / 4 < 4 ^ d := by rw [Nat.pow_succ'] at hr; exact Nat.div_lt_of_lt_mul hr
+        have hq2 : idx / 4 < 4 ^ d := by rw [Nat.pow_succ'] at hlt; exact Nat.div_lt_of_lt_mul hlt
+        exact Trie.setChild_wf _ (Trie.add_wf d _ v (.leaf (r / 4) u) hq1 hq2) trivial
+      · have hq1 : r / 4 < 4 ^ d := by rw [Nat.pow_succ'] at hr; exact Nat.div_lt_of_lt_mul hr
+        have hq2 : idx / 4 < 4 ^ d := by rw [Nat.pow_succ'] at hlt; exact Nat.div_lt_of_lt_mul hlt
+        exact Trie.setChild_wf _ hq2 (Trie.setChild_wf _ hq1 trivial)
+  | 0, _, _, .node _ _ _ _, h, _ => h
+  | d + 1, idx, v, .node c0 c1 c2 c3, ⟨h0, h1, h2, h3⟩, hlt => by
+      have hq : idx / 4 < 4 ^ d := by rw [Nat.pow_succ'] at hlt; exact Nat.div_lt_of_lt_mul hlt
+      simp only [Trie.add]
       match idx % 4 with
-      | 0 => exact ⟨hsub, trivial, trivial, trivial⟩
-      | 1 => exact ⟨trivial, hsub, trivial, trivial⟩
-      | 2 => exact ⟨trivial, trivial, hsub, trivial⟩
-      | _ + 3 => exact ⟨trivial, trivial, trivial, hsub⟩
-  | _ + 1, _, _, .leaf _, h => False.elim h
+      | 0 => exact ⟨add_wf d _ v c0 h0 hq, h1, h2, h3⟩
+      | 1 => exact ⟨h0, add_wf d _ v c1 h1 hq, h2, h3⟩
+      | 2 => exact ⟨h0, h1, add_wf d _ v c2 h2 hq, h3⟩
+      | _ + 3 => exact ⟨h0, h1, h2, add_wf d _ v c3 h3 hq⟩
 
 lemma addKey_wf {st : Acc} (h : st.WF) (key : Nat) (v : Int) : (addKey st key v).WF := by
-  unfold addKey; split_ifs; exact h; exact Trie.add_wf 10 key v st.1 h
+  unfold addKey; split_ifs
+  · exact h
+  · exact Trie.add_wf 10 (key % 1048576) v st.1 h (Nat.mod_lt key (by omega))
 
 lemma addConst_wf {st : Acc} (h : st.WF) (v : Int) : (addConst st v).WF := h
 
-lemma Trie.merge_wf : ∀ (d : Nat) (t1 t2 : Trie), t1.WF d → t2.WF d → (Trie.merge t1 t2).WF d
-  | _, .empty, _, _, h2 => h2
-  | _, t1, .empty, h1, _ => by cases t1 <;> exact h1
-  | 0, .leaf _, .leaf _, _, _ => trivial
-  | _ + 1, .leaf _, _, h1, _ => False.elim h1
-  | _ + 1, _, .leaf _, _, h2 => False.elim h2
-  | 0, .node _ _ _ _, _, h1, _ => False.elim h1
-  | 0, _, .node _ _ _ _, _, h2 => False.elim h2
+lemma Trie.merge_wf : ∀ (d : Nat) (t1 t2 : Trie), t1.WF d → t2.WF d → (Trie.merge d t1 t2).WF d
+  | _, .empty, _, _, h2 => by simpa [Trie.merge] using h2
+  | _, .leaf _ _, .empty, h1, _ => by simpa [Trie.merge] using h1
+  | _, .node _ _ _ _, .empty, h1, _ => by simpa [Trie.merge] using h1
+  | d, .leaf r u, .leaf r2 u2, h1, h2 => by simpa [Trie.merge] using Trie.add_wf d r u (.leaf r2 u2) h2 h1
+  | d, .leaf r u, .node c0 c1 c2 c3, h1, h2 => by simpa [Trie.merge] using Trie.add_wf d r u (.node c0 c1 c2 c3) h2 h1
+  | d, .node c0 c1 c2 c3, .leaf r u, h1, h2 => by simpa [Trie.merge] using Trie.add_wf d r u (.node c0 c1 c2 c3) h1 h2
+  | 0, .node _ _ _ _, .node _ _ _ _, h1, _ => False.elim h1
   | d + 1, .node a0 a1 a2 a3, .node b0 b1 b2 b3, ⟨ha0, ha1, ha2, ha3⟩, ⟨hb0, hb1, hb2, hb3⟩ =>
       ⟨merge_wf d _ _ ha0 hb0, merge_wf d _ _ ha1 hb1, merge_wf d _ _ ha2 hb2, merge_wf d _ _ ha3 hb3⟩
 
@@ -72,8 +94,7 @@ lemma mergeAcc_wf {a b : Acc} (ha : a.WF) (hb : b.WF) : (mergeAcc a b).WF :=
 
 lemma Trie.neg_wf : ∀ (d : Nat) (t : Trie), t.WF d → t.neg.WF d
   | _, .empty, _ => by simp [Trie.neg, Trie.WF]
-  | 0, .leaf _, _ => trivial
-  | _ + 1, .leaf _, h => False.elim h
+  | _, .leaf _ _, h => h
   | 0, .node _ _ _ _, h => False.elim h
   | d + 1, .node c0 c1 c2 c3, ⟨h0, h1, h2, h3⟩ =>
       ⟨neg_wf d _ h0, neg_wf d _ h1, neg_wf d _ h2, neg_wf d _ h3⟩
@@ -82,8 +103,7 @@ lemma negAcc_wf {a : Acc} (ha : a.WF) : (negAcc a).WF := Trie.neg_wf 10 a.1 ha
 
 lemma Trie.scale_wf (s : Int) : ∀ (d : Nat) (t : Trie), t.WF d → (t.scale s).WF d
   | _, .empty, _ => by simp [Trie.scale, Trie.WF]
-  | 0, .leaf _, _ => trivial
-  | _ + 1, .leaf _, h => False.elim h
+  | _, .leaf _ _, h => h
   | 0, .node _ _ _ _, h => False.elim h
   | d + 1, .node c0 c1 c2 c3, ⟨h0, h1, h2, h3⟩ =>
       ⟨scale_wf s d _ h0, scale_wf s d _ h1, scale_wf s d _ h2, scale_wf s d _ h3⟩
@@ -92,7 +112,7 @@ lemma scaleAcc_wf (s : Int) {a : Acc} (ha : a.WF) : (scaleAcc s a).WF := Trie.sc
 
 noncomputable def evalTrieGo (val : Nat → ℝ) : Nat → Nat → Trie → ℝ
   | _, _, .empty => 0
-  | acc, _, .leaf v => (v : ℝ) * val acc
+  | acc, sh, .leaf rem v => (v : ℝ) * val (acc + rem * sh)
   | acc, sh, .node c0 c1 c2 c3 =>
       let sh4 := sh * 4
       evalTrieGo val acc sh4 c0 +
@@ -103,17 +123,59 @@ noncomputable def evalTrieGo (val : Nat → ℝ) : Nat → Nat → Trie → ℝ
 noncomputable def evalAcc (val : Nat → ℝ) (st : Acc) : ℝ :=
   (st.2 : ℝ) + evalTrieGo val 0 1 st.1
 
+private lemma evalTrieGo_setChild_empty (val : Nat → ℝ) (acc sh : Nat) {b : Nat} (hb : b < 4) (child : Trie) :
+    evalTrieGo val acc sh (Trie.setChild b child .empty) = evalTrieGo val (acc + b * sh) (sh * 4) child := by
+  have hc : b = 0 ∨ b = 1 ∨ b = 2 ∨ b = 3 := by omega
+  rcases hc with rfl | rfl | rfl | rfl <;> simp [Trie.setChild, evalTrieGo]
+
+private lemma evalTrieGo_setChild_two (val : Nat → ℝ) (acc sh : Nat) {b1 b2 : Nat}
+    (hb1 : b1 < 4) (hb2 : b2 < 4) (hne : b1 ≠ b2) (c1 c2 : Trie) :
+    evalTrieGo val acc sh (Trie.setChild b2 c2 (Trie.setChild b1 c1 .empty)) =
+      evalTrieGo val (acc + b1 * sh) (sh * 4) c1 + evalTrieGo val (acc + b2 * sh) (sh * 4) c2 := by
+  have hc1 : b1 = 0 ∨ b1 = 1 ∨ b1 = 2 ∨ b1 = 3 := by omega
+  have hc2 : b2 = 0 ∨ b2 = 1 ∨ b2 = 2 ∨ b2 = 3 := by omega
+  rcases hc1 with rfl | rfl | rfl | rfl <;> rcases hc2 with rfl | rfl | rfl | rfl <;>
+    first | exact absurd rfl hne | (simp [Trie.setChild, evalTrieGo]; try ring)
+
 lemma evalTrieGo_add (val : Nat → ℝ) :
     ∀ (d idx acc sh : Nat) (v : Int) (t : Trie), t.WF d → idx < 4 ^ d →
       evalTrieGo val acc sh (Trie.add d idx v t) = evalTrieGo val acc sh t + (v : ℝ) * val (acc + idx * sh)
-  | 0, idx, acc, sh, v, .empty, _, hlt => by
+  | _, idx, acc, sh, v, .empty, _, _ => by
+      simp [Trie.add, evalTrieGo]
+  | 0, idx, acc, sh, v, .leaf r u, hr, hlt => by
+      dsimp only [Trie.WF] at hr
       have h0 : idx = 0 := by simpa using hlt
-      subst h0; simp [Trie.add, evalTrieGo]
-  | 0, idx, acc, sh, v, .leaf u, _, hlt => by
-      have h0 : idx = 0 := by simpa using hlt
-      subst h0; simp [Trie.add, evalTrieGo]; ring
+      have hr0 : r = 0 := by simpa using hr
+      subst h0; subst hr0; simp [Trie.add, evalTrieGo]; ring
   | 0, _, _, _, _, .node _ _ _ _, hwf, _ => False.elim hwf
-  | _ + 1, _, _, _, _, .leaf _, hwf, _ => False.elim hwf
+  | d + 1, idx, acc, sh, v, .leaf r u, hr, hlt => by
+      dsimp only [Trie.WF] at hr
+      simp only [Trie.add]
+      split_ifs with heq hbe
+      · have hEq : idx = r := beq_iff_eq.mp heq
+        subst hEq; simp [evalTrieGo]; ring
+      · have hbEq : r % 4 = idx % 4 := beq_iff_eq.mp hbe
+        have hq1 : r / 4 < 4 ^ d := by rw [Nat.pow_succ'] at hr; exact Nat.div_lt_of_lt_mul hr
+        have hq2 : idx / 4 < 4 ^ d := by rw [Nat.pow_succ'] at hlt; exact Nat.div_lt_of_lt_mul hlt
+        have hm1 : r % 4 < 4 := Nat.mod_lt _ (by omega)
+        rw [evalTrieGo_setChild_empty val acc sh hm1]
+        rw [evalTrieGo_add val d (idx / 4) (acc + (r % 4) * sh) (sh * 4) v (.leaf (r / 4) u) hq1 hq2]
+        simp only [evalTrieGo]
+        have hd1 : acc + (r % 4) * sh + (r / 4) * (sh * 4) = acc + r * sh := by
+          have := Nat.div_add_mod r 4; nlinarith
+        have hd2 : acc + (r % 4) * sh + (idx / 4) * (sh * 4) = acc + idx * sh := by
+          rw [hbEq]; have := Nat.div_add_mod idx 4; nlinarith
+        rw [hd1, hd2]
+      · have hne : r % 4 ≠ idx % 4 := by intro h; exact hbe (beq_iff_eq.mpr h)
+        have hm1 : r % 4 < 4 := Nat.mod_lt _ (by omega)
+        have hm2 : idx % 4 < 4 := Nat.mod_lt _ (by omega)
+        rw [evalTrieGo_setChild_two val acc sh hm1 hm2 hne]
+        simp only [evalTrieGo]
+        have hd1 : acc + (r % 4) * sh + (r / 4) * (sh * 4) = acc + r * sh := by
+          have := Nat.div_add_mod r 4; nlinarith
+        have hd2 : acc + (idx % 4) * sh + (idx / 4) * (sh * 4) = acc + idx * sh := by
+          have := Nat.div_add_mod idx 4; nlinarith
+        rw [hd1, hd2]
   | d + 1, idx, acc, sh, v, .node c0 c1 c2 c3, ⟨h0, h1, h2, h3⟩, hlt => by
       have hq : idx / 4 < 4 ^ d := by
         rw [Nat.pow_succ'] at hlt; exact Nat.div_lt_of_lt_mul hlt
@@ -127,19 +189,6 @@ lemma evalTrieGo_add (val : Nat → ℝ) :
       · simp only [hm1, evalTrieGo]; rw [evalTrieGo_add val d _ _ _ v c1 h1 hq]; rw [hdecomp, hm1]; simp; ring
       · simp only [hm2, evalTrieGo]; rw [evalTrieGo_add val d _ _ _ v c2 h2 hq]; rw [hdecomp, hm2]; ring
       · simp only [hm3, evalTrieGo]; rw [evalTrieGo_add val d _ _ _ v c3 h3 hq]; rw [hdecomp, hm3]; ring
-  | d + 1, idx, acc, sh, v, .empty, _, hlt => by
-      have hq : idx / 4 < 4 ^ d := by
-        rw [Nat.pow_succ'] at hlt; exact Nat.div_lt_of_lt_mul hlt
-      have hm : idx % 4 < 4 := Nat.mod_lt _ (by omega)
-      have hdecomp : acc + idx * sh = (acc + (idx % 4) * sh) + (idx / 4) * (sh * 4) := by
-        have := Nat.div_add_mod idx 4; nlinarith
-      unfold Trie.add
-      have hcases : idx % 4 = 0 ∨ idx % 4 = 1 ∨ idx % 4 = 2 ∨ idx % 4 = 3 := by omega
-      rcases hcases with hm0 | hm1 | hm2 | hm3
-      · simp only [hm0, evalTrieGo]; rw [evalTrieGo_add val d _ _ _ v .empty trivial hq]; rw [hdecomp, hm0]; simp [evalTrieGo]
-      · simp only [hm1, evalTrieGo]; rw [evalTrieGo_add val d _ _ _ v .empty trivial hq]; rw [hdecomp, hm1]; simp [evalTrieGo]
-      · simp only [hm2, evalTrieGo]; rw [evalTrieGo_add val d _ _ _ v .empty trivial hq]; rw [hdecomp, hm2]; simp [evalTrieGo]
-      · simp only [hm3, evalTrieGo]; rw [evalTrieGo_add val d _ _ _ v .empty trivial hq]; rw [hdecomp, hm3]; simp [evalTrieGo]
 
 lemma evalAcc_addKey (val : Nat → ℝ) {st : Acc} (hwf : st.WF) {key : Nat} (hk : key < 1048576) (v : Int) :
     evalAcc val (addKey st key v) = evalAcc val st + (v : ℝ) * val key := by
@@ -147,7 +196,7 @@ lemma evalAcc_addKey (val : Nat → ℝ) {st : Acc} (hwf : st.WF) {key : Nat} (h
   split_ifs with hv
   · simp only [beq_iff_eq] at hv; subst hv; simp
   · unfold evalAcc
-    rw [evalTrieGo_add val 10 key 0 1 v st.1 hwf (by omega)]
+    rw [Nat.mod_eq_of_lt hk, evalTrieGo_add val 10 key 0 1 v st.1 hwf (by omega)]
     simp; ring
 
 lemma evalAcc_addConst (val : Nat → ℝ) (st : Acc) (v : Int) :
@@ -156,14 +205,19 @@ lemma evalAcc_addConst (val : Nat → ℝ) (st : Acc) (v : Int) :
 
 lemma evalTrieGo_merge (val : Nat → ℝ) :
     ∀ (d acc sh : Nat) (t1 t2 : Trie), t1.WF d → t2.WF d →
-      evalTrieGo val acc sh (Trie.merge t1 t2) = evalTrieGo val acc sh t1 + evalTrieGo val acc sh t2
+      evalTrieGo val acc sh (Trie.merge d t1 t2) = evalTrieGo val acc sh t1 + evalTrieGo val acc sh t2
   | _, _, _, .empty, _, _, _ => by simp [Trie.merge, evalTrieGo]
   | _, _, _, t1, .empty, _, _ => by cases t1 <;> simp [Trie.merge, evalTrieGo]
-  | 0, _, _, .leaf a, .leaf b, _, _ => by simp [Trie.merge, evalTrieGo]; ring
-  | _ + 1, _, _, .leaf _, _, h1, _ => False.elim h1
-  | _ + 1, _, _, _, .leaf _, _, h2 => False.elim h2
-  | 0, _, _, .node _ _ _ _, _, h1, _ => False.elim h1
-  | 0, _, _, _, .node _ _ _ _, _, h2 => False.elim h2
+  | d, acc, sh, .leaf r u, .leaf r2 u2, h1, h2 => by
+      simp only [Trie.merge]
+      rw [evalTrieGo_add val d r acc sh u (.leaf r2 u2) h2 h1]; simp [evalTrieGo]; ring
+  | d, acc, sh, .leaf r u, .node c0 c1 c2 c3, h1, h2 => by
+      simp only [Trie.merge]
+      rw [evalTrieGo_add val d r acc sh u (.node c0 c1 c2 c3) h2 h1]; simp [evalTrieGo]; ring
+  | d, acc, sh, .node c0 c1 c2 c3, .leaf r u, h1, h2 => by
+      simp only [Trie.merge]
+      rw [evalTrieGo_add val d r acc sh u (.node c0 c1 c2 c3) h1 h2]; simp [evalTrieGo]
+  | 0, _, _, .node _ _ _ _, .node _ _ _ _, h1, _ => False.elim h1
   | d + 1, acc, sh, .node a0 a1 a2 a3, .node b0 b1 b2 b3, ⟨ha0, ha1, ha2, ha3⟩, ⟨hb0, hb1, hb2, hb3⟩ => by
       simp only [Trie.merge, evalTrieGo,
         evalTrieGo_merge val d _ _ a0 b0 ha0 hb0, evalTrieGo_merge val d _ _ a1 b1 ha1 hb1,
@@ -177,7 +231,7 @@ lemma evalAcc_mergeAcc (val : Nat → ℝ) {a b : Acc} (ha : a.WF) (hb : b.WF) :
 lemma evalTrieGo_neg (val : Nat → ℝ) :
     ∀ (acc sh : Nat) (t : Trie), evalTrieGo val acc sh t.neg = -evalTrieGo val acc sh t
   | _, _, .empty => by simp [Trie.neg, evalTrieGo]
-  | _, _, .leaf v => by simp [Trie.neg, evalTrieGo]
+  | _, _, .leaf _ _ => by simp [Trie.neg, evalTrieGo]
   | acc, sh, .node c0 c1 c2 c3 => by
       simp only [Trie.neg, evalTrieGo,
         evalTrieGo_neg val _ _ c0, evalTrieGo_neg val _ _ c1,
@@ -191,7 +245,7 @@ lemma evalAcc_negAcc (val : Nat → ℝ) (a : Acc) :
 lemma evalTrieGo_scale (val : Nat → ℝ) (s : Int) :
     ∀ (acc sh : Nat) (t : Trie), evalTrieGo val acc sh (t.scale s) = (s : ℝ) * evalTrieGo val acc sh t
   | _, _, .empty => by simp [Trie.scale, evalTrieGo]
-  | _, _, .leaf v => by simp [Trie.scale, evalTrieGo]; ring
+  | _, _, .leaf _ _ => by simp [Trie.scale, evalTrieGo]; ring
   | acc, sh, .node c0 c1 c2 c3 => by
       simp only [Trie.scale, evalTrieGo,
         evalTrieGo_scale val s _ _ c0, evalTrieGo_scale val s _ _ c1,
@@ -205,7 +259,7 @@ lemma evalAcc_scaleAcc (val : Nat → ℝ) (s : Int) (a : Acc) :
 lemma evalTrieGo_isZero (val : Nat → ℝ) :
     ∀ (acc sh : Nat) (t : Trie), t.isZero = true → evalTrieGo val acc sh t = 0
   | _, _, .empty, _ => rfl
-  | _, _, .leaf v, h => by simp [Trie.isZero] at h; subst h; simp [evalTrieGo]
+  | _, _, .leaf _ v, h => by simp [Trie.isZero] at h; subst h; simp [evalTrieGo]
   | acc, sh, .node c0 c1 c2 c3, h => by
       simp only [Trie.isZero, Bool.and_eq_true] at h
       obtain ⟨⟨⟨h0, h1⟩, h2⟩, h3⟩ := h
@@ -215,10 +269,10 @@ lemma evalTrieGo_isZero (val : Nat → ℝ) :
 lemma evalTrieGo_le_absSum (val : Nat → ℝ) (h1 : ∀ key, |val key| ≤ 1) :
     ∀ (acc sh : Nat) (t : Trie), evalTrieGo val acc sh t ≤ (t.absSum : ℝ)
   | _, _, .empty => by simp [evalTrieGo, Trie.absSum]
-  | acc, _, .leaf v => by
+  | acc, sh, .leaf rem v => by
       simp only [evalTrieGo, Trie.absSum]
-      have h1a := h1 acc
-      have hle : (v : ℝ) * val acc ≤ |(v : ℝ) * val acc| := le_abs_self _
+      have h1a := h1 (acc + rem * sh)
+      have hle : (v : ℝ) * val (acc + rem * sh) ≤ |(v : ℝ) * val (acc + rem * sh)| := le_abs_self _
       rw [abs_mul] at hle
       have habs : |(v : ℝ)| = ((v.natAbs : Int) : ℝ) := by
         cases v with
@@ -226,7 +280,7 @@ lemma evalTrieGo_le_absSum (val : Nat → ℝ) (h1 : ∀ key, |val key| ≤ 1) :
         | negSucc n =>
             simp only [Int.cast_negSucc, Int.natAbs_negSucc, abs_neg]
             rw [abs_of_nonneg (Nat.cast_nonneg _)]; simp
-      nlinarith [abs_nonneg (v : ℝ), abs_nonneg (val acc)]
+      nlinarith [abs_nonneg (v : ℝ), abs_nonneg (val (acc + rem * sh))]
   | acc, sh, .node c0 c1 c2 c3 => by
       simp only [evalTrieGo, Trie.absSum]; push_cast
       linarith [evalTrieGo_le_absSum val h1 acc (sh * 4) c0,
@@ -267,23 +321,23 @@ lemma evalPairs_reverse (val : Nat → ℝ) (xs : List (Nat × Nat × Int)) :
   rw [h, evalPairs_reverseAux]; simp [evalPairs]
 
 lemma evalPairs_toPairsGo (val : Nat → ℝ) :
-    ∀ (dfs key sh : Nat) (t : Trie) (acc : List (Nat × Nat × Int)),
-      evalPairs val (Trie.toPairsGo dfs key sh t acc) = evalTrieGo val key sh t + evalPairs val acc
-  | _, _, _, .empty, acc => by simp [Trie.toPairsGo, evalTrieGo]
-  | dfs, key, _, .leaf v, acc => by
+    ∀ (t : Trie) (d dfs key sh : Nat) (acc : List (Nat × Nat × Int)),
+      evalPairs val (Trie.toPairsGo d dfs key sh t acc) = evalTrieGo val key sh t + evalPairs val acc
+  | .empty, _, _, _, _, acc => by simp [Trie.toPairsGo, evalTrieGo]
+  | .leaf rem v, d, dfs, key, sh, acc => by
       unfold Trie.toPairsGo
       split_ifs with hv
       · simp only [beq_iff_eq] at hv; subst hv; simp [evalTrieGo]
       · simp [evalTrieGo, evalPairs]
-  | dfs, key, sh, .node c0 c1 c2 c3, acc => by
-      unfold Trie.toPairsGo evalTrieGo
-      rw [evalPairs_toPairsGo val _ _ _ c0, evalPairs_toPairsGo val _ _ _ c1,
-          evalPairs_toPairsGo val _ _ _ c2, evalPairs_toPairsGo val _ _ _ c3]
+  | .node c0 c1 c2 c3, d, dfs, key, sh, acc => by
+      simp only [Trie.toPairsGo, evalTrieGo]
+      rw [evalPairs_toPairsGo val c0, evalPairs_toPairsGo val c1,
+          evalPairs_toPairsGo val c2, evalPairs_toPairsGo val c3]
       ring
 
 lemma evalPairs_toPairs (val : Nat → ℝ) (t : Trie) :
     evalPairs val t.toPairs = evalTrieGo val 0 1 t := by
-  simpa [Trie.toPairs, evalPairs] using evalPairs_toPairsGo val 0 0 1 t []
+  simpa [Trie.toPairs, evalPairs] using evalPairs_toPairsGo val t 10 0 0 1 []
 
 lemma eqNegPairs_sound (val : Nat → ℝ) :
     ∀ (xs ys : List (Nat × Nat × Int)), eqNegPairs xs ys = true →
@@ -429,11 +483,16 @@ lemma evalBuckets_append (val : Nat → ℝ) : ∀ (xs ys : List (List (Nat × N
   | [], _ => by simp [evalBuckets]
   | b :: xs, ys => by simp only [List.cons_append, evalBuckets, evalBuckets_append val xs ys]; ring
 
-lemma evalBuckets_toBuckets4 (val : Nat → ℝ) (dfs key sh : Nat) (t : Trie) :
-    evalBuckets val (Trie.toBuckets4 dfs key sh t) = evalTrieGo val key sh t := by
+lemma evalBuckets_toBuckets4 (val : Nat → ℝ) (d dfs key sh : Nat) (t : Trie) :
+    evalBuckets val (Trie.toBuckets4 d dfs key sh t) = evalTrieGo val key sh t := by
   cases t with
-  | empty => simp [Trie.toBuckets4, evalBuckets, evalPairs_toPairsGo, evalPairs, evalTrieGo]
-  | leaf v => simp [Trie.toBuckets4, evalBuckets, evalPairs_toPairsGo, evalPairs, evalTrieGo]
+  | empty => simp [Trie.toBuckets4, evalBuckets, evalPairs, evalTrieGo]
+  | leaf rem v =>
+      simp only [Trie.toBuckets4]
+      split_ifs with hv
+      · simp only [beq_iff_eq] at hv; subst hv; simp [evalBuckets, evalPairs, evalTrieGo]
+      · have hm : rem % 4 = 0 ∨ rem % 4 = 1 ∨ rem % 4 = 2 ∨ rem % 4 = 3 := by omega
+        rcases hm with h | h | h | h <;> simp [h, evalBuckets, evalPairs, evalTrieGo]
   | node c0 c1 c2 c3 =>
       simp only [Trie.toBuckets4, evalBuckets, evalPairs_toPairsGo, evalPairs, evalTrieGo, add_zero]
       ring
@@ -441,8 +500,23 @@ lemma evalBuckets_toBuckets4 (val : Nat → ℝ) (dfs key sh : Nat) (t : Trie) :
 lemma evalBuckets_toBuckets16 (val : Nat → ℝ) (t : Trie) :
     evalBuckets val t.toBuckets16 = evalTrieGo val 0 1 t := by
   cases t with
-  | empty => simp [Trie.toBuckets16, evalBuckets, evalPairs_toPairsGo, evalPairs, evalTrieGo]
-  | leaf v => simp [Trie.toBuckets16, evalBuckets, evalPairs_toPairsGo, evalPairs, evalTrieGo]
+  | empty => simp [Trie.toBuckets16, evalBuckets, evalPairs, evalTrieGo]
+  | leaf rem v =>
+      simp only [Trie.toBuckets16]
+      have hm : rem % 4 = 0 ∨ rem % 4 = 1 ∨ rem % 4 = 2 ∨ rem % 4 = 3 := by omega
+      rcases hm with h | h | h | h
+      · have hd : 0 + rem / 4 * 4 = rem := by omega
+        simp only [h, evalBuckets_append, evalBuckets_toBuckets4, evalBuckets, evalPairs, evalTrieGo,
+          zero_add, add_zero, mul_one, hd]
+      · have hd : 1 + rem / 4 * 4 = rem := by omega
+        simp only [h, evalBuckets_append, evalBuckets_toBuckets4, evalBuckets, evalPairs, evalTrieGo,
+          zero_add, add_zero, mul_one, hd]
+      · have hd : 2 + rem / 4 * 4 = rem := by omega
+        simp only [h, evalBuckets_append, evalBuckets_toBuckets4, evalBuckets, evalPairs, evalTrieGo,
+          zero_add, add_zero, mul_one, hd]
+      · have hd : 3 + rem / 4 * 4 = rem := by omega
+        simp only [h, evalBuckets_append, evalBuckets_toBuckets4, evalBuckets, evalPairs, evalTrieGo,
+          zero_add, add_zero, mul_one, hd]
   | node c0 c1 c2 c3 =>
       simp only [Trie.toBuckets16, evalBuckets_append, evalBuckets_toBuckets4, evalTrieGo,
         Nat.zero_add, Nat.one_mul, Nat.mul_one]

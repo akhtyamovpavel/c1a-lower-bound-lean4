@@ -339,9 +339,9 @@ def checkPartCloseL1BP2Neg (bb : Box15) (c : M345Cert) (eps : List (Nat × Nat))
   | some st, some stEp =>
       let negTot := mergeBucketsLoop 10 negs
       let stB : BucketsAcc := (st.1.toBuckets16, st.2)
-      let negFlip : BucketsAcc := (negTot.1.map negPairs, -negTot.2)
-      let reg := mergeBucketsAcc stB negFlip
-      let scReg : BucketsAcc := (reg.1.map (scalePairs BSCALE2), BSCALE2 * reg.2)
+      let scSt : BucketsAcc := (stB.1.map (scalePairs BSCALE2), BSCALE2 * stB.2)
+      let scNeg : BucketsAcc := (negTot.1.map (scalePairs (-BSCALE2)), (-BSCALE2) * negTot.2)
+      let scReg := mergeBucketsAcc scSt scNeg
       let epB : BucketsAcc := (stEp.1.toBuckets16, stEp.2)
       let tot0 := mergeBucketsAcc scReg epB
       let tot := match p2Neg with

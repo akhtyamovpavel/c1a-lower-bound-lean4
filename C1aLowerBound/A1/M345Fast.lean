@@ -35,7 +35,7 @@ def mergeAccs (xs : List Acc) : Acc := mergeAccLoop 16 xs
 
 def Trie.isZero : Trie → Bool
   | .empty => true
-  | .leaf v => v == 0
+  | .leaf _ v => v == 0
   | .node c0 c1 c2 c3 => c0.isZero && c1.isZero && c2.isZero && c3.isZero
 
 def B40 : Nat := 0x10000000000
@@ -625,7 +625,7 @@ def checkCertFastL1 (bb : Box15) (c : M345Cert) (eps : List (Nat × Nat)) : Bool
 
 def checkPartEq (bb : Box15) (c : M345Cert) (neg : Acc) : Bool :=
   match runCertFast bb c with
-  | some st => Trie.isZero (Trie.merge st.1 neg.1) && decide (st.2 + neg.2 == 0)
+  | some st => Trie.isZero (Trie.merge 10 st.1 neg.1) && decide (st.2 + neg.2 == 0)
   | none => false
 
 def checkPartCloseL1 (bb : Box15) (c : M345Cert) (eps : List (Nat × Nat)) (negs : List Acc) : Bool :=
@@ -718,22 +718,40 @@ def checkPartCloseL1P (bb : Box15) (c : M345Cert) (eps : List (Nat × Nat)) (neg
 
 abbrev BucketsAcc := List (List (Nat × Nat × Int)) × Int
 
-def Trie.toBuckets4 (dfs key sh : Nat) : Trie → List (List (Nat × Nat × Int))
+def Trie.toBuckets4 (d dfs key sh : Nat) : Trie → List (List (Nat × Nat × Int))
+  | .empty => [[], [], [], []]
+  | .leaf rem v =>
+      if v == 0 then [[], [], [], []]
+      else
+        let entry := (finishDfs (d + 1) dfs rem, key + rem * sh, v)
+        match rem % 4 with
+        | 0 => [[entry], [], [], []]
+        | 1 => [[], [entry], [], []]
+        | 2 => [[], [], [entry], []]
+        | _ => [[], [], [], [entry]]
   | .node c0 c1 c2 c3 =>
       let sh4 := sh * 4; let d4 := dfs * 4
-      [Trie.toPairsGo d4 key sh4 c0 [],
-       Trie.toPairsGo (d4 + 1) (key + sh) sh4 c1 [],
-       Trie.toPairsGo (d4 + 2) (key + 2 * sh) sh4 c2 [],
-       Trie.toPairsGo (d4 + 3) (key + 3 * sh) sh4 c3 []]
-  | t => [Trie.toPairsGo dfs key sh t [], [], [], []]
+      [Trie.toPairsGo d d4 key sh4 c0 [],
+       Trie.toPairsGo d (d4 + 1) (key + sh) sh4 c1 [],
+       Trie.toPairsGo d (d4 + 2) (key + 2 * sh) sh4 c2 [],
+       Trie.toPairsGo d (d4 + 3) (key + 3 * sh) sh4 c3 []]
 
 def Trie.toBuckets16 : Trie → List (List (Nat × Nat × Int))
+  | .empty => [[], [], [], [], [], [], [], [], [], [], [], [], [], [], [], []]
+  | .leaf rem v =>
+      let z4 : List (List (Nat × Nat × Int)) := [[], [], [], []]
+      let b := rem % 4
+      let sub := Trie.toBuckets4 8 b b 4 (.leaf (rem / 4) v)
+      match b with
+      | 0 => sub ++ z4 ++ z4 ++ z4
+      | 1 => z4 ++ sub ++ z4 ++ z4
+      | 2 => z4 ++ z4 ++ sub ++ z4
+      | _ => z4 ++ z4 ++ z4 ++ sub
   | .node c0 c1 c2 c3 =>
-      Trie.toBuckets4 0 0 4 c0 ++
-      Trie.toBuckets4 1 1 4 c1 ++
-      Trie.toBuckets4 2 2 4 c2 ++
-      Trie.toBuckets4 3 3 4 c3
-  | t => [Trie.toPairsGo 0 0 1 t [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], []]
+      Trie.toBuckets4 8 0 0 4 c0 ++
+      Trie.toBuckets4 8 1 1 4 c1 ++
+      Trie.toBuckets4 8 2 2 4 c2 ++
+      Trie.toBuckets4 8 3 3 4 c3
 
 def negPairs : List (Nat × Nat × Int) → List (Nat × Nat × Int)
   | [] => []

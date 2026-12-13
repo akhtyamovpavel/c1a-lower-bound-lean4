@@ -65,7 +65,7 @@ def unpackChunk160 : Nat → Nat → Trie → Trie
       let key := x % B40W
       let x1 := x / B40W
       let v : Int := ((x1 % B120 : Nat) : Int) - (H120 : Int)
-      let t' := if v == 0 then t else Trie.add 10 key v t
+      let t' := if v == 0 then t else Trie.add 10 (key % 1048576) v t
       unpackChunk160 k (x1 / B120) t'
 
 def unpackAcc160List : List Nat → Nat → List Trie → List Trie
@@ -76,13 +76,13 @@ def unpackAcc160List : List Nat → Nat → List Trie → List Trie
       else unpackAcc160List xs (n - 18) (unpackChunk160 18 x .empty :: acc)
 
 def mergeTriePair : List Trie → List Trie
-  | a :: b :: rest => Trie.merge a b :: mergeTriePair rest
+  | a :: b :: rest => Trie.merge 10 a b :: mergeTriePair rest
   | xs => xs
 
 def mergeTrieAll : Nat → List Trie → Trie
   | _, [] => .empty
   | _, [t] => t
-  | 0, t :: ts => ts.foldl Trie.merge t
+  | 0, t :: ts => ts.foldl (Trie.merge 10) t
   | f + 1, ts => mergeTrieAll f (mergeTriePair ts)
 
 /-- Direct 160-bit chunk decoder for `neg` accumulators (tree-merged sorted 18-entry chunks -> O(log N) WHNF depth!). -/
